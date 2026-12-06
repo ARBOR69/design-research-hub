@@ -1,53 +1,58 @@
 ---
 name: ux-research
-description: Load when planning or interpreting UX research — usability testing, heuristics reviews, behavioral design, survey/quant methods, or defining product metrics.
+description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
+license: MIT
+metadata:
+  version: "2.0"
+  corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
 # UX Research Skill
 
-Distilled from the Liquid Glass corpus (heuristics, behavioral laws, testing, measurement blocks). Deep-reference the map at the end.
+Distilled from the Liquid Glass corpus (heuristics, behavioral laws, testing, measurement blocks) + 2026 research-ops landscape. Deep-reference the map at the end.
 
 ## Principles
 
-1. **Test the top task, not the whole product.** Usability benchmarks: 78% task success / 68% SUS / 5.5 time-on-task (mid-2025). Below 50% success = redesign; 50–70% = iterate; 80%+ = polish.
-2. **Five users find ~85% of problems** — but recruit for the *job*, not demographics; add participants for quantitative claims, never for "more of the same problems."
-3. **Heuristics in severity order:** visibility of status → match to real world → user control → consistency → error prevention → recognition over recall → efficiency → aesthetics → recovery → help. Score findings 0–4 with impact × frequency.
-4. **Behavioral laws are priors, not laws:** Von Restorff (15–40% isolation lift), peak-end (r ≈ 0.581 on recall), goal-gradient/endowed progress (34% vs 19%), defaults (status quo dominates), scarcity (only when credible). Always validate locally — base rates shift by product.
-5. **Separate attitudinal from behavioral:** what people say (surveys, interviews) ≠ what they do (analytics, task tests). Triangulate before deciding.
-6. **Metrics must be defined before launch:** north-star → input metrics → guardrails. A/B tests need a pre-registered hypothesis, sample size math, and no peeking (≥48 h, dot-and-whisker intervals, not victory laps).
-7. **Qual rigor:** affinity-map 20–30 cards before synthesizing; code transcripts with a shared scheme; report confidence and disconfirming evidence, not just highlights.
-8. **Accessibility is research scope:** include AT users; four WCAG criteria (contrast, resize, reflow, zoom) are testable in any protocol.
-9. **Service-quality measurement:** SLAs are promises (≥95% at p95), CSAT/NPS are outcomes — measure both, and attribute drops to specific journeys.
-10. **Ethics:** consent, right to withdraw, no dark patterns in the study itself, fair incentives; report demographic mix honestly.
+1. **Test the top task, not the whole product.** Benchmarks: **78% task success / 68% SUS / 5.5 s time-on-task** (mid-2025). <50% success = redesign; 50–70% = iterate; 80%+ = polish. Several small rounds beat one big one (Nielsen).
+2. **Five users find ~85% of problems** — recruit for the *job*, not demographics; add participants for quantitative claims, never for "more of the same problems."
+3. **Heuristics in severity order:** visibility of status → match to real world → user control → consistency → error prevention → recognition over recall → efficiency → aesthetics → recovery → help. Score findings 0–4 (frequency × impact × persistence); two reviewers independently, then merge.
+4. **Behavioral laws are priors, not laws:** Von Restorff (15–40%), peak-end (r ≈ 0.581), goal-gradient/endowed progress (34% vs 19%), defaults/status quo, credible scarcity. Validate locally — base rates shift by product.
+5. **Separate attitudinal from behavioral:** what people say ≠ what they do. Triangulate survey + analytics + task observation before deciding.
+6. **AI's honest 2026 role.** Researcher AI adoption jumped **+24 points in one year to 80%** (User Interviews, State of User Research 2025) — but NN/g is explicit: AI tools "are not actually watching" where users look or hover. **Do not let AI moderate usability tests that depend on behavioral observation.** Good AI uses: transcription, tagging, theme clustering, synthesis with links back to timestamped source, screener drafting, bias-flagging of leading questions, repository Q&A. Recruiting is reach-constrained, not intelligence-constrained — panel access matters more than AI there. Every AI-generated insight must be one click from its original quote/timestamp or stakeholders won't trust it.
+7. **Research ops = repository first.** If findings die between studies, the constraint is storage, not methods. 2026 stack pattern: **one testing/recruiting platform + one repository.** Landscape snapshot: recruiting — User Interviews (~7.6M panel, PAYG ~$49/session, consumer ~$30–60, B2B $100–300), Respondent (B2B LinkedIn-verified), Prolific (~$8–15/participant, best for surveys/quant); testing — Maze (prototype tests, AI moderator, bias detection, free 1 study/mo → $99+), Lyssna (5-second/first-click/card sort/tree test), UserTesting (7M+ panel, 34 countries); repositories — Dovetail ($29/user/mo), Marvin (analysis-first, source-linked insights), Condens (~€15/mo, trains nothing on your data), Great Question (panel + repository, $129/seat). Verify pricing at purchase — it moves fast.
+8. **Metrics must be defined before launch:** north-star → input metrics → guardrails. A/B tests need pre-registered hypothesis, sample-size math, no peeking (≥48 h, **dot-and-whisker** intervals, not victory laps).
+9. **Qual rigor:** affinity-map 20–30 cards before synthesizing; shared coding scheme; report confidence *and* disconfirming evidence.
+10. **Ethics:** consent, right to withdraw, no dark patterns in the study, fair incentives, honest demographic mix. Accessibility in scope — include AT users; the four WCAG testables (contrast, resize, reflow, zoom) fit any protocol.
 
 ## Workflows
 
 ### Usability test (moderated, remote)
-1. Write 3–5 top tasks as scenarios with success criteria (observable, not "likes it").
-2. Script the warm-up; forbid coaching; probe with "what were you expecting?"
-3. Run 5–8 per segment; log severity (0–4) per issue.
-4. Synthesize: problem list ranked by severity × frequency; fixes with expected direction, not certainty.
-5. Re-test the fixed flows; compare against baseline (78/68/5.5).
+1. 3–5 top tasks as scenarios with *observable* success criteria ("finds and changes notification settings", not "likes it").
+2. Script warm-up; forbid coaching; probe "what were you expecting?"
+3. 5–8 per segment; severity 0–4 per issue with evidence (screenshot + quote).
+4. Synthesize: problems ranked severity × frequency; fixes with *expected direction*, not certainty.
+5. Re-test fixed flows; compare against 78/68/5.5 baseline.
 
 ### Heuristic review
-1. Two reviewers, independent pass with the 10 heuristics.
-2. Severity score = frequency × impact × persistence (0–4).
-3. Merge, dedupe, attach evidence (screenshot + quote).
-4. Hand to design with the severity ladder; reserve P0 for control-loss/data-loss.
+Two independent passes with the 10 heuristics → severity scores → merge/dedupe → attach evidence → hand off with the severity ladder; P0 reserved for control-loss/data-loss.
+
+### Unmoderated / at-scale
+Task-based prototype tests (Maze/Lyssna-style) for click paths, misclicks, completion, time-on-task — AI summarizes, a human watches the sessions that matter. Never let AI stand in for behavioral observation on the critical flows.
 
 ### Experiment
-Hypothesis (falsifiable) → primary metric + guardrails → power analysis → randomize → run to plan (no peeking) → dot-and-whisker readout → ship / iterate / kill, with a written decision either way.
+Hypothesis (falsifiable) → primary metric + guardrails → power analysis → randomize → run to plan (no peeking) → dot-and-whisker readout → ship / iterate / kill with a written decision either way.
 
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
 - [ ] Recruitment matches the job, not just personas
-- [ ] Severity scores assigned by ≥1 reviewer
+- [ ] Severity scored by ≥2 reviewers independently
 - [ ] Behavioral + attitudinal data both present
 - [ ] Metric definitions frozen before the test/experiment
+- [ ] AI outputs linked to timestamped source quotes; PII blurred
+- [ ] No AI-moderated observation-critical sessions
 - [ ] Disconfirming evidence reported
-- [ ] Accessibility tasks included
-- [ ] Findings mapped to owners and next actions
+- [ ] Findings land in a searchable repository with owners and next actions
 
 ## Metrics
 
@@ -55,14 +60,15 @@ Hypothesis (falsifiable) → primary metric + guardrails → power analysis → 
 |---|---|
 | Task success | 78% mid-2025; <50% = redesign |
 | SUS | 68 average |
-| Time-on-task | 5.5 s median for familiar flows |
+| Time-on-task | 5.5 s median familiar flows |
 | Users per round | 5 → ~85% of problems |
 | Peak-end (recall) | r ≈ 0.581 |
 | Endowed progress | 34% vs 19% |
 | Von Restorff lift | 15–40% |
-| Settings adoption (d) | d = 0.68 for well-designed prefs |
+| Settings adoption | d = 0.68 |
+| Researcher AI adoption | 80% (+24 pts YoY) |
 | Experiment readout | dot-and-whisker, ≥48 h, pre-registered |
-| SLA target | ≥95% within promised window (p95) |
+| SLA | ≥95% within promise (p95) |
 
 ## Anti-patterns
 
@@ -70,10 +76,17 @@ Hypothesis (falsifiable) → primary metric + guardrails → power analysis → 
 - Changing the test script mid-round to chase a hunch.
 - Reporting only positive quotes; burying severity-4 issues.
 - A/B testing a metric you didn't pre-register; peeking and shipping early.
-- Confusing NPS with usability (they measure different things).
-- Generic personas with no job context.
+- Confusing NPS with usability; letting AI "observe" behavior it can't see.
+- AI themes with no link back to source — untraceable findings die in review.
+- Research without a repository — insights evaporate between studies.
+
+## Gotchas
+
+- Field vs lab: your fast dev machine lies; test on mid-tier devices and networks.
+- Panel overlap: B2B participants sit on multiple marketplaces — dedupe across studies.
+- Free tiers exist at every layer (Maze, Lyssna, Dovetail, Great Question) — prototype the *workflow* before paying.
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
 Search: `usability`, `SUS`, `heuristic`, `Gestalt`, `law of proximity`, `peak-end`, `Von Restorff`, `A/B`, `sample size`, `survey`, `SLA`, `CSAT`, `HEART`, `CVR`.
-Blocks: Parts 1–140 (heuristics/laws), 141–293 (behavior/psychology/measurement), 294–431 (vertical benchmarks).
+Blocks: Parts 1–140 (heuristics/laws), 141–293 (behavior/psychology/measurement), 294–431 (vertical benchmarks), 432–487 (experiment/ops patterns).

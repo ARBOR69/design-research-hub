@@ -1,75 +1,97 @@
 ---
 name: motion-graphics
-description: Load when designing or implementing motion — timing, easing curves, keyframes, After Effects workflows, UI micro-interactions, or reduced-motion handling.
+description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
+license: MIT
+metadata:
+  version: "2.0"
+  corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
 # Motion Graphics Skill
 
-Distilled from the Liquid Glass corpus + dedicated easing/motion research. Deep-reference the map at the end.
+Distilled from the Liquid Glass corpus + dedicated easing/motion research (2026). Deep-reference the map at the end.
 
 ## Principles
 
-1. **Timing and spacing are the grammar.** Timing = how many frames a move takes; spacing = where the in-betweens sit. Ease-in-out (spaced out at both ends) reads natural; ease-out (bunched in) reads snappy for UI entrances; linear only where constant speed is correct (tickers, progress under unknown duration).
-2. **Easing is a curve, not a label.** Standard ease-in-out ≈ cubic-bezier(.42,0,.58,1) = 33% influence both sides. "Easy Ease" (F9) defaults to 33%; for snappy UI entrances, push incoming influence to ~70–90%. Ease-out for enter, ease-in for exit — never the reverse.
-3. **One move, one job.** Composite (position + scale + opacity) only when the elements belong to one logical gesture; otherwise stagger by 30–60 ms with an ease-out ramp.
-4. **Duration budgets:** micro-interactions 150–250 ms; page/layout transitions 250–450 ms; anything >500 ms needs progress feedback. Under ~100 ms reads instant; over ~300 ms reads sluggish for taps.
-5. **Speed graphs over value graphs for feel:** shape the incoming influence (~70–75%) so objects arrive decisively and settle, like physical motion.
-6. **Physicality beats decoration:** springs for direct manipulation (stiffness/damping tuned to mass), overshoot only on non-destructive arrivals, respect axis — motion should explain *what changed and where it went*.
-7. **Reduced motion is a design variant:** keep state change, drop travel — fade/opacity-only, no parallax, no auto-playing loops. `reduce ≠ none`.
-8. **Consistency across the product:** define a motion scale (durations × easings × distances) as tokens; a card spring and a menu spring must feel like the same physics.
-9. **Performance:** animate `transform`/`opacity` only (16.6 ms frame budget at 60 fps); no layout-triggering properties in hot paths; respect `will-change` sparingly; Compositor-friendly SVG filters for liquid effects (Chromium-only today).
-10. **Export hygiene:** .mogrt packages lock version, fonts, and expressions for handoff; verify alpha channels and frame rates against the target platform (web = sRGB, 60 fps).
+1. **Timing and spacing are the grammar.** Timing = frames a move takes; spacing = where in-betweens sit. Ease-in-out (spaced at both ends) reads natural; ease-out (bunched at arrival) reads snappy for UI entrances; linear only where constant speed is correct (tickers, unknown-duration progress).
+2. **Easing is a curve, not a label.** In After Effects, each keyframe stores incoming/outgoing **speed** (units/second, 0 = at rest) and **influence** (% of reach toward the neighbor). Easy Ease (**F9**) sets the default **33.33%** both sides — a starting point, not a finish. Exact values: **Animation → Keyframe Velocity (⌘/Ctrl+Shift+K)**. For snappy UI arrivals, push the final keyframe's *incoming* influence to **70–90%** (70–75% is the classic settle); for exits, mirror it — long handle on the *first* keyframe so the object builds speed and leaves. Standard CSS ease-in-out ≈ `cubic-bezier(.42,0,.58,1)`.
+3. **One move, one job.** Composite (position + scale + opacity) only for one logical gesture; otherwise stagger 30–60 ms with an ease-out ramp. Overshoot = keyframe slightly past target, keyframe back a few frames later, ease both — for scale pops and bouncy text, never destructive/blocking actions.
+4. **Duration budgets:** micro-interactions 150–250 ms; layout/page transitions 250–450 ms; >500 ms needs progress feedback; <100 ms reads instant; >300 ms reads sluggish for taps. Stagger steps ≤60 ms so the group still reads as one action.
+5. **Graph-editor craft (AE):** keyframes say *what*; the graph says *how*. **Speed graph** (default for Position) shows acceleration — steep = fast, flat = still; **value graph** for opacity/rotation/scale (separate dimensions on Position first, or you can't shape X/Y independently). Recipe: F9 → Shift+F3 → Edit Speed Graph → drag the end keyframe's handle left until the peak shifts toward the start (brisk exit, gentle settle). Hold keyframes (Ctrl/Alt+H) for stepped/stop-motion/glitch. Alt/Option-drag splits incoming/outgoing handles. Useful expressions: `time`, `wiggle(freq,amt)`, `loopOut("cycle")`, `linear()`. Shortcuts: U/UU reveal keyframes, J/K jump between them, P/R/S/T/A single properties.
+6. **Physicality beats decoration:** springs for direct manipulation; motion must explain *what changed and where it went*. NN/g on iOS 26: "Motion for motion's sake is not usability."
+7. **Choose the web runtime by class, not habit:**
+   - **Decorative** (hover, fade-ins, scroll reveals without callbacks) → **CSS/WAAPI: 0 KB, compositor-thread, 0 ms main-thread**. CSS scroll-driven animations (`animation-timeline: scroll()/view()`, Baseline Oct 2026) replace Intersection-Observer parallax/progress patterns — measured 0 ms scroll scripting vs GSAP ScrollTrigger's ~2–4.2 ms (spikes ~11 ms) per scroll event; one migration cut p75 INP 224→104 ms and 47→16 KB critical JS.
+   - **Functional/sequenced** (pinning, scrub with callbacks, cross-element timelines, physics, runtime pause/reverse) → **GSAP** (~27 KB gz core+ScrollTrigger; free under GreenSock license since Apr 30, 2025). **Framer Motion** 34–46 KB with +30–70 ms INP per active animation — tree-shake and lazy-load; one editorial site cut p75 INP 268→152 ms by moving decorative motion from Framer to CSS.
+   - **Page-to-page morphs** → View Transitions API (same-document is Baseline; cross-document not yet everywhere).
+   - Classify every animation, measure with **LoAF + CrUX** (not Lighthouse lab): LoAF names the scripts blowing >50 ms frames; pure compositor animations produce zero LoAF entries.
+8. **Reduced motion is a design variant:** keep state change, drop travel — fade/opacity-only, no parallax, no autoplay loops. `reduce ≠ none`.
+9. **Motion tokens:** durations × easings × distances as tokens — "no duration or easing literal anywhere in the application" is a checkable rule. A card spring and a menu spring must share physics.
+10. **Export hygiene:** animate `transform`/`opacity` only (16.6 ms budget at 60 fps); `will-change` sparingly; **.mogrt** packages lock version/fonts/expressions — *only* properties dragged into the Essential Graphics panel are editable downstream, which is exactly the point (keyframes, curves, travel stay locked). `.ffx` presets can break on legacy expression syntax — re-save against your current version.
 
 ## Workflows
 
-### Designing a UI micro-interaction
-1. Name the trigger and the state change (what does the user learn?).
-2. Choose duration band (150/250/400) and easing role (enter=ease-out, exit=ease-in, emphasis=ease-in-out).
-3. Define the reduced-motion variant first, not after.
-4. Prototype at real device rate — record at 60 fps and scrub.
-5. Tokenize into the motion scale; reuse, don't re-invent.
+### UI micro-interaction
+1. Name trigger + state change (what does the user learn?).
+2. Duration band (150/250/400) + easing role (enter=ease-out, exit=ease-in, emphasis=ease-in-out).
+3. Reduced-motion variant first, not after.
+4. Prototype at real 60 fps; scrub the recording.
+5. Tokenize into the motion scale; reuse.
 
 ### After Effects → production
-1. Build with named layers; expressions for repeatable behavior.
-2. Speed graph pass (70–75% incoming influence on settles).
-3. Check frame count × duration; kill anything off-budget.
-4. Package .mogrt or export Lottie/webm with alpha as the pipeline requires.
-5. Hand off with the motion spec: trigger, curve, duration, reduced variant.
+1. Named layers; pre-compose groups before group-wide effects; nulls as controllers; adjustment layers for shared grading.
+2. Keyframe Position/Scale → F9 → speed-graph pass (70–75% incoming influence on settles; mirror for exits).
+3. Check frame count × duration against the band; kill off-budget moves.
+4. Reveal all keyframes (U/UU) for a sanity sweep; check expressions for errors (UU).
+5. Handoff: .mogrt (locked essentials) or Lottie/webm-alpha; motion spec = trigger, curve, duration, reduced variant.
+
+### Web motion decision
+Scroll-linked decorative? → CSS `view()/scroll()` first (progressive enhancement — Safari 26+ / Chrome 115+ / Firefox 159+; guard older). Needs pin/callback/scrub/sequence? → GSAP, lazy-loaded. Morph between routes? → View Transitions. Then verify on a mid-tier phone with LoAF clean.
 
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
-- [ ] Durations inside the band; >500 ms has progress feedback
-- [ ] Enter = ease-out, exit = ease-in, reversed feels wrong to someone
-- [ ] Reduced-motion variant exists and preserves state meaning
-- [ ] Only transform/opacity animated in hot paths
-- [ ] Motion tokens (duration, easing, distance) reused, no one-offs
-- [ ] Staggers ≤60 ms steps so the group still reads as one action
-- [ ] On real hardware, no dropped frames during the gesture
+- [ ] Durations in band; >500 ms has progress feedback
+- [ ] Enter = ease-out, exit = ease-in — reversing it must feel wrong
+- [ ] Speed graph shaped (not default F9) for anything visible
+- [ ] Reduced-motion variant preserves state meaning
+- [ ] Only transform/opacity animated in hot paths; no layout properties
+- [ ] Motion tokens reused — no one-off durations/easings
+- [ ] Stagger ≤60 ms steps
+- [ ] Decorative scroll work is CSS (0 KB); libraries lazy-loaded
+- [ ] Real hardware: no dropped frames during the gesture
 
 ## Metrics
 
 | Rule | Value |
 |---|---|
-| Frame budget (60 fps) | 16.6 ms (8.3 ms for 120 Hz) |
+| Frame budget | 16.6 ms @60 fps (8.3 ms @120 Hz) |
 | Tap feedback | <100 ms; UI response <100–200 ms |
-| Micro-interaction band | 150–250 ms |
-| Transition band | 250–450 ms |
-| Easy Ease default influence | 33% |
-| Snappy UI incoming influence | 70–90% |
+| Micro / transition bands | 150–250 ms / 250–450 ms |
+| Easy Ease default influence | 33.33% |
+| Snappy arrival incoming influence | 70–90% (settle 70–75%) |
 | Stagger step | 30–60 ms |
-| Coachmark lift for gestures | 30–50% → 80–90% usage |
+| CSS/WAAPI vs GSAP vs Framer | 0 KB / ~27 KB gz / 34–46 KB |
+| Scroll scripting cost | CSS 0 ms vs ScrollTrigger 2–4.2 ms (spikes 11 ms) |
+| Coachmark lift | 30–50% → 80–90% gesture usage |
 
 ## Anti-patterns
 
 - Linear easing on entrances/exits (mechanical, wrong).
-- Animating layout properties (width/top/margin) in hot paths.
+- Animating width/top/margin in hot paths.
+- Decorative motion in JS where CSS composites it (paying main-thread tax for a fade).
 - Motion with no state meaning ("decorative bounce" everywhere).
 - Deleting the reduced-motion path instead of simplifying it.
 - Overshoot on destructive or blocking actions.
-- Shipping timing that only works at one frame rate.
+- Timing that only works at one frame rate.
+
+## Gotchas
+
+- Position shows only a speed graph until you **Separate Dimensions**.
+- A strange bump in a curve is usually spatial interpolation looping — check path handles or set spatial interpolation to linear.
+- `animation` shorthand wipes `animation-timeline` — declare it after the shorthand.
+- View timelines can't pin, snap, or fire callbacks — that's still ScrollTrigger territory.
 
 ## Deep reference
 
-- `docs/liquid-glass-design-guide.md` — search: `easing`, `motion`, `duration`, `reduced-motion`, `spring`, `keyframe`, `stagger`, `liquid glass` (Parts 1–60 for the glass motion vocabulary).
+- `docs/liquid-glass-design-guide.md` — search: `easing`, `motion`, `duration`, `reduced-motion`, `spring`, `keyframe`, `stagger`, `liquid glass` (Parts 1–60 for glass motion vocabulary).
 - Corpus blocks: Parts 1–140 (frame budgets, motion), 372–407 (component motion), 432–441 (platform motion rules).

@@ -1,77 +1,102 @@
 ---
 name: ai-workflow
-description: Load when doing AI-assisted development — spec-driven development, agent instructions hygiene, review loops, verification strategy, or structuring skills for AI agents.
+description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
+license: MIT
+metadata:
+  version: "2.0"
+  corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
 # AI Workflow Skill
 
-Distilled from the Liquid Glass corpus (engineering-practice blocks) + 2026 spec-driven-development research. Deep-reference the map at the end.
+Distilled from the Liquid Glass corpus (engineering-practice blocks) + 2026 spec-driven-development and Agent Skills research. Deep-reference the map at the end.
 
 ## Principles
 
-1. **Spec first, code second (SDD).** Write the what/why/acceptance before the how. A good spec: <2,000 words, one file, machine-checkable acceptance criteria (EARS syntax: "WHEN X THEN Y SHALL Z"), one source of truth updated in the same PR as any behavior change. The 2026 industry correction: instruction bloat → hooks and enforcement (Thoughtworks Radar, Nov 2026).
-2. **Agent instructions are contracts, not vibes.** Short imperative rules ("ALWAYS…", "NEVER…"), scope-limited to the repo, owned in version control, reviewed like code. The 7-part spec pattern: context, goal, constraints, interfaces, acceptance, out-of-scope, test plan.
-3. **One task at a time.** Small diffs, single intent per change, no speculative refactors mixed with features — agents fail silently across wide diffs.
-4. **Verification is the product.** Every AI change ships with: tests that would fail pre-change, type/lint gates, visual regression for UI, and a human reading the *diff* not the description. "Run it and see" beats "looks right."
-5. **Enforcement over trust:** hooks (pre-commit/pre-push) that block policy violations — banned files, missing tests, secrets, unformatted output — because models drift under long sessions.
-6. **Context curation beats prompt length:** give the model the right 5 files, not 500. Search the corpus/repo; don't paste everything. Keep a running decision log the agent appends to.
-7. **Idempotent operations:** retries must be safe (same class of thinking as API idempotency keys — V4 UUID, 24h window). Make agent actions re-runnable.
-8. **Kill-switches and observability:** feature-flag AI-generated paths like any risky deploy; log what the agent changed and why; postmortems within 24–48 h when it breaks.
-9. **Security:** never send secrets to models; sanitize outputs; review generated code for injection and dependency risks; API keys copy-once, rotate on exposure.
-10. **Skills > essays.** Structure knowledge as loadable skills (like this file): YAML frontmatter, principles → workflows → checklists → metrics → anti-patterns → deep reference. Agents execute structure better than prose.
+1. **Spec first, code second (SDD).** Write what/why/acceptance before how. Good spec: **<2,000 words**, one file next to the code, machine-checkable acceptance in **EARS** syntax ("WHEN [condition] THE SYSTEM SHALL [behavior]"; bugfix variant: "SHALL CONTINUE TO [existing behavior]"), updated in the *same PR* as any behavior change. Three levels of commitment (Böckeler): **spec-first** (guides this task) → **spec-anchored** (kept and evolved with the feature) → **spec-as-source** (edit only the spec; code regenerates — Tessl's bet). **Break-even rule: if you expect the agent to need >2 correction cycles, write a spec; if it's right in one shot, prompt and review.** Skip the ceremony for one-line fixes, renames, and throwaway prototypes.
+2. **The 2026 tooling, concretely:** GitHub **Spec Kit** (MIT, 132k+ stars, v1.0 Aug 21, 2026) = slash commands for any of ~30 agents: `/speckit.constitution` (project principles, test-first article) → `.specify` (what/why) → `.clarify` (≤5 targeted questions) → `.plan` (design/data-model/contracts) → `.checklist` ("unit tests for your requirements" — reviewer-owned, implementation may not self-approve) → `.tasks` (dependency-ordered: Setup → Foundational → per-story → Polish) → `.analyze` (read-only cross-artifact consistency) → `.implement` (one task at a time) → `.converge` (assess vs artifacts; only write = append missing tasks; repeat until converged). **Kiro** (AWS): specs first-class in the IDE — `.kiro/specs/{requirements,design,tasks}.md` + `steering/{product,structure,tech}.md` (its AGENTS.md split) + autopilot hooks that flag drift from requirements before review; Quick Spec mode skips gates; builds task dependency graphs and runs independent tasks in waves. Store specs **in the repo as Markdown**, versioned with the change, reviewed in the PR — one spec per feature, not per codebase.
+3. **Agent instructions are contracts, not vibes.** Short imperatives ("ALWAYS…"/"NEVER…"), scope-limited to the repo, in version control, reviewed like code (codeowner review on `specs/` and instruction files). Steering/constitution carries what you never want to restate: allowed registries, no new dependency without approval, one test per requirement, no secrets in code *or specs*, target ASVS level. Never paste secrets into specs or prompts.
+4. **One task at a time.** Small diffs, single intent, no mixed refactor+feature. Tasks each = one reviewable PR; implement test-first; when implementation reveals the spec was wrong, **change the spec first, then the code**.
+5. **Verification is the product — a ticked box is an assertion, not proof.** Agents can write trivially-passing tests or tick after a partial change. Define done as **"the linked test passes in CI"** and review tests against acceptance criteria. Every AI change ships with: tests that fail pre-change, type/lint gates, visual regression for UI, and a human reading the *diff*, not the description.
+6. **Enforcement over trust:** hooks (pre-commit/pre-push; Kiro-style event hooks) that block banned files, missing tests, secrets, unformatted output — instruction bloat → hooks is the 2026 industry correction (Thoughtworks Radar, Nov 2026). Long sessions drift; machines don't.
+7. **Author skills to the Agent Skills open standard** (agentskills.io, opened Dec 18, 2025; ~46 clients incl. Claude, Codex, Cursor, Copilot, Gemini CLI, Kiro):
+   - **Folder = name**: `skills/<name>/SKILL.md`, `name` ≤64 chars, lowercase+hyphens, matches folder; `description` ≤1,024 chars — write it **first**, two sentences: what it does, then "Use when…" with the words a user would actually type (agents match on it; "helps with Next.js" never fires).
+   - **Progressive disclosure:** ~100 tokens of metadata advertised at startup → full body **only on activation** (keep <5,000 tokens / 500 lines) → `references/` (load on demand: *"read references/api-errors.md if the API returns non-200"*, not "see references/") → `scripts/` for anything deterministic (a script exiting 0/1 beats prose a model must interpret) → `assets/` for templates.
+   - **Body shape:** numbered steps with exact commands, one worked example, edge cases, and a **Gotchas** section holding non-obvious corrections the agent would otherwise rediscover the hard way. Validation loop: do → run check → fix → repeat → only then report success.
+   - **Test triggering both ways** (should-load and shouldn't-load prompts) before rollout; validate with `skills-ref validate ./my-skill` (exit 0/1, CI-ready).
+8. **Context curation beats prompt length:** the right 5 files, not 500. Append a running decision log. Prefer *why* over rigid *how* when the approach should generalize; pick a default instead of presenting equal options.
+9. **Idempotency & kill-switches:** retries must be safe (client UUID idempotency keys, 24 h window, 409 on in-flight — same class as the API pattern); feature-flag AI-generated paths; log what the agent changed and why; postmortems within 24–48 h when it breaks.
+10. **Security:** never send secrets to models; sanitize outputs; review generated code for injection and dependency risks; keep agent permissions tight while implementing; read imported requirements before acting; review community extensions/skills before install (prefer known publishers, restrict `allowed-tools`, keep credentials out of skill folders).
 
 ## Workflows
 
 ### Spec-driven feature
-1. Write the 7-part spec (<2,000 words); EARS acceptance criteria.
-2. Get it approved *before* generation (human or reviewer agent).
-3. Implement in small commits; each commit references a spec line.
-4. Run gates: tests, types, lint, visual diff, a11y.
-5. Update the spec in the same PR if behavior drifted — spec is never stale.
+1. Agent interviews you → draft requirements with EARS acceptance criteria incl. "must not" cases.
+2. **Human approves requirements before any design** — a well-specified wrong feature is still wrong; that review beats any amount of code review.
+3. Technical plan with real decisions recorded as ADRs linked to stories.
+4. Tasks = one reviewable PR each, dependency-ordered.
+5. Implement one task per session, test-first; gates green every time.
+6. Converge against the artifacts; if spec drifted, fix spec + code in the same PR.
 
 ### Agent session hygiene
-- Load only the relevant skill → plan → smallest diff → verify → append decisions to the log → stop. Never end a session mid-change without gates green.
+Load the right skill → plan → smallest diff → verify (validator, not vibes) → append decisions to the log → stop. Never end mid-change with red gates.
 
 ### Reviewing AI output
-1. Read the diff for correctness *and* taste (does it match the system?).
-2. Check it against the spec's acceptance criteria line by line.
-3. Run the verification that would catch a subtle break (not just "tests pass").
-4. Reject scope creep — extra files = extra risk.
+1. Diff for correctness *and* taste (does it match the system?).
+2. Walk acceptance criteria line by line.
+3. Run the verification that would catch a subtle break — "tests pass" is not that.
+4. Reject scope creep; extra files = extra risk.
+
+### Authoring a new skill
+Real completed task → extract steps that worked + your corrections (→ gotchas) + formats (→ templates) → write description first → number the steps → bundle a validator script → test both trigger directions → iterate on execution traces (if the agent reinvents the same logic each run, it belongs in `scripts/`).
 
 ## Checklists
 
-- [ ] Spec exists, <2,000 words, acceptance criteria machine-checkable
-- [ ] One intent per diff; no mixed refactor + feature
-- [ ] Tests would fail without the change
-- [ ] Hooks blocked banned patterns before push
-- [ ] Secrets absent from prompts, logs, and outputs
-- [ ] Feature flag on risky paths; kill-switch tested
-- [ ] Decision log updated; spec updated in the same PR
-- [ ] Human read the diff, not just the summary
+- [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
+- [ ] Requirements approved by a human *before* design/implementation
+- [ ] One intent per diff; one task per PR
+- [ ] Tests would fail without the change; "done" = linked test passes in CI
+- [ ] Hooks blocked banned patterns pre-push (enforcement, not trust)
+- [ ] Secrets absent from prompts, specs, logs, outputs
+- [ ] Feature flag + kill-switch on risky paths; retry idempotent
+- [ ] Decision log updated; spec updated in same PR as behavior change
+- [ ] Human read the diff, not the summary
+- [ ] (For skills) frontmatter validates; SKILL.md <500 lines; both trigger directions tested
 
 ## Metrics
 
 | Item | Target |
 |---|---|
-| Spec length | <2,000 words, single file |
-| Diff size | reviewable in one sitting; one task |
+| Spec length | <2,000 words, single file, in-repo |
+| SDD break-even | >2 expected correction cycles → spec |
+| Skill body | <500 lines / <5,000 tokens; metadata ~100 tokens |
+| Diff size | one intent, reviewable in one sitting |
 | Gate coverage | tests + types + lint + (visual + a11y for UI) |
-| Spec staleness | 0 — updated same PR as behavior change |
-| Hook violations caught pre-push | 100% of policy breaches |
+| Spec staleness | 0 — updated same PR |
+| Hook violations caught pre-push | 100% |
 | Time-to-verify | minutes, not hours (else people skip it) |
 | Postmortem window | 24–48 h |
 
 ## Anti-patterns
 
 - Thousand-word instruction files nobody reads — replaced by enforced hooks.
-- "Trust the model" with no test gate.
-- Spec written after the code (or never).
+- "Trust the model" with no test gate; treating a ticked tasks.md as proof.
+- Spec written after the code (or never); specs for one-line fixes.
 - Wide "while we're here" diffs from agents.
 - Pasting the entire repo into context instead of curation.
-- Shipping generated code without a human diff review.
-- Retry loops that aren't idempotent (double-charging, duplicate writes).
+- Shipping generated code without human diff review.
+- Non-idempotent retry loops (double-charging, duplicate writes).
+- Skills with vague descriptions ("helps with Next.js") that never fire — or that fire on everything.
+
+## Gotchas
+
+- Spec Kit's `.implement` asks before proceeding on unchecked checklist items — checklist review is *reviewer-owned*.
+- Kiro can inflate a small bugfix into 4 stories + 16 criteria; push back and use Quick Spec.
+- Long specs get approved unread, like oversized PRs — split the feature.
+- Specs go stale after launch unless someone owns them — archive as historical or keep current on purpose.
+- Progressive disclosure only works if reference-file triggers are explicit conditional instructions.
 
 ## Deep reference
 
 - `docs/liquid-glass-design-guide.md` — search: `idempotency`, `feature flag`, `kill-switch`, `postmortem`, `code review`, `testing`, `technical debt`, `observability`.
-- Corpus blocks: Parts 466–475 (API/engineering patterns), 476–487 (ops), plus this repo's `REPORT.md` §5 for the skill-to-corpus map.
+- Corpus blocks: Parts 466–475 (API/engineering patterns), 476–487 (ops); `REPORT.md` §5 for the skill-to-corpus map.

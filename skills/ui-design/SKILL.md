@@ -1,49 +1,59 @@
 ---
 name: ui-design
-description: Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system work.
+description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
+license: MIT
+metadata:
+  version: "2.0"
+  corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
 # UI Design Skill
 
-Distilled from the Liquid Glass Design Guide (fundamentals + components + content blocks). Deep-reference the corpus via the map at the end.
+Distilled from the Liquid Glass Design Guide (fundamentals + components + content blocks) + 2026 design-system research. Deep-reference the corpus via the map at the end.
 
 ## Principles
 
-1. **Hierarchy decides everything.** Hero → trust → proof → action. Primary CTA above the fold, sticky on mobile, repeated at natural decision points — but one primary action per viewport.
-2. **Components have researched anatomy:** cards = 5 layers (container, media, content, meta, action); dropdowns fail at Baymard 82%/31% (label clarity); accordions 5–8 items; tooltips follow WCAG 1.4.13 (hoverable/dismissible, not the only path); modals cost ~23 min recovery — prefer inline.
-3. **Defaults carry policy:** toggles default OFF for consent-y things, ON only for genuine conveniences; pre-select the safe/recommended option; "select all" must be explicit.
-4. **Typography is measurable:** measure 45–75 chars, x-height ≥49–52 px for reading UI, pairing = one family two roles or a deliberate contrast pair, tabular numerals for data, scale steps 11–24 px for dense dashboards (six-step ladder).
-5. **Color is a system:** ≤6 hues + lightness in OKLCH for data viz, APCA-verified text pairs, status colors paired with icon + label, palette tested in dark without re-deriving.
-6. **States are the product:** every component ships default/hover/focus/active/disabled/loading/error/empty. Skeletons (2.29–2.82 s tolerance) beat spinners; progress must be honest (indeterminate ≠ fake %).
-7. **Status must be legible at a glance:** badges (99+ cap), steppers (4 states max visible), snackbars for reversible toasts with Undo — undo beats confirm for reversible actions.
-8. **Navigation depth is bounded:** breadcrumbs 3–7, hamburger costs 27/48/50% (+106% task time vs visible nav in NN/g), sticky headers 56–64 px, every page reachable in ≤3 clicks or a good search.
-9. **Content is UI:** 70–80 char line lengths, active voice, error messages that say what happened + what to do, microcopy A/B tested (single words move conversion).
-10. **Evidence beats taste:** Von Restorff 15–40% lift for the isolated element, endowed progress 34% vs 19%, peak-end shapes recall — design the moments, not just the screens.
+1. **Hierarchy decides everything.** Hero → trust → proof → action. One primary CTA per viewport, sticky on mobile, repeated at natural decision points. Squint-test before pixel-review.
+2. **Components have researched anatomy:** cards = 5 layers (container, media, content, meta, action); dropdowns fail at Baymard 82%/31% (label clarity); accordions 5–8 items; tooltips follow WCAG 1.4.13 (hoverable/dismissible, never the only path); modals cost ~23 min recovery — prefer inline; steppers ≤4 visible states; badges cap at 99+; snackbars with Undo beat confirmations for reversible actions.
+3. **Defaults carry policy:** toggles OFF for consent-y things, ON only for genuine conveniences; pre-select the safe/recommended option; "select all" must be explicit.
+4. **Typography is measurable:** measure 45–75 chars, x-height ≥49–52 px for reading UI, one family two roles or a deliberate contrast pair, tabular numerals for data, six-step dense-dashboard ladder (11–24 px), balance/pretty wrapping for headings.
+5. **Color is a system:** ≤6 hues + lightness in OKLCH for data viz, APCA-verified pairs (4.5:1 normal / 3:1 large & icons per WCAG 2.2 AA), status = color + icon + label, one seed → full light/dark scheme (Material 3 roles: primary, surface, onSurface…), never re-derive dark by inverting.
+6. **States are the product:** every component ships default/hover/focus/active/disabled/loading/error/empty. Skeletons (2.29–2.82 s tolerance) beat spinners; honest progress (indeterminate ≠ fake %).
+7. **Evidence beats taste:** Von Restorff 15–40% lift for the isolated element; endowed progress 34% vs 19%; peak-end r ≈ 0.581 shapes recall; progressive disclosure +80% task completion; visible nav beats hamburger (+106% task time cost); carousel hero 40.53% vs static 2.06%; ratings +0.12 stars, negatives −86% weight. Design the moments, not just the screens.
+8. **Design systems in 2026 are contracts, not galleries.** Token adoption hit **84%** of teams (up from 56% a year earlier) but only **~40% run a real pipeline** — the rest hand-sync, which is exactly where breaking changes slip. Mature systems re-scope from documentation to **governance**: tokens as the single legal source for a value, component prop APIs versioned like a public SDK, a11y encoded as build-failing checks, and a named human owner per token/component (committee governance drifts back to docs within a year).
+9. **Token architecture is three layers, each referencing only the layer below:** *primitive* (grey-50, blue-700, size-16) → *semantic* (background-subtle, text-critical, spacing-md) → *component* (button-bg-primary → action-color). Components reference **only semantic** — a primitive on anything interactive is how dark mode breaks in month six. Foreground/background tokens generated and checked as contrast pairs = structural half of a11y. Standards: **W3C DTCG 2025.10** (first stable, Oct 28, 2025): `$value`/`$type`/`$description`, `{alias}` syntax, composites (typography/shadow), circular refs invalid.
+10. **Accessibility compounds:** 94.8% of home pages show detectable WCAG violations, mostly repeated component-level errors (missing focus rings, modal keyboard traps, unlabeled inputs). Fix the button once in the shared library and every screen inherits it. WCAG 2.2 became the required standard for the European Accessibility Act on **Jun 28, 2025** (+9 criteria over 2.1). Encode the larger friendly target (44 pt/48 dp) in the primitive so no product team must remember it.
 
 ## Workflows
 
 ### Designing a new screen
-1. Write the one-sentence job + success metric.
-2. Sketch state matrix (empty/loading/populated/error/offline/permission-denied) *before* visual design.
-3. Lay out hierarchy with real content (no lorem) at mobile width.
-4. Apply tokens only — no one-off values.
-5. Annotate behavior: what's animated, what's optimistic, what's irreversible.
-6. Run the checklist; test with 5 users on the top task.
+1. One-sentence job + success metric.
+2. State matrix *before* visuals (empty/loading/populated/error/offline/permission-denied).
+3. Hierarchy with real content (no lorem) at mobile width, thumb-zone placement.
+4. Tokens only — no one-off values; semantic layer only.
+5. Annotate behavior: animation, optimism, irreversibility.
+6. Checklist → 5-user test on the top task.
+
+### Design-system contribution
+1. Start from the consumer's code, not your diff — if an unchanged consumer render/behaves differently, it's **major**; new token/variant/optional prop with back-compat default = **minor**; API-untouched bugfix = **patch**. Independent versioning per package (tokens change on a different rhythm than components — Changesets in a monorepo).
+2. Announce deprecations the day you decide them; deprecated stays functional with a warning for ≥2 minor releases before a major removes it.
+3. Same gates for humans and AI: token-lint (fails CI on raw values) → visual regression → a11y checks → API contract check, all in **one** pipeline (gates in different places get bypassed independently).
+4. IBM Carbon's contribution ladder: Light (tweak) / Medium (guidelines) / Heavy (new component) — heavy gated by steering committee, WCAG AA + docs required before entering the shared library.
 
 ### Design review
-- State matrix complete? → hierarchy test (squint test) → contrast pass (APCA) → content pass (real strings) → motion pass (reduced-motion) → handoff annotations complete?
+State matrix → squint-test hierarchy → APCA contrast → real strings/edge cases → motion + reduced-motion → handoff annotations.
 
 ## Checklists
 
-- [ ] All 8 component states designed
-- [ ] One primary CTA per viewport; label is a verb + object
-- [ ] Contrast verified with APCA (not eyeballed)
-- [ ] Real content, real numbers, real edge cases (long names, 0 items, 999 items)
-- [ ] Empty states have a next action, not just an illustration
+- [ ] All 8 component states designed (each gets its own visual-regression snapshot)
+- [ ] One primary CTA per viewport; label = verb + object
+- [ ] Contrast APCA-verified in both themes; status = color + icon + label
+- [ ] Real content: long names, 0 items, 999 items, error strings
+- [ ] Empty states have a next action
 - [ ] Errors inline + announced; data preserved
-- [ ] Focus order and skip paths documented
-- [ ] Responsive: 320 px → desktop with no horizontal scroll
-- [ ] Dark theme verified (if shipped)
+- [ ] Focus order and skip paths documented; targets ≥24×24 CSS px (44+ preferred)
+- [ ] Responsive 320 px → desktop, no horizontal scroll
+- [ ] Dark theme verified; tokens only (no raw hex/px)
 - [ ] Reduced-motion variant specified
 
 ## Metrics
@@ -51,25 +61,34 @@ Distilled from the Liquid Glass Design Guide (fundamentals + components + conten
 | Pattern | Evidence |
 |---|---|
 | Endowed progress | 34% vs 19% completion |
-| Peak-end influence on recall | r ≈ 0.581 |
-| Von Restorff isolation lift | 15–40% |
+| Peak-end recall | r ≈ 0.581 |
+| Von Restorff isolation | 15–40% lift |
 | Visible nav vs hamburger | +106% task time for hamburger |
-| Carousel vs static hero | 40.53% vs 2.06% click-through |
-| Ratings impact | +0.12 stars; negative reviews −86% weight |
-| Loading tolerance | 2.29–2.82 s before abandonment behavior |
-| Progressive disclosure | 80% task completion improvement |
-| Tooltips | WCAG 1.4.13 compliance required |
+| Carousel vs static hero | 40.53% vs 2.06% CTR |
+| Ratings | +0.12 stars; negatives −86% weight |
+| Loading tolerance | 2.29–2.82 s |
+| Progressive disclosure | +80% task completion |
+| Token adoption / real pipeline | 84% / only ~40% (2026) |
+| Home pages with WCAG violations | 94.8% |
 
 ## Anti-patterns
 
 - Spinners with no context after ~1 s; fake progress bars.
-- Modals for confirmations of reversible actions (use Undo).
-- Carousels for hero messaging; accordions past 8 items.
+- Modals for reversible confirmations (use Undo).
+- Carousels for hero; accordions past 8 items.
 - Color-only status; placeholder-as-label; icon-only without accessible name.
-- "Clever" but opaque labels ("From the Garden") when plain words work.
-- Stock photos where real product/content should be.
+- Primitive tokens on interactive elements; parallel "design-only" component library.
+- Governance by committee with no named owner; a11y as a separate gate from token lint.
+- "Clever" opaque labels ("From the Garden") when plain words work.
+
+## Gotchas
+
+- A token lint that doesn't fail CI is a Slack reminder, not a rule.
+- Style queries check ancestors' custom properties — register with `@property` for predictable resolution.
+- Figma variables ≠ full DTCG: composites (typography/shadow) have no variable type; an agent reading the Figma file sees a narrower slice than one reading the JSON.
+- Renaming a prop is a breaking change to whatever calls it — version like a public SDK.
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
-Search: `cards`, `dropdown`, `accordion`, `snackbar`, `skeleton`, `badge`, `tooltip`, `measure`, `APCA`, `OKLCH`, `empty state`, `wizard`.
+Search: `cards`, `dropdown`, `accordion`, `snackbar`, `skeleton`, `badge`, `tooltip`, `measure`, `APCA`, `OKLCH`, `empty state`, `wizard`, `token`, `design system`.
 Blocks: Parts 1–140 (fundamentals), 141–293 (behavior/content), 372–431 (components).

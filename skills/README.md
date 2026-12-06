@@ -1,18 +1,20 @@
 # Skills Library
 
-Structured skills distilled from the research corpus (`docs/`). Each directory holds one `SKILL.md` designed to be loaded directly by an AI agent (YAML frontmatter: `name`, `description`) or used as a human playbook.
+Structured skills distilled from the research corpus (`docs/`) and deepened with dedicated 2026 gap-fill research (16 searches: Core Web Vitals, CSS Baseline, iOS/Android platform rules, offline-first sync, design-system governance, DTCG tokens, AE graph-editor craft, research ops/AI, Agent Skills spec, SDD tooling, Storybook/Chromatic gates, web-animation runtimes).
+
+Each directory holds one `SKILL.md` designed to be loaded directly by an AI agent (YAML frontmatter: `name`, `description`, `license`, `metadata`) or used as a human playbook. All seven follow the **Agent Skills open standard** (agentskills.io): folder-matched name, trigger-rich description, <500-line body, numbered steps, Gotchas, validation loop, deep-reference map back into `docs/`.
 
 ## Index
 
 | Skill | Audience | One-line scope |
 |---|---|---|
-| [web-development](web-development/SKILL.md) | Frontend & full-stack engineers | Performance budgets, CSS architecture, API & PWA patterns, accessibility floor |
-| [app-development](app-development/SKILL.md) | Mobile / native engineers | Platform conventions, offline-first, push, gestures, store ops |
-| [ui-design](ui-design/SKILL.md) | Product & visual designers | Components, layout systems, typography, color, dark mode, content |
-| [motion-graphics](motion-graphics/SKILL.md) | Motion & brand designers | Timing/spacing, easing curves, keyframe workflow, reduced-motion parity |
-| [ux-research](ux-research/SKILL.md) | Researchers, PMs, designers | Heuristics, behavioral laws, testing protocols, metric definitions |
-| [design-engineering](design-engineering/SKILL.md) | Design↔code hybrids | Tokens, prototyping-in-code, component systems, handoff |
-| [ai-workflow](ai-workflow/SKILL.md) | AI-assisted builders | Spec-driven development, review loops, agent instructions hygiene |
+| [web-development](web-development/SKILL.md) | Frontend & full-stack engineers | Core Web Vitals at p75, CSS Baseline features, APIs, PWAs, a11y floor |
+| [app-development](app-development/SKILL.md) | Mobile / native engineers | iOS 26/27 + Android 16 rules, offline-first outbox sync, thumb zones, store ops |
+| [ui-design](ui-design/SKILL.md) | Product & visual designers | Components, type/color systems, states, design-system governance & tokens |
+| [motion-graphics](motion-graphics/SKILL.md) | Motion & brand designers | Timing/spacing, AE speed-graph craft, CSS vs GSAP decision, reduced-motion |
+| [ux-research](ux-research/SKILL.md) | Researchers, PMs, designers | Heuristics, behavioral laws, testing protocols, research ops & honest AI use |
+| [design-engineering](design-engineering/SKILL.md) | Design↔code hybrids | DTCG pipeline, Figma sync, Storybook/Chromatic gates, versioning & contribution |
+| [ai-workflow](ai-workflow/SKILL.md) | AI-assisted builders | SDD (Spec Kit/Kiro/EARS), Agent Skills standard, hooks, verification loops |
 
 ## Conventions
 
