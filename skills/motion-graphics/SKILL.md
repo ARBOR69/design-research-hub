@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "2.4"
+  version: "2.5"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -97,6 +97,15 @@ Disney's Thomas & Johnston catalog — the heavy hitters for interfaces are **ea
 | Solid drawing (solid design) | Consistent `transform-origin`, `perspective` for 3D, transforms that don't contradict |
 | Appeal | Purposeful motion at 60 fps; custom easing as personality; clarity > cuteness |
 
+### Scroll-driven animations (CSS `animation-timeline`) — Baseline since 27 Oct 2026
+
+Bind an animation's progress to **scroll position instead of the clock**: keyframes as usual, then `animation-timeline: scroll(root block)` (scroll progress) or `view()` (an element's journey through the scrollport — named ranges `entry`/`exit`/`contain`/`cover`). The browser computes progress on the **compositor** — no scroll listener, no per-frame JS, keeps 60fps while the main thread is busy. Support: Chrome/Edge 115+, Safari 26, **Firefox 159 (Oct 27, 2026 — now Baseline newly available)**.
+
+1. **Declaration order is a silent killer:** the `animation` shorthand *resets* `animation-timeline` to `auto` — always declare `animation-timeline`/`animation-range` **after** the shorthand (and it can't be set *by* the shorthand in FF/Safari at all). Duration is meaningless on a scroll timeline but must be **non-zero** (convention: `1ms`; `0s` makes some engines skip it).
+2. **Gotchas:** `overflow: hidden` creates a scroll container — `scroll(nearest)` finds the wrong element (use `clip` for cosmetic clipping) · named timelines are visible only to defining element + descendants — hoist with `timeline-scope` on a shared ancestor · `animation-range: 0 200px` caps an effect so the header doesn't animate the whole page · no `from` keyframe needed — the element's current style is 0%.
+3. **Choose the driver:** scrubbed effects (progress bar, parallax, shrink-on-scroll) → scroll timelines; **trigger-once reveals → IntersectionObserver** (scroll position ties state to position — back-scroll rewinds, stop-halfway stays half) — this is a feature for scrubbing, a bug for reveals.
+4. **Guardrails:** feature-detect (`CSS.supports('animation-timeline: scroll()')` / `@supports`) with a static-or-listener fallback — the Chrome-team polyfill runs main-thread and loses the perf win; **`prefers-reduced-motion`**: disable/soften (a progress bar that doesn't move is fine — content moving isn't); never hide content behind an animation that might not run (unanimated state must be usable — WCAG 2.3.3 treats scroll as an interaction); animate **transform/opacity** only (width/padding/shadow = main-thread every frame — `scaleX` for bars, not `width`); no blanket `will-change` (memory), it's auto-promoted for these anyway.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -154,6 +163,7 @@ Disney's Thomas & Johnston catalog — the heavy hitters for interfaces are **ea
 - Motion (formerly Framer Motion): https://motion.dev/docs · springs reference: https://motion.dev/docs/react/spring
 - The 12 principles (Thomas & Johnston, *The Illusion of Life*) · web mappings: https://github.com/dylantarre/animation-principles
 - easings.net (cubic-bezier gallery): https://easings.net
+- Chrome scrollytelling guide: https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/scrollytelling · MDN scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations
 
 ## Deep reference
 

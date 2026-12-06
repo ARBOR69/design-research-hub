@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "2.4"
+  version: "2.5"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -88,6 +88,16 @@ Context: WebAIM Screen Reader Survey #11 (2026) — **72.2% use VoiceOver on mob
 4. **Instrument & test:** watch conversion, trial-to-paid, refund, **revenue per install** together (conversion alone can hide a worse business). Test one *meaningful* hypothesis (plan count, period emphasis, trial presence, trigger) — not button color; run a **full behavioral cycle** (weekly = 7 d, annual = 14 d refunds) before calling winners; segment organic vs paid. Benchmarks: 2–5% free→paid consumer, 10–20% B2B; annual discount 30–40% vs monthly; trial = shortest window to repeatable value.
 5. **Lifecycle:** server notifications (App Store Server Notifications v2 / Play RTDN) make billing state authoritative server-side; configure billing retry + grace periods and mirror entitlements; check status every launch; handle proration/crossgrades inside subscription groups; involuntary churn is a config problem, not a UX one.
 
+### App Intents & system surfaces (iOS 26+)
+
+App Intents are Swift-native (`struct X: AppIntent`) — no intent definition file, no SiriKit domains. One registration surfaces actions in **Shortcuts, Spotlight, Control Center, the Action Button, widgets, and Apple Intelligence's on-device reasoning**.
+
+1. **Model three things:** `AppIntent` (the action + parameters) · `AppEntity` (stable typed nouns — note, vehicle; wire Shortcuts steps together, power Spotlight, let Apple Intelligence bind user phrases to typed params via `entities(matching:)`) · `AppEnum` (fixed parameter choices). `AppShortcutsProvider` registers canonical phrases — **up to 10 per app, pre-indexed at install; every phrase must contain `(.applicationName)`** (Siri's disambiguation token). `negativePhrases` prevents false activations; call `updateAppShortcutParameters()` when dynamic options change.
+2. **Spotlight = free discoverability:** conform searchable entities to `IndexedEntity` with `@Property(indexingKey:)` (iOS 26) — the system semantic index matches **by meaning, not just text**; large/changing datasets use `EntityStringQuery` instead. Donate via `CSSearchableItem.associateAppEntity(_:)`; named `CSSearchableIndex` batches (`beginBatch/endBatch`) survive crashes; stale index = invisible content — reindex on schema changes.
+3. **The traps:** identifiers and phrases are a **public contract** (saved shortcuts depend on them — adding is safe, renaming breaks) · `SnippetIntent.perform()` must be **side-effect-free** (system may re-run it) · `suggestedEntities()` or the Shortcuts picker shows nothing · omit missing entities instead of throwing · `typeDisplayRepresentation` required on every entity/enum · unstable `AppEnum` raw values persist badly (prefer String).
+4. **Test ladder:** `AppIntentsTesting` framework runs intents/queries **out-of-process against the installed app** (no Siri) → Shortcuts app UI (parameter shape) → Spotlight (index/link correctness) → on-device. Debug live invocations with the **App Intents Console** (Xcode 26: View → Debug Area).
+5. **Cross-app:** `Transferable` + `IntentValueRepresentation` exports entities to other apps (`IntentPerson` for contacts); `IntentValueQuery` resolves incoming content to existing entities.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -150,6 +160,7 @@ Context: WebAIM Screen Reader Survey #11 (2026) — **72.2% use VoiceOver on mob
 - StoreKit 2: https://developer.apple.com/documentation/storekit/in-app_purchase · App Store Review Guidelines 3.1: https://developer.apple.com/app-store/review/guidelines/
 - Play Billing Library: https://developer.android.com/google/play/billing · Play Subscriptions policy: https://play.google.com/about/monetization-ads/subscriptions/
 - RevenueCat (paywall analytics): https://www.revenuecat.com
+- App Intents: https://developer.apple.com/documentation/appintents · WWDC26 App Schemas: https://developer.apple.com/videos/play/wwdc2026/240/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

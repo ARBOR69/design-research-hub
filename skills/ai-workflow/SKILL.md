@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "2.4"
+  version: "2.5"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -91,6 +91,16 @@ Data: of 25,264 agent PRs across 2,361 repos, **79% were reviewed by the same de
 4. **Agentic review loop that converges:** coding agent → review agent posts findings → author fixes → repeat until clean, **with a ledger**: stable finding IDs, grouped by *bug class* (fix every instance at once), resolved-with-reason entries stay quiet next round, pre-existing issues labeled and excluded from exit condition, cap rounds then escalate to a human with the disagreement summary. Recurring reviewer findings get fixed **at the source** (lint, skill, instruction file), not per-PR.
 5. **Highest-leverage habits:** agent **self-reviews before opening the PR** (full file context still in window — cheapest moment to catch a convention breach) · keep AGENTS.md small, correct, and audited (an error there is an error in every PR) · mechanical conventions fail a *check*, not a review comment · run new auto-approval policies in **report-only first**, then path-by-path · watch reverts-within-7-days (DORA instability signal) and duplicate-implementation counts.
 
+### Context engineering: the always-on instruction file
+
+`CLAUDE.md` / `AGENTS.md` / `.cursorrules` are the **always-loaded layer** — session-start context every task inherits. The evidence is humbling: ETH Zurich's *Evaluating AGENTS.md* (Feb 2026) found context files **"do not generally improve task success rates, while increasing inference cost by over 20%"** — and a July 2026 ablation (288 runs) found no measurable correctness change either. So write for what the model **cannot infer**, not for comfort.
+
+1. **Keep (the removal test: would deleting this line cause a mistake?):** exact commands incl. single-test run (pnpm not npm) · stack + versions · conventions that differ from defaults (one *example*, not prose) · module boundaries/import direction · **what must never be touched, and why** · expensive/dangerous operations · env quirks · git etiquette. **Cut:** directory trees, dependency lists, architecture overviews, anything readable from code, style guides (link them), self-evident advice, stale model-era rules.
+2. **Size discipline:** start **30–50 lines**, add a rule only after the agent makes the same mistake twice · official guidance **<200 lines** (beyond ~150–200 instructions adherence drops with recency bias; "bloated CLAUDE.md causes Claude to ignore your actual instructions") · Codex's shared budget is **32 KiB** across all files (truncates with a warning) · imports (`@AGENTS.md`, depth 4) organize but **don't reduce context** — they load at launch.
+3. **Routing:** files are **concatenated root→cwd, never overridden** — contradictions get picked arbitrarily, so nested files are *additions, not exceptions* · glob-scoped rules (`.claude/rules/` `paths:` / `.cursor/rules/*.mdc` `globs:`) load only on match — zero until matched · multi-step workflows → **skills** (description at start, body on demand) · **hard constraints (banned APIs, security policy) never live only in context files** — pair with lint/pre-commit/settings deny, docs admit the agent "may not follow them."
+4. **Tool quirks:** Claude Code reads `AGENTS.md` only when no `CLAUDE.md` exists on the path (v2.1.277+) — a gitignored `CLAUDE.local.md` silently switches it off for one teammate; use committed `CLAUDE.md` with `@AGENTS.md` import (symlinks break on Windows/Edit tool) · cache-friendly: stable prefix ordering, dynamic content last (never reorder system prompt) · audit on model change, big refactors, and quarterly — instruction files decay.
+5. **Measure:** `/context` to see what actually loaded · KV-cache hit rate ≥70% · error-recurrence rate (repeat mistakes despite context) · goal-drift frequency · per-extra-function rule-compliance decay (~5.6% per function in one 1,650-session study — small rules in small files).
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -151,6 +161,7 @@ Data: of 25,264 agent PRs across 2,361 repos, **79% were reviewed by the same de
 - OWASP Top 10 for LLM Applications 2026: https://genai.owasp.org/Top-10-for-LLM-Applications/ · prompt injection glossary: https://genai.owasp.org/glossary/prompt-injection/
 - OWASP Agentic Applications Top 10: https://genai.owasp.org/top10-agentic-applications/ · Promptfoo red-teaming: https://promptfoo.dev
 - GitHub: reviewing Copilot agent PRs: https://docs.github.com/en/copilot/concepts/ai-models/coding-agent · Pragmatic Engineer on code-review change: https://newsletter.pragmaticengineer.com/p/what-is-happening-with-code-reviews
+- AGENTS.md spec: https://agents.md · Claude Code memory docs: https://code.claude.com/docs/en/memory · Cursor rules: https://cursor.com/docs/context/rules
 
 ## Deep reference
 

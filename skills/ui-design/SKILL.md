@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "2.4"
+  version: "2.5"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -80,6 +80,14 @@ State matrix → squint-test hierarchy → APCA contrast → real strings/edge c
 5. **Breadcrumbs:** for ≥3-level hierarchies, e-commerce, docs; above the h1; current crumb = last, **not a link**, `aria-current="page"`; `<nav aria-label="Breadcrumb">`; truncate middle on narrow viewports (root + last two); add BreadcrumbList JSON-LD (rich snippets replace raw URLs in SERPs).
 6. **Desktop hamburger is a failure mode:** ~39% slower task completion, discoverability roughly halved vs persistent nav — reserve drawers for occasional-use surfaces; desktop hamburger is never appropriate for high-engagement products.
 
+### Design tokens: Figma variables → code sync
+
+1. **Three tiers stay true in Figma:** primitives (raw values, hidden from designers' pickers) → **semantic** (`color/text/primary`, jobs not hexes) → component tokens. Semantic variables alias primitives; theme modes switch by **mode columns in a collection** — components reference only semantic paths, so dark mode = one attribute flip (`:root` light / `[data-theme="dark"]` dark, each defining the same custom properties).
+2. **Naming = the contract:** lowercase, hyphens, no spaces/emoji (Figma's own example: emoji-prefixed `Blue 0000FF` → `--blue-0000FF`, matching nothing) · set **code syntax for Web** per published variable to your exact CSS name · `color/text/primary` ↔ `--color-text-primary`. DTCG (W3C, stable 2025.10) is the shared file format: `$value`/`$type`, aliases `{color.blue}`; Figma imports/exports modes as DTCG JSON since Oct 2026 — but **composites (typography, shadow, gradient) have no variable type** (they stay Figma *styles*), dimension import is px-only (rem needs a transform), and one name collision = only the first imports.
+3. **Sync routes:** native **Export/Import mode** (manual DTCG, any plan) · **REST API** (CI automation — requires full seat in an **Enterprise** org) · **Tokens Studio** plugin (Git sync to GitHub/GitLab; folder = multi-file per set is paid; DTCG output needs SD-Transforms config) · Figma's `variables-github-action-example` (pull → PR, push back; neither deletes cross-side removals — test file first). Without Enterprise, a human triggers export — pair with a PR template.
+4. **PR pipeline:** export → normalize (sort keys, drop tool metadata so diffs show real changes) → **designer approves values, engineer approves adds/removes/renames** → token build (Style Dictionary 4 reads DTCG natively) → render key components in every mode vs approved screenshots → merge code **and** publish Figma library with the PR linked.
+5. **Hygiene:** `Check designs` scans pages for hard-coded colors/radii/padding missing tokens · migrate color first (bind styles→variables, styles keep working), spacing field-by-field · never delete an old collection while layers still bind to it · decide token ownership before sets fill with duplicates.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -141,6 +149,7 @@ State matrix → squint-test hierarchy → APCA contrast → real strings/edge c
 - APCA (WCAG 3 contrast model): https://www.w3.org/TR/wcag-3-0/ · OKLCH: https://oklch.com
 - NN/g menu design checklist: https://www.nngroup.com/articles/menu-design/ · NN/g information architecture: https://www.nngroup.com/articles/information-architecture-principles/
 - BreadcrumbList schema: https://schema.org/BreadcrumbList
+- Figma tokens guide: https://www.figma.com/resource-library/how-to-use-design-tokens-in-figma/ · DTCG spec: https://www.designtokens.org · Tokens Studio: https://tokens.studio
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -12,6 +12,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v2.4 deepening (round 5):** i18n pass (locale routing, plurals, RTL logical properties) · paywall & subscription engineering · navigation/IA pass (5–7 items, mega menus, scent) · 12 animation principles mapped to UI · card sort → tree test loop · Turborepo+Changesets releases · reviewing agent-authored PRs.
 
+**v2.5 deepening (round 6):** per-region rendering strategy (streaming SSR/islands/RSC) · App Intents & system surfaces (iOS 26) · design tokens Figma→code sync (DTCG) · scroll-driven animations (Baseline Oct 2026) · diary studies (longitudinal field capture) · three-layer component test strategy (axe/Chromatic) · context engineering for always-on instruction files.
+
 ## Index
 
 | Skill | Audience | One-line scope |

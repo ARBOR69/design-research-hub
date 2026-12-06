@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "2.4"
+  version: "2.5"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -84,6 +84,16 @@ Hypothesis (falsifiable) → primary metric + guardrails → power analysis → 
 4. **Readout thresholds:** success 85%+ leave alone · 70–84% check the path map · 50–69% reorganize/relabel · <50% move the item branches entirely · directness target **75%+** (high success + low directness = users arriving, not confidently) · successful tasks within 2–3 min.
 5. **Keep it honest:** test the *current* structure first for a benchmark; tree scores always run lower than live-site performance (no visual cues) — compare deltas, not absolutes; re-test every 6–12 months or after big content adds to catch **structural drift**. Tools: Optimal Workshop (OptimalSort/Treejack), Lyssna, UXtweak, Maze/Useberry — verify current pricing.
 
+### Diary study (longitudinal field capture)
+
+Participants log experiences **as they happen** over days/weeks — the core advantage is temporal: no reconstructed narratives, you capture the 11 PM frustration and its trigger. Use when the question is *"how does X change over time"* (habit formation, abandonment, contextual triggers, workaround development) and single-session methods would only get sanitized recall.
+
+1. **Design:** one narrow longitudinal question (max 3–4 per study) · duration **7 days minimum / 14 days standard** (weekly cycles need two loops; >21 days = meaningful dropout and a atypical survivor sample; >28 = diminishing returns) · protocol: **signal-contingent** (random prompts, catches behavior as it happens), **event-contingent** (log when X occurs — best for triggers, needs diligence), or **interval-contingent** (every 2–3 days, lowest burden) · each entry **2–5 minutes**, structured prompts (ambiguity = mid-study dropout) with 1 open question.
+2. **Recruit:** **8–20 participants** to thematic saturation (each yields many entries — a 14-day × 15 people × 2/day = **420 data points** before coding) · screen for self-documentation ability and genuine engagement · **over-recruit 25–30%** (attrition 15–30%, hardest weeks: entry fatigue after week one; incentives 2–3× a single session, reward *consistency* not volume).
+3. **Run with active engagement:** review entries **daily** (catch one-line-response streaks in week one, probe while fresh) · multiple formats (text/voice/video) · push reminders · mid-study check-ins. Low-effort entries silently poison every theme they touch.
+4. **Analyze:** **within-person first** (build timelines, spot shifts), then cross-person · entries are **nested** — treat them as independent and your standard errors are wrong (multilevel/HLM is the standard) · check timestamps for backfilling · watch **reactivity** (monitoring changes behavior) · present as narratives, not bullets. Total timeline: 3–5 weeks minimum (you can't compress the observation window).
+5. **Pair it:** diary captures *what* happened in the moment → **follow-up longitudinal interviews** probe *why* (the hybrid = least speculative interpretation, highest cost — reserve for high-stakes domains: healthcare, enterprise adoption, competitive consumer markets).
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -142,6 +152,7 @@ Hypothesis (falsifiable) → primary metric + guardrails → power analysis → 
 - CUPED paper (Deng et al. 2013): https://exp-platform.com/Documents/2013-ExperimentsClickpaper.pdf · Kohavi's experimentation book: https://experimentationbook.com
 - Evan Miller's A/B tools: https://www.evanmiller.org/ab-testing · SRM checker: https://www.evanmiller.org/srm.html
 - NN/g card sorting: https://www.nngroup.com/articles/card-sorting/ · tree testing: https://www.nngroup.com/articles/tree-testing/
+- Diary study method (HCI): https://www.interaction-design.org/literature/article/diary-studies-quick-mix · NN/g longitudinal methods overview: https://www.nngroup.com/articles/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

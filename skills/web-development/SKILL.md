@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "2.4"
+  version: "2.5"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -89,6 +89,16 @@ Budget check → a11y pass (keyboard, SR, zoom 200%) → state-in-URL check → 
 5. **hreflang alternates** in metadata (`alternates.languages`) for SEO; rich text with markup uses the `Trans` component, not `t()`.
 6. **QA in the target locale:** raw keys on screen = JSON never loaded (check network/namespace/key) · RTL padding clipping · fallback leaking — these pass default-locale QA every time; session-replay in target locales catches them.
 
+### Rendering strategy per region (2026)
+
+The question is not "SSR or CSR?" — it's, **per region of each page: where does it render, what ships, when does it hydrate?**
+
+1. **Pick per route from the content's answer to "who is it for, how often does it change?":** fully static same-for-everyone → SSG (ISR if build time hurts) · same-for-everyone but changes often → ISR with revalidation matched to staleness tolerance · personalized, SEO-irrelevant → CSR (SSR only if slow-device first paint hurts) · personalized + SEO-critical → **streaming SSR** · real-time → CSR/WebSocket.
+2. **Streaming SSR (React 18+ `renderToPipeableStream`/`renderToReadableStream`):** flush the shell at `onShellReady` — TTFB decouples from the slowest query; Suspense boundaries stream as data resolves. Keep **independent fetches in separate boundaries** (siblings inside one boundary render sequentially after a suspend). Use `onAllReady` for crawlers/RSS/email. Edge runtimes = Node subset (no native/fs; tight CPU) — pair edge rendering with **edge-replicated data** (D1/Turso/Upstash/Neon replicas) or the render just adds a trip to origin (TTFB 30–80 ms at edge vs 200–600 ms centralized only helps if data is near too).
+3. **Islands (Astro-style):** static HTML default, opt-in per-region hydration — `client:load` (critical) / `client:visible` (below fold) / `client:idle` / `client:media`. ~0 KB floor, any framework per island; **cross-island state is awkward** (no shared context — publish via CustomEvent/BroadcastChannel/URL). Over-marking everything `client:load` collapses back to monolithic hydration — the anti-pattern. A11y-critical controls (menu, dialog triggers) must not hydrate so late the visible UI precedes its behavior.
+4. **RSC (Next App Router):** server components ship **zero client bytes** (Flight stream, not HTML/JSON) — add server components to grow Flight rows, not bundle. Directional rule: server → client OK, client → server only as children. Bundle floor = React runtime + Flight decoder, but it grows gently vs islands' per-island cost — the crossover is where interactivity interleaves heavily with server data.
+5. **Not islands:** dense stateful apps (most regions live and coordinated) — that's application composition (monorepo/federation), not content-plus-controls. **Qwik resumability** (~1 KB loader, no hydration replay) targets interaction-latency-bound mobile.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -147,6 +157,7 @@ Budget check → a11y pass (keyboard, SR, zoom 200%) → state-in-URL check → 
 - TanStack Query docs: https://tanstack.com/query/latest · Query key guidance: https://tanstack.com/query/latest/docs/framework/react/guides/query-keys
 - next-intl: https://next-intl.dev · react-i18next: https://react.i18next.com · ICU message format: https://unicode-org.github.io/icu/userguide/format_parse/messages/
 - WCAG 3.1.1/3.1.2 (language of page/parts): https://www.w3.org/WAI/WCAG22/Understanding/language-of-page
+- patterns.dev SSR: https://www.patterns.dev/react/server-side-rendering · React Server Components: https://react.dev/reference/rsc/server-components · Astro islands: https://docs.astro.build/en/concepts/islands/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

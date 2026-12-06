@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "2.4"
+  version: "2.5"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -70,6 +70,15 @@ Context: Figma's **State of the Designer 2026** (906 designers) — 72% now use 
 4. **CI efficiency:** `fetch-depth: 0` (Turborepo diffs against origin/main) + `turbo run lint test build --filter="...[origin/main]"` (changed packages *and their dependents*) + remote cache via `TURBO_TOKEN`/`TURBO_TEAM` so untouched packages never rebuild.
 5. **Publishable packages:** `tsup` (ESM+CJS + .d.ts) with `"prepublishOnly": "pnpm build"`; dry-run `changeset publish --dry-run` first; private docs/config packages stay unpublished. Changeset bot warns on PRs missing a changeset.
 
+### Component test strategy: three layers + one review gate
+
+Three distinct layers catch different bugs — you need all three:
+
+1. **Component API tests** (Vitest + Testing Library): props → behavior, 60–90 s in parallel — the hard pass/fail gate. Add `jest-axe`/`toHaveNoViolations` renders for cheap a11y regression.
+2. **Accessibility tests:** axe-core via Storybook's a11y addon (every story = a test case, zero extra code) — but automated testing catches only **~30–40% of real WCAG violations**; the rest needs humans (keyboard-trap the modal, actually run VoiceOver/NVDA on core interactives). Run axe in CI as a **blocking** check; "Incomplete" findings (contrast over gradients) need human eyes. New-violation-baseline tracking (Chromatic tracks by violation type + DOM node + bounding box) lets you fix incrementally without a wall of red.
+3. **Visual regression:** Playwright's `toHaveScreenshot()` (free, same OS/browser/viewport **every** time — macOS vs Ubuntu baselines never match) or **Chromatic** (cloud, side-by-side diffs, designer-friendly approval, branch-aware baselines). Determinism rules: fixed mock data, frozen timers, disabled animations (`.chromatic.delay` for CSS anims), stable A/B variant or excluded pages; per-component diff thresholds (0px plain button, 2–12% for backdrop-filter/glass) beat global tolerance; **TurboSnap/onlyChanged** re-captures only affected stories (fetch-depth: 0 in CI).
+4. **Gate discipline:** stories = the coverage universe (every user-facing component × default/hover/disabled/loading/error/empty states) · build Storybook **in CI against the PR branch**, never a dev's local uncommitted baselines · intentional visual change = author accepts baseline + screenshot in PR description (a diff on a PR that "shouldn't" touch visuals = instant flag) · hard gate (tests/a11y fail = no merge) vs soft gate (Chromatic pending until dashboard approval, `exitZeroOnChanges`) · label issues caught "Visual Regression Fixed" to prove system value at renewal.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -126,6 +135,7 @@ Context: Figma's **State of the Designer 2026** (906 designers) — 72% now use 
 - Zeroheight: https://zeroheight.com · GOV.UK component feedback pattern: https://design-system.service.gov.uk/components/
 - Changesets: https://github.com/changesets/changesets · Turborepo: https://turborepo.com/docs · tsup: https://tsup.egoist.dev
 - Vercel design-system template: https://vercel.com/templates/react/turborepo-design-system
+- Chromatic docs: https://www.chromatic.com/docs · Storybook test runner: https://storybook.js.org/docs/weekly/test-runner · axe-core: https://github.com/dequelabs/axe-core
 
 ## Deep reference
 
