@@ -34,6 +34,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.5 deepening (round 16):** modern CSS cascade (layers kill !important, @scope proximity rules, nesting specificity) · mobile security hardening (SPKI pinning with rotation, Play Integrity server-side, MASVS) · iconography (24-grid size scale, aria naming contract, target-size spacing exception) · animation performance (property cost table, will-change discipline, debug protocol) · eye tracking (metrics vocabulary, F/layer-cake/I patterns, why-never-measured) · component library packaging (per-module output, PURE annotations, CI size ratchet) · model upgrade discipline (snapshot pinning, shadow/canary ladder, deprecation calendars).
 
+**v3.6 deepening (round 17):** Playwright e2E (auto-wait vs sleeps, isolation proof, flake thresholds) · app architecture (MVVM single-uiState, MVI reducer determinism, repository vs use-case) · data viz (Cleveland–McGill ranking, palette semantics, zero-baseline honesty) · kinetic typography (stagger/word budgets, technique fit, 2.3.1 flashes) · behavioral analytics (funnel denominators, cohort maturity, censoring traps) · multi-brand theming (contract tokens, @layer brand precedence, per-brand contrast gates) · fine-tune vs RAG (knowledge-vs-behavior split, ladder gates, what each loses).
+
 ## Index
 
 | Skill | Audience | One-line scope |

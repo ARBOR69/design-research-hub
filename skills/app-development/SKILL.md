@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.5"
+  version: "3.6"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -189,6 +189,15 @@ Four surfaces: **device** (secure storage, biometric step-up) · **network** (TL
 3. **Integrity & anti-tamper (raise cost, don't promise invincibility):** **Play Integrity API** (replaced SafetyNet) — `appIntegrity`/`deviceIntegrity`/`appLicensingVerdict`, **validated server-side** (client checks patch out in minutes), fresh nonce per high-value action (<500 ms) · iOS DeviceCheck/App Attest · **R8/ProGuard minify+shrink+rename on every release** (R8 successor to ProGuard; strip logging) · Play App Signing split-key model (Google holds signing key, you hold upload key) · signature verification at startup (blocks repackaged APKs) · root/jailbreak detection = **multiple signals, warning not hard block** (false positives lock out paying users; ship as data/log/alert, blocking is a per-check policy decision; never crash — attackers iterate on your crash signal) · Frida/hooks defeat naive checks — layer signals, server-side scoring (5/6 clean → allow; 3+ dirty → step-up biometric), never one heuristic gating revenue · commercial RASP/DexGuard only for banking-grade threat models · MASVS framing: L1 baseline, L2 regulated, R anti-RE.
 4. **Framework mapping:** MASVS eight control groups as the checklist spine · RN: `react-native-ssl-pinning` (public-key variant), jail-monkey signals, Terser/minification · always pair client signals with server enforcement — the client is advisory, the server is the control.
 
+### Architecture (MVVM by default, MVI when state tangles)
+
+**Layering first, pattern second.** Clean Architecture three layers: **domain** (pure — entities, use-cases; no framework deps = most testable) · **data** (repositories abstract local/remote sources; DTOs at the wire edge) · **presentation** (state holders + views). Dependencies point inward: presentation→domain, data→domain, domain→nothing. **Repository vs UseCase:** repository = *where data comes from*; use case = *one business operation* coordinating repositories (PlaceOrder composes 3 repos — that coordination belongs in neither ViewModel nor Repository).
+
+1. **MVVM (default):** View observes a state holder; actions route back as method calls — natural fit for SwiftUI `@Observable` + Compose `StateFlow` · **the one-state rule borrows MVI's best idea:** each ViewModel exposes a **single immutable `uiState`** data class (`_uiState.update { it.copy(isLoading=false, items=result) }` = atomic updates, no ten-mutable-flags mess) · Google's strong recommendations: UDF, **no events *from* ViewModel to UI** (process immediately → state update; transient things like snackbars/navigation = state *or* consumed-event semantics — pick a rule, one-off events must not replay on config change) · no lifecycle refs in VMs (no Activity/Context/Resources) · screen-level VMs only (not per-widget) · coroutines/flows + `WhileSubscribed(5000)` · prefer **fakes over mocks**; test VMs + repositories + navigation + Macrobenchmark.
+2. **MVI (reach for it when…):** screen has complex multi-dimensional state (search+filter+pagination+retries+offline) · event-driven/real-time flows · you want **deterministic state machines**: reducer is a pure `State + Intent → State` (time-travel debug, crash-state replay, "given start state + intent → expect next state + effects" tests) · intents = *any* input (taps, lifecycle, pushes, timers, refresh) · **side effects must be visible/testable — never hidden in rendering** (Effect layer or orchestrated effects) · cost: medium boilerplate (Intent/State/Effect/Reducer per screen) — **MVVM wins most screens; MVI when MVVM produces tangled state logic** (checkouts, trading tickets, multi-stage flows) · TCA on iOS = MVI-grade test-store assertions, steeper learning curve.
+3. **Migration & scale:** incremental UDF adoption on existing MVVM: gather per-screen state into one sealed/data class → replace `var isLoading` with immutable StateFlow → add intent-style functions instead of scattered mutations → promote state up to VM (Compose conventions) · **modularize by feature once ~25+ screens or a second squad** (folder-split monolith is fine for a 6-week MVP) · ViewModel = state+behaviour provider, **not coordinator** — navigation lives in a separate router/coordinator (the "second controller" failure), heavy mapping lives in domain/UI-model layer · common mistake: ViewModel as god-object orchestrating flows + navigation + mapping = the MVC it replaced.
+4. **Platform mapping:** Android = AAC ViewModel + StateFlow + recommendations above · iOS = SwiftUI views + `@Observable` VMs (+Coordinator for nav) · RN = Zustand/Redux + feature folders · Flutter = Bloc/Riverpod · pick per-screen: MVVM → MVI/TCA → transactional outbox for offline, in that order of ceremony.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -262,6 +271,7 @@ Four surfaces: **device** (secure storage, biometric step-up) · **network** (TL
 - WorkManager: https://developer.android.com/develop/background-work/background-tasks/persistent · FGS types: https://developer.android.com/develop/background-work/services/fgs
 - Android Vitals thresholds: https://support.google.com/googleplay/android-developer/answer/9859455 · Sentry mobile: https://docs.sentry.io/product/issues/
 - Play Integrity API: https://developer.android.com/google/play/integrity · OWASP MASVS: https://owasp.org/www-project-mobile-app-security/
+- Android architecture: https://developer.android.com/topic/architecture · Clean Architecture: https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

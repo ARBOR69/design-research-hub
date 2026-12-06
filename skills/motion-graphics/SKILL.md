@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.5"
+  version: "3.6"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -196,6 +196,15 @@ Frame budget = **16.67 ms @60 fps** (keep main-thread work under ~10 ms for head
 3. **Layout thrashing:** reads (`offsetWidth/getBoundingClientRect/getComputedStyle/scrollTop…`) interleaved with writes in a loop = forced synchronous reflow per iteration — batch all reads first, then writes · long tasks **>50 ms** are frame killers (split work, defer, avoid heavy compute during transitions/scroll) · **scroll is sacred** — any main-thread work during scroll shows immediately; scroll-driven CSS anims are off-thread (but see reduced-motion).
 4. **Debug protocol:** Performance panel record → identify the hot stage (Main vs Paint vs Raster vs Compositor) → **Layout hot**: stop animating layout props, add `contain`, fix forced reflow · **Paint hot**: shrink paint area, remove heavy shadows/filters, isolate with containment, pre-render statics · **Compositor hot**: fewer/smaller layers, remove promotions → Rendering panel: **Paint flashing** (whole screen green = repaint too much), **Layer borders** (sea of orange = layer explosion), **Layers panel** (memory + *why* each layer exists) → **CPU throttle 4×** (mid-range Android = your real users) → validate on a low-end device profile · profile before adding any hint.
 
+### Kinetic typography (text motion: budgets, technique, restraint)
+
+**Animate the first impression, not the substance** — body copy, long paragraphs, and information-dense screens stay static. One animated moment per section; everything below the fold reads like normal, stable text.
+
+1. **Budgets & pacing:** whole reveal **< 800 ms**; **per-character stagger ≤ 40 ms** (12 chars × 60 ms = 720 ms *before* each letter's own animation — a 3-word headline can hit 2 s) · reading-speed anchor: Netflix caps subtitles at 20 chars/s ≈ 3 short words/s — moving type reads slower, so **plan ~2 words/s**, hold counted from when text *stops* · key line rests ≈ read-aloud-twice; final line ≥ 2 s · sync to something real (scroll = most reliable; beat = 60/BPM, one word per beat at 120 BPM; **cut over beat** for type-over-video unless storyboarded) — arbitrary timers feel disconnected · **hierarchy**: only one element may be the loudest thing moving.
+2. **Technique selection:** enter = decelerating `cubic-bezier(0.22, 1, 0.36, 1)` (arrive fast, settle) · **overshoot/bounce only for playful brands and ≤5-word text** (a bouncing paragraph re-fixates the eye mid-read — ask the insister to read it aloud while animating) · typing/caret = calmest, most legible (rate-match a voiceover if present) · glitch/noise = tech/night tone, unreadable until resolved (needs a hold; **inversions/flashes = photosensitivity risk — W3C 2.3.1: ≤3 flashes/s, saturated red separate**) · deformation = energy, costs legibility (2–3 short words + real pause) · sequential reveal controls reading order (setup→punchline structures) · variable-font axis morphing and scroll-scrubbed text (`animation-timeline: view()`) are native now — **CSS first; add GSAP/SplitText only for character-level choreography or multi-element scrubbed timelines**.
+3. **Performance & a11y (non-negotiable):** **transform + opacity only** — never font-size/width/height/margin (layout per frame = jank, kills INP ≤200 ms budget, risks CLS <0.1) · font must load before the reveal (FOIT flash reads as broken regardless of motion quality) · **wrap everything in `prefers-reduced-motion: reduce`** (kinetic type is the *most* motion-intensive technique — compliance is most critical here) · understanding must never depend on animation timing · test on mid-range hardware / 4× CPU throttle (60 fps on an M-series lies) · fallback: static image if the animation fails to load · avoid entirely for healthcare/government/finance/legal/education contexts where comprehension beats brand.
+4. **Failure modes:** motion delaying the message · looping/flickering text competing with content · too many effects (one body technique + one hero accent, plain cuts elsewhere) · animation triggering layout shift · word budget math: `length − holds(2 s final + ~1 s/key line) × 2 words/s = what survives`; cut a third (hedges, stacked adjectives, connectives), fragments one idea per screen, numerals ("3×" not "three times"), read aloud against the track — out of beats? cut again.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -264,6 +273,7 @@ Frame budget = **16.67 ms @60 fps** (keep main-thread work under ~10 ms for head
 - Rive vs Lottie: https://rive.app/blog/rive-as-a-lottie-alternative · dotLottie: https://lottiefiles.github.io/dotlottie-player/
 - WCAG 2.3.3: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html · MDN prefers-reduced-motion: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
 - web.dev compositor: https://web.dev/articles/stick-to-the-compositor-only-properties-and-manage-memory · Chrome Performance panel: https://developer.chrome.com/docs/devtools/performance
+- W3C 2.3.1 flashes: https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html
 
 ## Deep reference
 

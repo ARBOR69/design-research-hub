@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.5"
+  version: "3.6"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -177,6 +177,15 @@ One grid, four sizes, one stroke weight — consistency beats shape genius.
 2. **Accessibility contract:** icon-only button → **`aria-label` on the button describing the *action*** ("Close dialog," never "X"/"Magnifying glass") + **`aria-hidden="true"` on the SVG** (don't name both — duplicate announcements) · standalone meaningful icon → `role="img"` + `aria-label` (or `<title>` first-child / `aria-labelledby` with unique id — `useId()` in React; all three produce the same name in Chromium) · decorative → silent `aria-hidden` (never on focusable content) · **label-in-name (2.5.3)**: visible text must appear inside the aria-label ("Save" + "Save draft" ✓, "Save" + "Store file" ✗) · **toggle**: fixed label + `aria-pressed` state (don't change the label *and* set pressed — double announcement) · **contrast 1.4.11: 3:1 icon-vs-background** (aim 4.5:1 below 20 px) · **target size: 2.5.8 = 24×24 CSS px minimum (AA)** with spacing exception (16 px button + 8 px gap passes; two touching 16 px fail — padding fixes it), 44×44 is AAA/iOS HIG (Apple 44 pt control, Android 48 dp) · visible `:focus-visible` outline · inline SVG in `<img>`: put alt on the `<img>`, don't rely on internal `<title>`; external SVG won't inherit `currentColor` — inline paths or real `<symbol>` if theming matters · never build a button from `tabindex=0` + click on `<path>`.
 3. **Verification loop:** DevTools → Elements → Accessibility pane (name+role of each icon control) → axe (then *look past it* — it passed the bare SVG once the label existed) → keyboard-only pass (focus visible, Enter/Space) · reduced-motion applies to icon animations too.
 
+### Data visualization (chart choice, palette semantics, honest scales)
+
+**Encoding precision rank (Cleveland–McGill):** position on a common scale > position unaligned > length > angle/slope > area > color saturation > **color hue (worst for quantities)**. Load-bearing numeric comparison → bar/dot/line, never pie/heatmap.
+
+1. **Chart selection by question:** categorical one metric → **sorted horizontal bar** (sort by value, never alphabetical — alphabetical conveys nothing) · many categories where bar length is noise → dot plot · parts of whole → 100% stacked with labels (donut n≤5 with center total; pie only n≤3) · **>5–6 segments per bar → treemap or small multiples** · two numerics → scatter (line only if x is ordered) · trend → line (continuous time) · distribution → histogram/box/violin (**never bar for continuous**) · relationship/dense → scatter/bubble/heatmap · comparison across a dimension (8 regions, 12 months) → **small multiples**: consistent axes + chart type across panels, one varying title + per-panel subtitle, 3–6 columns, sorted meaningfully · one sentence test: write *question + visual answer* together — an "and" means two views.
+2. **Palette discipline (color is a data channel, not a finish):** **categorical** = distinct hues, no implied order, **cap at ~7** (beyond: group "Other", patterns, or direct labels) · **sequential** = one hue, **monotonic lightness** (viridis/cividis/magma — perceptually uniform, CVD-safe; **never rainbow/jet** for ordered data — lightness peaks at yellow, fabricates boundaries) · **diverging** = two hues through a **genuinely neutral** midpoint with a *semantic* zero (profit/loss, ±baseline) — not for "low→high" (that's sequential) · 8% of men are red-green colorblind: never red/green as the only signal · **greyscale test**: convert to grey — if it collapses, hue was doing everything → add a second channel (label/shape/pattern) · **no color reuse across variables** on one screen (same blue = "approved" in panel A and "West" in panel B = invented relationship) · direct labels > legends (one saccade vs read-look-match-return); emphasis over enumeration (color the one series that matters, gray the context).
+3. **Honest scales:** **bar charts start at zero** (length only means something from zero; truncated axis manufactures drama: 100→106 looks flat at 0, explosive at 99) · line charts may truncate *if the departure is declared* (USWDS: note it) · log scales hide magnitude — only for multi-order-of-magnitude growth with prominent axis labels · dual y-axes almost always misleading (scale ranges are arbitrary) → separate aligned panels or index to common scale · every non-data element (grid, 3D, borders, gradients) must justify itself: 3D on 2D data distorts proportions · chart-type/axis-type mismatch: line on unordered categories implies a sequence that doesn't exist; bars with gaps hide real spacing.
+4. **Domain traps:** choropleth — area competes with hue and wins (large sparse regions dominate) · heatmaps imply smooth gradients the data can't support (worse as n shrinks) · Sankey asks readers to judge angle/area — fine for movement-between-categories when nothing else shows it, avoid as explanatory default · animated dashboards lose to small multiples (adjacent-panel comparison beats timeline comparison).
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -249,6 +258,7 @@ One grid, four sizes, one stroke weight — consistency beats shape genius.
 - WAI-ARIA grid pattern: https://www.w3.org/WAI/ARIA/apg/patterns/grid/ · TanStack Table: https://tanstack.com/table
 - HIG Tab bars: https://developer.apple.com/design/human-interface-guidelines/tab-bars · Material navigation: https://m3.material.io/foundations/adaptive
 - WAI-ARIA icon naming: https://www.w3.org/WAI/ARIA/apg/patterns/ · SVG accessibility mappings: https://www.w3.org/TR/svg-aam-1.1/
+- USWDS data viz: https://designsystem.digital.gov/data-visualization/ · ColorBrewer: https://colorbrewer2.org/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

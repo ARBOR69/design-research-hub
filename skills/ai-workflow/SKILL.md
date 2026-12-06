@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.5"
+  version: "3.6"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -192,6 +192,15 @@ Streaming is a **communication strategy**, not an optimization: partial output r
 3. **The ladder:** **offline regression** (candidate passes all gates, flipped cases read) → **shadow** (100% live on old, async copy to new, 24–72 h, offline judge: win-rate per segment; typical finding = aggregate up, one segment down) → **canary** (~5%, bucketed per tenant for consistency; auto-rollback on schema failures/error rate/override rate/latency) → **ramp** 25/50/100% with the same signals → **keep rollback warm 14 days** → model-card update · promotion bar example: wins/ties every critical segment, no segment loses >0.5 pts · prompt fixes often close 50–70% of a gap; otherwise post-processor, per-path provider switch, or self-hosted snapshot.
 4. **Deprecation calendar:** OpenAI ≥6 months GA (3 months specialized, previews shorter) · Anthropic ≥60 days (dated IDs; from 4.6 the dateless ID *is* the snapshot — new weights = new ID) · Bedrock Active→Legacy(6 mo)→EOL · Foundry GA 18 mo, requests → **410 Gone**, standard deployments auto-upgrade unless pinned · **test 1–2 months before EOL** (a failed run a week out has no room) · don't port prompts verbatim — read migration notes, remove old-quirk workarounds, re-tune (case: a "don't deliberate" line stopped working across versions → thinking tokens ate `max_tokens` → stop_reason truncation), version the adapted prompt separately · migrate **workload by workload**: passing ones ramp while the failing one stays pinned with a go/no-go gate · snapshot-test diffs: better formatting = acceptable; totally different output/lost required info = investigate.
 
+### Fine-tune vs RAG vs prompt (the decision ladder)
+
+**One question splits everything: is it a *knowledge* problem or a *behavior* problem?** "The model doesn't know X" → RAG (retrieval: exact, citable, access-controlled, updates by re-indexing in minutes). "The model doesn't *act* like X" → fine-tune (format, tone, tool-call style, domain reasoning patterns). "The model won't *do* X at all" → prompt/context engineering first.
+
+1. **The ladder (climb in order, stop when evals pass):** **① Prompt + context engineering** — $0 setup, hours of iteration; baseline on a strong frontier model against a 50–100-example eval; if pass rates clear the bar, stop · **② RAG** — gap is missing/changing/privileged data or citations (build 1–3 days to prototype, 3–8 weeks production with eval+hybrid+rerank; ~$5–30k engineering) · **③ Fine-tune the residual** — only when prompting+RAG *demonstrably* fall short: consistent schema/tone prompting can't stabilize, task is **generative** (nothing to retrieve — "write in our brand voice" is not RAG), or a small model must do one job at frontier quality · **④ Hybrid** — mature default: RAG for knowledge, LoRA-tuned behavior around it.
+2. **Fine-tune entry gates (all four):** failure is **behavior not knowledge** · prompt changes **stopped improving** eval scores · **≥50–1,000** high-quality labeled I/O examples in usable form · task **stable + high-volume** enough to repay training/upkeep · efficiency triggers: **>$10k/month** on one repetitive task (case: 7B fine-tune $789/M classifications vs $11,485/M prompted frontier) · **sub-300 ms** TTFT (voice/on-device) · on-prem compliance · distill frontier→small (5–20× serving cut on narrow tasks; $20–300/LoRA run vs $5–25k managed SFT + $5–15k data curation).
+3. **What each loses:** prompting → inconsistency at scale, no persistence of new behavior · RAG → quality capped by retrieval (production failures are *almost always* retrieval: wrong passage, multi-hop, chunking — not generation); doesn't help generative tasks · fine-tune → **stale facts** (every knowledge update = retrain + regression cycle), **leaks training data** (no per-query ACL — retrieval enforces permissions at query time), silent out-of-scope regressions, debuggability (read context vs read gradients), base-model retirement forces retraining (see model-upgrade discipline), **data is the real cost** (a LoRA run is tens of dollars; a clean 1k-example set is 1–2 senior-engineer weeks) · fine-tuning **cannot** teach facts, citations, or access control — ever.
+4. **Operating sequence:** frontier prompting baseline → week 2–4 add RAG if knowledge gap, re-measure same evals → week 4+ collect *targeted* examples of surviving failure patterns → LoRA → gate on eval set **including held-out general tasks** (catch broad degradation) → ship inside the same pipeline → keep the judge fixed · cost table sanity: caching beats fine-tuning for repeated stable context (0.1×); don't reach for training when retrieval+prompt closes the gap.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -263,6 +272,7 @@ Streaming is a **communication strategy**, not an optimization: partial output r
 - OpenAI vision guide: https://platform.openai.com/docs/guides/vision · Gemini image understanding: https://ai.google.dev/gemini-api/docs/vision
 - Anthropic streaming: https://docs.anthropic.com/en/api/messages-streaming · NN/g response-time limits: https://www.nngroup.com/articles/response-times-3-important-limits/
 - Anthropic model deprecations: https://docs.anthropic.com/en/docs/about-claude/model-deprecations · OpenAI deprecations: https://platform.openai.com/docs/deprecations
+- OpenAI fine-tuning: https://platform.openai.com/docs/guides/fine-tuning · LoRA: https://arxiv.org/abs/2106.09685
 
 ## Deep reference
 

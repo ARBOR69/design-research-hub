@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.5"
+  version: "3.6"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -169,6 +169,15 @@ Tree-shaking works at **module granularity** — a single bundled `dist/index.mj
 2. **Consumer-side contract:** `exports` map points at per-module ESM + types; keep root import, `style.css`, and source paths resolving (**public API identical = no breaking change**; dist becomes hundreds of files) · separate UMD config (preserveModules is ES-only) and keep its runtime CSS injection byte-identical · sourcemap hygiene (exclude sources when bundling licensed assets — a PRO icon pack leaking 16 MB into npm) · CSS often still unshaken (~240 kB all-components stylesheet) — theme/Tailwind path or subpath CSS as mitigation · icon sets: any component with an icon pulling the whole set = separate refactor (subpath icon exports).
 3. **The ratchet (this is the actual deliverable):** **size budgets in CI** — esbuild the *built* package per import pattern (Button / Button+Input / DatePicker / `*` / styles.css), gzip, compare to committed budget (±8%, 50-byte steps) · **fail when one component costs >¼ of the whole package** ("tree-shaking is broken" with the number) · verify the guard trips (remove `sideEffects` → Button 1,094 → 31,808 gzip bytes, 3 budgets red) · budget updates via deliberate `size:update` PR, never silent · **measure consumer cost, not package size** (total dist size misses regressions entirely) · alternatives: subpath exports per feature (`/editor`, `/player`) when import = registration (`sideEffects: true` forces whole-subpath granularity) · bundle-and-grep guard tests proving one subpath doesn't pull siblings.
 
+### Multi-brand theming (one component library, N brand files)
+
+**A brand is a token file, never a CSS fork.** The tier chain — **primitive → semantic → component** — is unidirectional: components read *only* semantic tokens; primitives are frozen after build; themes/brands attach at the semantic tier as value swaps.
+
+1. **The layer model:** **Base/primitives** (raw hex/px/ms — immutable, design-ops only, shared globally) · **Semantic** (`--color-action-primary` — role, not value; **no value words in semantic names** — "blue-600" as a semantic is a lie waiting for a rebrand) · **Component** (`--btn-background: var(--color-action-primary)`) · **Brand override** (`[data-brand="<id>"]` scoped, re-maps *the same* semantic names — never new ones) · **Tenant/client micro-overrides** (`[data-tenant]`, nested inside brand, contract-validated) · **dark mode = peer axis, not brand sub-layer** — `[data-mode]`/`prefers-color-scheme` lives *inside* the brand layer so a tenant can be both branded and dark; both operate on the semantic tier (additive, not competing).
+2. **Contract & delivery:** define a **theme contract** — fixed, **versioned** set of semantic tokens every brand must supply (action/surface/text/border/status colors, focus ring, radius personality, type stacks, elevation) — components make safe compile-time assumptions · brand teams deliver **JSON mapping token→value only** (no primitives, no new names) validated by JSON Schema (completeness, valid colors, naming) in CI · **version the contract** with migration windows when it grows · supply both **build-time resolution** (per-brand static CSS bundles) and **runtime injection** (tenant delta JSON / `<link>` swap) · **@layer ordering is the mechanism**: `@layer base, tokens, theme, brand` — brand beats theme regardless of specificity; **declare dark-mode @media blocks inside the relevant layer** (outside = unpredictable precedence, the classic brand+dark collision) · 3+ brands: `data-brand` + `@layer` (shared base, per-brand delta, automated contrast checks) beats N stylesheets (N× payload, manual audits) and CSS-in-JS runtime (snapshot-test per theme).
+3. **Gates:** **automated contrast audit per brand's compiled token set** (semantic drift = a brand override re-mapping a token to insufficient contrast — real example: white on brand blue at 3.52:1 fails AA) · contract lint (component may only reference semantic tokens — grep/AST gate) · headless-browser check that every theme fills every contract token · registry/allowlist for theme ids (URL/storage inputs) + apply-before-first-paint to avoid flash · DTCG format for the token source (portability across Style Dictionary/Figma Variables; modes = the design-side theming primitive).
+4. **Decision note:** semantic tier first = themes become configuration; skip it = every theme is a fork.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -236,6 +245,7 @@ Tree-shaking works at **module granularity** — a single bundled `dist/index.mj
 - Playwright screenshot assertions: https://playwright.dev/docs/test-snapshots · Chromatic: https://www.chromatic.com
 - ITI VPAT: https://www.itic.org/policy/accessibility/vpat · EN 301 549: https://www.etsi.org/deliver/etsi_en/301500_301599/301549/
 - Rollup preserveModules: https://rollupjs.org/configuration-options/output-preservemodules/ · package.json sideEffects: https://webpack.js.org/guides/tree-shaking/
+- Style Dictionary: https://amzn.github.io/style-dictionary/ · DTCG format: https://tr.designtokens.org/format/
 
 ## Deep reference
 

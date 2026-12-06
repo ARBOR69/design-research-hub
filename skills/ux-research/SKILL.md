@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.5"
+  version: "3.6"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -185,6 +185,15 @@ A number without comparison says nothing — "72% success" only means something 
 3. **Study design:** hardware IR lab = gold standard (calibration per participant, expensive, small n) · webcam-based = aggregate heatmaps/AOI comparisons at scale, weak on fine scanpaths · define AOIs + hypotheses *before* data (TTFF on CTA, coverage of key info) · **combine**: heatmap (unexpected cold spot) → session recording (why: slow load? confusing label? competing anchor?) · A/B + eye tracking = which variant wins *and* the attention mechanism.
 4. **Design implications:** put the load-bearing info where attention lands (top/left of content area) · formatting reduces F-cost: front-load key phrases, headings for layer-cake scanners, break walls of text · watch for **attention sinks** (hero images that eat focus, visual breaks that signal "end of content", competing anchors at one hierarchy level) · validate that the attention *flow* reaches the conversion point — a dead-ending scanpath is a layout bug.
 
+### Behavioral analytics (funnels, cohorts — and the denominators that lie)
+
+Analytics **chooses what to test**; experiments give the causal answer; analytics then tracks whether the effect lasts. Standing alone it cannot say a change *caused* an improvement — users who behave one way differ from those who don't.
+
+1. **Funnels:** define before querying — **conversion window** (onboarding 7 d, upgrade 30 d, activation first session/24 h) · **strict vs relaxed order** (strict for checkout/onboarding linear flows; relaxed for exploratory — real journeys are A→C→B→A→D, not your mental model) · **counting unit** (users vs sessions vs attempts — 3 checkout tries = 1 user/3 sessions/3 attempts) · **report both denominators**: step-to-step conversion (where it leaks) *and* cumulative end-to-end ("80% of step-3 users" ≠ "20% of starters") — pick the one that maps to the decision · find the **biggest step leak first** (30%→40% beats 90%→93%) · always segment (device/channel/new-vs-returning — a falling aggregate is often mix shift) · **a sudden drop is instrumentation until proven otherwise**: event logging changes, version rollout, ETL delay, consent changes — validate raw logs & release dates before proposing product fixes · diagnose with time-between-steps distributions, error events at the drop, 10–15 session recordings of drop-offs.
+2. **Cohorts & retention:** cohort = shared entry condition **+ timestamp** — state inclusion rules, TZ, dedup, bots, identity basis (user/device/account/session) · **choose the activity event for value, not vanity** (notification-driven opens inflate retention without satisfaction) · day-n vs **rolling** retention (rolling higher, suits infrequent behavior; exact-day suits daily habits) · **read row-wise** (how one cohort ages) **and column-wise** (do newer cohorts retain better — the monthly leader chart: share of first-time buyers who reordered within 90 d, by first-order month) · smile curve = flattens (PMF) · frown = keeps falling (value/freshness problem) · **locate the cliff**: week1→2 loss = activation problem; week8→12 = long-term value problem — *different fixes* · benchmarks: B2B SaaS wk4 50–70% (wk24 35–50) · consumer sub wk4 30–50 · free apps d30 15–25 · behavioral cohorts (onboarded-in-24 h retains ~3×) → candidate aha-moments.
+3. **The traps:** **right-censoring** (yesterday's user has no d30 — exclude immature cohorts or survival analysis/Kaplan-Meier) · **compare same-maturity points** (month-2 vs month-2, never month-1 vs month-6) · small cohorts lie (n=20 with 15 power users) · retention from **signups** dilutes vs from **activated users** — define the activated event, count forward · don't change cohort definitions mid-stream (12-month minimum per definition) · aggregate DAU up while each cohort worsens = acquisition-driven, not product-driven · segment but control false discoveries (pre-registered cuts, Bonferroni/Holm/FDR across 50 slices) · retention vs conversion trade-offs (aggressive prompts lift completion, hurt D30) — pair leading indicators (friend-adds) with guardrails (uninstalls, opt-outs, hides, reports) · always carry **±SE** on conversion (p̂ ± √(p̂(1−p̂)/n)), not point estimates.
+4. **Operating loop:** monthly leader chart + weekly cohort review (Amplitude: teams reviewing cohort charts weekly 2.8× more likely YoY growth) → hypotheses → experiment → effect persistence tracked in cohorts.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -254,6 +263,7 @@ A number without comparison says nothing — "72% success" only means something 
 - EDPB Guidelines 1/2026 (research & GDPR): https://www.edpb.europa.eu · ICO research guidance: https://ico.org.uk
 - MeasuringU benchmarks: https://measuringu.com/ux-benchmarks/ · SEQ: https://measuringu.com/single-ease-question/
 - NN/g F-pattern: https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/ · NN/g eye tracking: https://www.nngroup.com/articles/eye-tracking-101/
+- Amplitude retention: https://amplitude.com/blog/retention-analysis · Mixpanel cohort reports: https://mixpanel.com/blog/cohort-analysis/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

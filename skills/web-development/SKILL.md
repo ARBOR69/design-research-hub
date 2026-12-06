@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.5"
+  version: "3.6"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -189,6 +189,15 @@ The cascade order (Cascade 6): **origin/importance → @layer order → specific
 3. **@scope (style scoping, not encapsulation):** `@scope (.card) to (.embedded-card) { … }` — root = upper bound, `to` = lower bound (stops nested components from inheriting) · **scope root contributes nothing to specificity** (bare `h2` inside = (0,0,1), same as outside — Cascade 6 treats it as `:where(:scope)` prepended) · conflicts between scopes resolve by **scoping proximity** (fewest DOM hops wins; unscoped = infinite) — proximity only *breaks ties*; layer order still outranks it (`@layer` + `@scope` stack: scoped component styles in `components`, resets in `base`) · **scoping is one-way**: styles don't leak out, but global cascade leaks *in* (tokens/user stylesheets/a11y overrides keep working — that's the feature; true two-way isolation = Shadow DOM) · gotchas: `.title` inside matches *anywhere* under root (use `:scope > .title` for children); inheritance still crosses the lower boundary; pseudo-elements can't be roots/limits; selectors can't escape the subtree (sibling refs = invalid).
 4. **Adoption:** new components get `@scope` + short class names + no prefixes; migrate BEM/CSS Modules incrementally when touched (scoped styles = the styled-components/Vue-scopedCSS model at 0 KB) · keep fallback unscoped rules for older browsers · Shadow DOM stays for third-party widgets/extension UI that must survive hostile host pages · pair with container queries for the size half of a fully-native component model.
 
+### End-to-end testing (Playwright: auto-wait, isolation, flake budget)
+
+E2E proves the user's path through *your* front and back end — not third parties, and not with sleeps.
+
+1. **Locators & assertions:** priority order — `data-test` attrs → ARIA roles/names (`getByRole('button', {name})`) → `getByLabel` → stable CSS → XPath last · **web-first assertions** (`toBeVisible/toHaveText/toHaveURL/toHaveCount`, default 5 s) retry until true; `expect(await l.isVisible())` checks *once* (flaky by construction) · `locator.isVisible()` in `if` = not an assertion; missing `await` = test lies (lint `no-floating-promises`) · auto-waiting checks visible+stable(2 frames)+enabled+receives-events before acting (timeout names the reason: "overlay intercepts pointer events") · **never `waitForTimeout`** (too long on fast days, too short on slow CI) or `networkidle` (modern apps poll/stream forever) — wait for *the signal*: toast, row, URL; for a specific request **start listening before triggering** · `expect(...).toPass()` wraps retried interactions (set an explicit timeout — default 0) · `expect.soft` to collect all failures.
+2. **Isolation (prove it, don't assume it):** fresh browser context + own data per test; `fullyParallel` + `--shuffle` (replay with seed) · seed data through your **API** (request fixture), not setup UI clicks · **stub what you don't own** (payments/tiles/random-user APIs) with `page.route`/`route.fulfill` — prove real integrations in a separate small set against provider sandboxes · login once → saved `storageState` (gitignored — cookies!) ; server-side state per parallel worker (`parallelIndex`-keyed accounts) · control time (`page.clock.setFixedTime`, config TZ) for date-dependent text.
+3. **Structure:** page objects hold locators/actions, **never assertions** (test says *what*, page says *how*); thin objects, composed components (TableComponent/Modal), page instance via constructor, one selector definition · fixtures via `test.extend` (setup/teardown, only what's asked) · timeouts: test 30 s / assertion 5 s — raise only where slowness is real.
+4. **Flake policy:** **0 retries locally** (see flake while writing it) · **≤2 in CI** + `trace: 'on-first-retry'` (every flake leaves evidence; `npx playwright show-trace`) · `failOnFlakyTests` = a pass-on-retry is a **failed test wearing a disguise** · thresholds: <1% over 7 days monitor · 1–5% RCA · >5% block release · causes → fixes: fixed sleeps → web-first assertions · fragile selectors → data-test/ARIA · shared state → isolation · races → `Promise.all([click, waitForResponse])` · dynamic content → timeout'd assertion · workers: 2 in CI rising as flake <1%; shard across runners; tag `@slow` separately · never "fix" with retries=5 or longer sleeps.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -258,6 +267,7 @@ The cascade order (Cascade 6): **origin/importance → @layer order → specific
 - MDN service worker caching: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching · Workbox strategies: https://developer.chrome.com/docs/workbox/modules/workbox-recipes
 - OAuth 2.1 draft: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1 · WebAuthn: https://www.w3.org/TR/webauthn-2/ · RFC 9700 (OAuth 2.0 Security BCP)
 - MDN cascade layers: https://developer.mozilla.org/en-US/docs/Web/CSS/@layer · MDN @scope: https://developer.mozilla.org/en-US/docs/Web/CSS/@scope
+- Playwright best practices: https://playwright.dev/docs/best-practices · Web-first assertions: https://playwright.dev/docs/test-assertions
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
