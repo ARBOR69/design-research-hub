@@ -20,6 +20,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v2.8 deepening (round 9):** web components for cross-framework design systems (React 19 interop, DSD + crawler visibility, shadow a11y mandatories) · Material 3 Expressive adoption (spring token families, emphasis rules, reduce-motion) · container queries (media=environment, container=component, tight scoping) · haptics as feedback channel (platform contracts, intensity matching) · design critique rituals (formats, blind async, 48-h decision owner) · SUS/UMUX-Lite benchmarks (retired regression, severity pairing) · production RAG (hybrid+RRF k=60, rerank-wide-truncate-shallow, when not to RAG).
 
+**v2.9 deepening (round 10):** View Transitions in production (same-doc Baseline, cross-doc Firefox gap, name uniqueness, router wiring) · ASO (store field matrix, conversion hierarchy, CPP tests, red flags) · typography system (modular scale, variable fonts, self-host loading) · shared element transitions (sharedElement vs sharedBounds, key contract, iOS FLIP reality) · participant recruitment (screeners, incentive bands, fraud infrastructure) · Figma Dev Mode + Code Connect handoff · structured outputs & tool calling (constrained decoding limits, refusal trap, idempotency).
+
 ## Index
 
 | Skill | Audience | One-line scope |

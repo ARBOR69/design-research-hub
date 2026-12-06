@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "2.8"
+  version: "2.9"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -129,6 +129,15 @@ The stack the 2026 evidence supports in one line: **hybrid BM25 + dense retrieva
 3. **When NOT to RAG:** corpus small enough for 128k context (full manual often beats chunked RAG on coherence/multi-hop) · corpus changes faster than ingestion can keep up (hourly data = real search integration, not batch vector store) · <~10k well-curated chunks (dense + modest reranker hits near-ceiling; dual indexes buy little) · overwhelmingly exact-lookup workloads (BM25 + filters wins).
 4. **Eval before and after every change** (chunking, embeddings, corpus, analyser, k): build 50–100 labeled query→chunk pairs; track **recall@k + MRR per retrieval stage** (end-to-end answer quality can't separate retriever from generator failures), plus Ragas-style **context precision (<0.6 = retrieval broken), context recall, faithfulness (<0.7 = hallucinating past context), answer relevancy**. Run ablations — one change at a time against the same set. Rerankers evaluated on MS MARCO alone underperform on domain text — **your labels are the only trustworthy test**. Default boring config first (recursive ~200-token chunks); revisit chunking only when evals say something specific.
 
+### Structured outputs & tool calling (shape guaranteed, meaning yours)
+
+Hierarchy: **free-text + parse** (nothing guaranteed) < **JSON mode** (best-effort bias — can still truncate/wrong-type/omit) < **constrained/grammar-guided decoding** (schema compiled to a state machine; tokens that would violate it are *masked* — structurally valid by construction). Hosted: OpenAI `response_format: json_schema, strict: true` (GA; every field required, `additionalProperties: false`, enums enforced — and **function/tool params use the same mechanism**: tool calling *is* constrained decoding at every major provider) · Anthropic structured outputs (beta) / `tool_choice` any|named · Gemini `response_schema` (or `tool_config` mode ANY — can't combine AUTO tools + response_schema). Self-hosted: **XGrammar** (vLLM/SGLang default) for most; Guidance for interleaved grammar+reasoning.
+
+1. **What strict does NOT enforce:** semantic correctness, `minimum/maximum` numeric annotations (advisory to the grammar), refusal suppression. **Valid ≠ correct** — `quantity: -5` parses fine. Put a real validator (Pydantic/Zod) at the trust boundary and parse into typed objects; **encode rules in field descriptions** ("ISO 8601, must be in the future") — descriptions shape *generation*, validators only reject. Schemas: flat/shallow over deep nesting; **mark truly-optional fields optional** (forcing everything required = fabricated values); enums/consts over free text; ≤50 enums/deep recursion/complex anyOf → consider unconstrained + validate + **one retry** (near-zero error rate, less grammar engineering).
+2. **Refusal trap:** a constrained decoder can't emit its usual explanation — providers surface a **refusal field outside the schema** you must check explicitly; skip it and a safety refusal arrives as an empty record flowing downstream as "found nothing."
+3. **Tool-calling failure catalog:** hallucinated tool name → registry lookup, return error listing real tools (model self-corrects) · missing/extra args → schema validation fails → **return the error as tool-result data, do NOT execute** · under/over-calling → `tool_choice` auto vs required/forced + minimal toolset · parallel calls → validate each, dedupe writes, return *all* results before the next turn. **Idempotency keys** derived from stable intent (hash of tool+canonical args) — the repair loop must reuse the *same* key or retries double-charge. Bound everything: iterations, tokens, wall-clock, same-args repeats (the stuck-agent signature). Return errors as short data the model can reason about; retryable (timeout/rate-limit, capped backoff) vs fatal (auth/validation → back to model).
+4. **Eval discipline:** golden set with **per-field** assertions — **100% valid-rate with 60% field accuracy is worse than a parse error** (it looks fine and ships wrong) · measure semantic accuracy, not just schema adherence · benchmark tool-calling on **BFCL** · pre-warm grammar compilation at startup (first-request compile can take seconds–1 min; cached after) · for streaming, tolerant incremental parsers for UI only — **validate and act only on the completed object, never trigger a tool from a partial parse**.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -193,6 +202,7 @@ The stack the 2026 evidence supports in one line: **hybrid BM25 + dense retrieva
 - Anthropic multi-agent research system: https://www.anthropic.com/engineering/built-multi-agent-research-system · Why do multi-agent LLM systems fail?: https://arxiv.org/abs/2503.13657 · Cognition, Don't Build Multi-Agents: https://cognition.ai/blog/dont-build-multi-agents
 - Anthropic prompt caching: https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching · RouteLLM: https://github.com/lmsys/routerllm · FrugalGPT: https://arxiv.org/abs/2305.05176
 - RRF (Cormack et al., SIGIR 2009): https://trec.nist.gov/pubs/trec18/papers/WM.WEB.QUERY.1.pdf · Ragas: https://docs.ragas.io · LangChain RAG eval: https://python.langchain.com/docs/guides/rag-evaluation/
+- OpenAI structured outputs: https://platform.openai.com/docs/guides/structured-outputs · BFCL: https://gorilla.cs.berkeley.edu/leaderboard.html
 
 ## Deep reference
 

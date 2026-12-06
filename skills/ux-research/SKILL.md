@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "2.8"
+  version: "2.9"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -123,6 +123,15 @@ One place to store, tag, search, share research so the org reuses it instead of 
 2. **Pair numbers with severity:** benchmark (SUS/UMUX-Lite trend) → task metrics (SEQ per task, success rate) → **problem severity** for prioritization: frequency × impact × persistence (how many hit it, how hard it blocks, does it recur) — a 100% × blocks-everyone × recurring issue outranks a 10% annoyance regardless of SUS delta. Report **n, method, and who** with every score (a bare "SUS 74" in a deck is unauditable).
 3. **Cadence:** same instrument + same recruit profile quarter over quarter (scores are only comparable under stable conditions); benchmark against the ~68 SUS norm *loosely* — internal trends beat external absolutes.
 
+### Participant recruitment & incentives (quality is a design problem)
+
+Sample-size anchors: qualitative usability **5 per user group per round** (+20% for no-shows) · unmoderated qualitative **20+** (sessions vary more without a moderator) · quantitative task success **~40** (30 if you accept imprecision) · surveys **100** (±10 pp at 95%) / **400** (±5).
+
+1. **Screeners (5–10 questions, never reveal which answer qualifies):** ask **past behavior**, not identity or intentions · **multi-select, never yes/no** (yes/no gives the answer away) · **plant a fake option** (Pew 2026: 6% claimed to use a nonexistent platform) · exclude UX/marketing/IT professionals for *typical-user* studies (they review like experts) · front-load the hardest disqualifiers; **qualification rate 15–40% healthy for B2B** (>60% = too permissive, <10% = targeting/structure problem).
+2. **Incentive bands (US remote, verify market):** unmoderated usability 15–30 min **$20–40** (B2B $50–100) · moderated 60 min **$75–150** (B2B $200–500) · 90 min $125–200 · diary study $100–200 total (B2B $300–500) · minimum ~$10–15 even for 10-minute tasks. Pay for effort **and audience rarity**; underpay → slow recruitment + no-shows, overpay → "will say anything to qualify." Data: **$160/hr ≈1% no-show vs $60/hr ≈45%**; pay incentives **within 24–48 h** for best feedback and re-enlistment. Budget the *policy*: floaters (seated-eligible, not seated) should still be paid (NN/g), no-show/late-cancel terms written into the invite **before** recruiting; over-recruit ~19% for screening failures + no-shows combined (MeasuringU across ~14k studies).
+3. **Fraud defense (infrastructure, not a checkbox):** 4–7% of panel participants are bogus; usable online-survey responses have fallen toward 10% in places. Signs & catches: over-qualify-everything → fake option + consistency checks · speeders (15-min test in 3 min) → minimum-time flags + tasks needing real effort · bots → platform detection · **AI-generated answers** (polished, balanced, no personal detail) → ask for specific personal experiences. Provider questions: are duplicate-IP/fingerprint/consistency/speed traps **on by default every study**, repeat-offender DB, identity verification for video sessions? Cap participation (3 studies/month kills professional survey-takers). **Pre-agree the exclusion threshold before launch** — never decide low-effort exclusions under deadline pressure.
+4. **Panel ops:** build your own (import contacts, self-recruit opt-ins, segment, re-engage with findings-back) for repeat audiences; screen for self-documentation ability for diary/qual work; B2B screeners stay short (open-ended questions kill completion with professionals).
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -185,6 +194,7 @@ One place to store, tag, search, share research so the org reuses it instead of 
 - NN/g AI research tools review: https://www.nngroup.com/articles/ai-user-research-tools/ · Baymard Institute: https://baymard.com
 - NN/g research repositories: https://www.nngroup.com/articles/research-repositories/ · Dovetail: https://dovetail.com
 - MeasuringU SUS/UMUX-Lite: https://measuringu.com/umux-lite/ · Sauro, SUS benchmarks: https://measuringu.com/sus/
+- NN/g recruiting: https://www.nngroup.com/articles/recruiting-test-participants/ · User Interviews benchmarks: https://www.userinterviews.com
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

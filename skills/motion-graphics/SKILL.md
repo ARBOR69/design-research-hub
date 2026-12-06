@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "2.8"
+  version: "2.9"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -133,6 +133,15 @@ Haptics are a **third feedback channel** — Apple HIG and Android's haptics pri
 3. **Custom patterns (Core Haptics / VibrationEffect.Composition):** control **sharpness** (soft/rounded/organic ↔ crisp/precise/mechanical) and **intensity**; transient + continuous events combine; audio-coupled haptics (Android `HapticGenerator`, OGG haptic channels) deliver rhythm — **without a sense of rhythm, repeated haptics read as random buzzes people learn to ignore**.
 4. **Test on hardware only** (simulators don't vibrate; check ringer/silent switch on iOS; older devices lack the Taptic Engine) · keyclick target ≈ 10–20 ms input (actuator rings on ~20–50 ms more) · co-design visual + audio + haptic effects as one pass, not three afterthoughts.
 
+### Shared element transitions (native: Compose & SwiftUI)
+
+The native analogue of CSS View Transitions — one logical element morphs across a screen swap instead of fade-out/fade-in.
+
+1. **Compose (stable, Android):** `SharedTransitionLayout` (outer container — must wrap **both** children of the screen-swapping `AnimatedContent`/NavHost, or the scopes never meet) + `Modifier.sharedElement(sharedContentState, animatedVisibilityScope)` / `sharedBounds(...)`. **The key is the whole contract:** stable, content-based (`"card-${id}"`, not index, never a value that regenerates per recomposition), **unique per visible transition** — two visible elements with one key = the coordinator picks arbitrarily. Nav3 exposes the scope via `LocalNavAnimatedContentScope` — guard previews with `LocalInspectionMode` (no default value; unguarded access throws and breaks *every* `@Preview`).
+2. **sharedElement vs sharedBounds (the whole rule):** `sharedElement` = the *same* content moving through space (images/icons, hero transitions; clips to bounds during flight) · `sharedBounds` = **visually different content sharing an area** (container transform, text — font size/width/line breaks differ between list and detail, and clipping makes text vanish mid-transition; box morphs, content stays visible; has `enter`/`exit` params). Text → always sharedBounds. Modifier order matters (size-affecting modifiers after the shared modifier use pre-morph constraints — mismatched padding between the two sides = visual jumps); no built-in shape-to-shape animation (square→circle) — sharedBounds + `animateEnterExit`.
+3. **Sync the timing:** bounds morph and the content cross-fade should share duration+easing (fade landing first = destination pops sharp; morph first = sharp card under fading text). 500 ms default; 200 = snappy preview, 900 = cinematic; FastOutSlowIn matches a released finger, Linear feels mechanical, EaseOutBack overshoot = playful only. Keep the key's partner findable on both sides of the swap — set it *before* navigation.
+4. **iOS reality:** SwiftUI's `matchedGeometryEffect` (iOS 14+) slaves frames within one screen layer — during a cross-fade the travelling hero gets progressively occluded ("moves most of the way, then fades"); production wrappers use a **FLIP overlay** (copy flies above both screens, real elements hidden). `morph="position"/"size"` are exact on iOS, full-bounds-only on Android. `@ExperimentalSharedTransitionApi` on iOS/CMP is moving — expect migrations. **Neither platform morphs between two same-chrome native stacks/tabs** (the native renderer animates the swap itself — plan tab→stack or chromeless transitions instead).
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -194,6 +203,7 @@ Haptics are a **third feedback channel** — Apple HIG and Android's haptics pri
 - Wroblewski, Avoid The Spinner: https://www.lukew.com/ff/entry.asp?1928 · Viget skeleton experiment: https://www.viget.com/articles/a-bone-to-pick-with-skeleton-screens
 - web.dev Baseline entry animations: https://web.dev/blog/baseline-entry-animations · MDN @starting-style: https://developer.mozilla.org/en-US/docs/Web/CSS/@starting-style
 - HIG Playing haptics: https://developer.apple.com/design/human-interface-guidelines/playing-haptics · Android haptics principles: https://developer.android.com/develop/ui/views/haptics/haptics-principles
+- Compose shared elements: https://developer.android.com/develop/ui/compose/animation/shared-elements · SwiftUI matchedGeometryEffect: https://developer.apple.com/documentation/swiftui/matchedgeometryeffect(id:in:properties:anchor:)
 
 ## Deep reference
 

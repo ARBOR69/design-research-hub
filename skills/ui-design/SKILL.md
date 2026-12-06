@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "2.8"
+  version: "2.9"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -117,6 +117,13 @@ A media query only knows the viewport — the same card looks broken in a 300 px
 3. **Scope tightly or pay:** each container forces layout resolution before its queries evaluate — `container-type` on large page regions creates recalculation cascades on resize. **Container per component, not per page region**; don't wrap every element (a few nesting levels fine, 5+ = overhead). Pair long grids with `content-visibility: auto`. Container query units (`cqi/cqw/...`) are cheap (style-computation time, no extra layout pass) — use freely for fluid type inside components (`font-size: 3cqi` kills typography breakpoints in cards/testimonials).
 4. **The layered pattern:** unconditional narrow layout as the baseline (an engine with no @container support renders it correctly — correct result, not broken) → `@container` refines per instance → `@media` refines per environment. Adopt **range syntax** (`width < 48rem` — no off-by-one seam; note: bare `width`, not `min-width`, inside @container). "Switching to a container query changed nothing" = no ancestor declared `container-type` — **the viewport is not a fallback container**. Email: neither (patchy support — stick to hybrid tables).
 
+### Typography system (scale, variable fonts, loading)
+
+1. **Scale:** one family handles everything if it has weights+widths (Inter, Geist, IBM Plex Sans); two families max — **pair across skeletons** (serif↔sans, geometric↔humanist; never Inter next to Roboto — same skeleton = mud; contrast skeleton, agree tone). Sizes from a **modular scale**: base 16 px × ratio — 1.2 minor third (tight) · **1.25 major third (all-purpose)** · 1.333 perfect fourth · 1.5–1.618 dramatic/editorial. Fluid via `clamp(min, rem + vw, max)` — keep the `rem` term so user zoom still works (vw-only breaks accessibility).
+2. **The three reads that matter more than size:** **line height** — body 1.5–1.7 (longer lines need more), headings 1.1–1.3, UI labels/buttons 1–1.2 · **measure** — 45–75 chars/line, ~66 ideal, `max-width: 66ch` (self-adjusting) · paragraph spacing over first-line indents on web. Zoom 200% must keep hierarchy readable; read a paragraph at 16/18/20 px (some variable fonts thin out at small optical sizes).
+3. **Variable fonts:** one file replaces 4+ static weights (~97 KB full WOFF2 vs 160 KB+ of statics) and unlocks precise weights (550, 680). Axes: `wght` (90% of the value), `wdth`, `opsz` (thin strokes at display, sturdy at 12 px), `ital/slnt`. Declare the **range in `@font-face`** (`font-weight: 100 900` — a single value = faux-bold smearing) · registered axes via standard properties (browsers optimize them better than `font-variation-settings`) · `font-weight: clamp()` isn't universally accepted yet — use `@property`-registered custom props + `font-variation-settings` · **test your exact axis values on real devices** (bugs live at non-standard values — stick to round numbers) · start single-axis (weight) before adding width/optical. **Don't ship static+variable together** (audit network tab — theme + perf plugin double-loading is common).
+4. **Loading (2026 default):** **self-host** (Google Fonts CDN adds DNS+connection; it may also split variable files behind your back) · `font-display: swap` · **preload only the above-the-fold face** (one, not four families) · subset aggressively (glyphhanger/fonttools — Latin-only pages shouldn't ship Cyrillic) · **WOFF2 only** · match fallback metrics with `size-adjust`/`ascent-override`/`descent-override` (fontaine generates them) to kill CLS on swap. Wins: 200–400 ms LCP improvements reported from self-hosted variable + preload. Verify: one font file in Network, LCP/CLS before-after, field CWV over 28 days.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -182,6 +189,7 @@ A media query only knows the viewport — the same card looks broken in a 300 px
 - GOV.UK error message pattern: https://design-system.service.gov.uk/patterns/validation-errors/ · NN/g form design: https://www.nngroup.com/articles/forms-design-guidelines/
 - HIG Materials: https://developer.apple.com/design/human-interface-guidelines/materials · Adopting Liquid Glass: https://developer.apple.com/videos/play/wwdc2025/219/
 - MDN container queries: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries · web.dev container queries: https://web.dev/learn/design/container-queries
+- Utopia (fluid type scales): https://utopia.fyi · web.dev fonts: https://web.dev/articles/variable-fonts
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

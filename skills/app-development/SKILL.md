@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "2.8"
+  version: "2.9"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -126,6 +126,15 @@ M3E (May 2025 → Android 16/Wear OS 6; **Compose APIs stable in material3 1.5.0
 3. **When to use which:** Expressive fully for consumer/media/social/Wear OS · **standard scheme + restrained shapes** for productivity, enterprise, finance, dense data UI (components still apply, dial emphasis down).
 4. **Adoption checklist:** docked toolbars over bottom app bars; FAB menu over speed-dial · adopt spring tokens, **delete hardcoded durations/easings** · remap corner radii to the new scale · dynamic color with brand-seeded fallback, test all three contrast levels (e.g. expressive tone-30-on-tone-90 drops 13:1→7.2:1) · loading indicator for waits <5s (wavy progress on 300 ms reads as glitch) · **a11y:** `Role.RadioButton` + `Modifier.selectableGroup()` on custom radio groups (role without group = "radio button in a set that doesn't exist") · reduced motion = **no separate Android API** (only animation scale 0 / `areAnimatorsEnabled()`) — offer an in-app "Calmer motion" toggle that swaps to `MotionScheme.standard()`; audit springs→fades, morphs→crossfades. Watch the Reduce Blur accessibility setting (Color and Motion) — glass-heavy M3E UIs must survive it.
 
+### App Store Optimization (ASO): search + convert
+
+Two halves: **search visibility** (metadata + ratings) and **conversion** (icon, screenshots, preview, reviews) — both measurable, both testable. Apple's default product pages convert at **~1.6%** — your listing, not your ad budget, decides most organic installs. **Write each store separately**: the stores index different fields (copying one text into both underperforms both).
+
+1. **Field matrix (verify current specs before export):** App Store — name 30 chars (**indexed, highest weight**), subtitle 30 (indexed), **keyword field 100 chars comma-separated, no spaces** (hidden; skip words already in name, skip plurals), description 4,000 (**NOT indexed — conversion only**: sharpest value prop in first 255 chars since most never tap "More"), promotional text 170 (no review needed — time-sensitive offers), metadata changes need a new version. Play — title 30 (indexed), short description 80 (indexed), long description 4,000 (**indexed: 2–3% primary-keyword density** in natural copy, stuffing = policy penalty), metadata updates anytime. Apple's **app tags** come from en_US metadata + AI + curation (you can only deselect), **screenshot captions are OCR-indexed since mid-2025** — 5–8 word captions carrying secondary keywords.
+2. **Conversion hierarchy (from creative-testing data):** **icon > screenshots 1–2 > preview video > feature graphic (Play) > description copy** (copy iterations typically 2–8%). Icon = one bold shape readable at thumbnail (put it beside top-5 competitors before approving). Screenshot 1 shows the **outcome, not the login screen**; first 1–3 frames appear in search results — they must sell alone; one benefit per frame, caption legible on a phone. Preview: core action in first 3 seconds, sound off (previews autoplay muted). Feature graphic 1024×500 = billboard. Play needs ≥4 at 1080p for promotional surfaces; App Store allows 10 screenshots + 3 previews (≤30 s).
+3. **Test & target:** Apple Product Page Optimization (up to 3 variants, graphics only, ≤90 d) · Play Store Listing Experiments (2 variants; or 5 localized simultaneously) — **one variable at a time**; reliability ≈400–500 conversions/variant at 95%; monthly screenshot tests for high traffic, 2–4 icon tests/year. **Custom product pages** (Apple up to **70**, since Jul 2025 they can rank organically for assigned keywords; Play custom listings up to 50) — match page to ad/keyword promise; Apple reports ~+2.5 pp conversion (156% over baseline) on referred CPP traffic. Track monthly: top 20–30 keyword ranks, search impressions, **page-view→install (target ≥30% organic; <20% = listing problem, <15% = serious)**, installs by source, D1/D7/D30 retention.
+4. **Red flags (rejection/removal/quiet demotion):** keyword stuffing, competitor/trademark names, "#1"/price claims in title or icon, fake or incentivized reviews (Apple 3.2.2 bars forcing ratings), screenshots showing unbuilt features (2.3.1/2.3.3). **Localization ≠ translation**: re-run keyword research per market (literal subtitles lose the words locals actually type); tier markets (full 4–6 wk / selective 2–3 wk / translation only).
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -192,6 +201,7 @@ M3E (May 2025 → Android 16/Wear OS 6; **Compose APIs stable in material3 1.5.0
 - Flutter performance: https://docs.flutter.dev/perf/ui · DevTools: https://docs.flutter.dev/tools/devtools · Impeller: https://docs.flutter.dev/perf/impeller
 - React Native New Architecture: https://reactnative.dev/architecture/overview · Library compatibility: https://reactnative.directory · Expo New Arch: https://docs.expo.dev/versions/latest/expo/next/
 - Material 3 Expressive motion: https://m3.material.io/styles/motion/overview/how-it-works · M3 in Compose: https://developer.android.com/develop/ui/compose/designsystems/material3 · Android haptics: https://developer.android.com/develop/ui/views/haptics/haptics-principles
+- App Store Connect / Product Page Optimization: https://developer.apple.com/app-store/product-page-optimization/ · Play Console experiments: https://support.google.com/googleplay/android-developer/answer/6329123
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

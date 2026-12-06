@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "2.8"
+  version: "2.9"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -126,6 +126,15 @@ Custom elements + Shadow DOM + `<template>/<slot>` = platform primitives for reu
 3. **Content-bearing vs utility split (the AEO rule):** article bodies, pricing tables, feature lists → **Light DOM** (or slot your content into light DOM — it's in the HTML response) · modals, dropdowns, date pickers, charts → Shadow DOM where encapsulation matters (their contents aren't citation-relevant anyway). Shoelace ships exactly this split.
 4. **Authoring stack:** **Lit** (~5 KB, OpenJS Foundation Oct 2025, 10k+ elements inside Google, DSD via `@lit-labs/ssr`) · Stencil (typed + framework wrappers) · FAST (under Fluent). Adoption context: custom elements on 7.8% of desktop pages (2024 Almanac, up from 2%).
 
+### View Transitions in production (2026 state)
+
+Two different features: **same-document** (`document.startViewTransition()`) = **Baseline since 14 Oct 2025** (Chrome 111+, Safari 18, Firefox 144) — ship today · **cross-document** (`@view-transition { navigation: auto }`) = Chrome 126+/Safari 18.2, **Firefox hasn't shipped it — MDN: Limited availability, explicitly not Baseline** — build as enhancement (~⅓ of audience may not see it) or fake navigation client-side for Level-1 semantics everywhere. `:active-view-transition` (root-only "transition in progress" flag) = Baseline 13 Jan 2026.
+
+1. **Same-doc recipe:** wrap the DOM mutation in `startViewTransition(() => updateDOM())` — three promises: `updateCallbackDone` (DOM updated), `ready` (pseudo-tree attached, one frame to animating), `finished` (all done — **run focus management and analytics here, never during**). **`view-transition-name` uniqueness is hard**: two visible elements sharing a name = transition aborts with a console error — on list pages set the name on *only the clicked element* in the click handler *before* calling start (set client-only state in an effect, not server render, or hydration warns). Name the **largest LCP-eligible element** per route + the clicked element; everything else crossfades under the root pair. Keep named elements under ~20/transition; never name inside long lists. `view-transition-class` groups many names for one style block.
+2. **Cross-doc rules:** opt-in must be in **both** outgoing and incoming CSS (shared stylesheet = automatic) · only **same-origin, user-initiated** navigations (cross-origin/redirects/form posts skip silently; back/forward *do* fire) · **4-second timeout** — slow TTFB/render-blocking kills it with no warning · images distort by default (independent snapshot sizing — set explicit dimensions) · set types via `pageswap`/`pagereveal` (fire on *every* navigation — check `e.viewTransition` for null) for directional slides with `:active-view-transition-type()`. The `<meta name="view-transition">` tag is deprecated.
+3. **Router integrations:** React Router `unstable_viewTransition` on Link/navigate · Vue Router 4.4 `viewTransition: true` · Astro `<ClientRouter/>`. Next.js App Router: wrap `router.push` in startViewTransition + React 19 `startTransition` — but **prefetch aggressively** (default prefetch is viewport-gated; hover-prefetch critical paths) and make `loading.tsx` participate (the skeleton becomes the "after" state — morph stays coherent if it matches the final layout).
+4. **Don'ts:** dense data tables (morph reads as a bug — target panels), forms mid-server-action (optimistic update fights the snapshot), modals/drawers (plain CSS transitions are better), animating focus rings (focus lands after `finished`). Reduced motion: `animation: none !important` on `::view-transition-group/old/new(*)` (keeps snapshot mechanism, zeroes motion). Perf: verify the animation runs on the **Compositor track**, not Main; callback >80 ms on a low-end phone = warn; root snapshot = full-page texture (heavy on long pages); scroll timelines pause during transitions.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -188,6 +197,7 @@ Custom elements + Shadow DOM + `<template>/<slot>` = platform primitives for reu
 - web.dev INP: https://web.dev/articles/inp · LoAF: https://developer.chrome.com/docs/web-platform/long-animation-frames · Third Party Web: https://www.thirdpartyweb.today
 - CSS anchor positioning: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning · Popover API: https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/popover · entry/exit animations: https://developer.chrome.com/blog/entry-exit-animations
 - Chrome web components orientation: https://developer.chrome.com/docs/modern-web-guidance/guides/html/web-components · Lit: https://lit.dev · Declarative Shadow DOM: https://developer.mozilla.org/en-US/docs/Web/API/Element/attachShadow
+- MDN View Transition API: https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API · web.dev same-doc transitions: https://developer.chrome.com/docs/web-platform/view-transitions
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
