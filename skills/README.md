@@ -22,6 +22,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v2.9 deepening (round 10):** View Transitions in production (same-doc Baseline, cross-doc Firefox gap, name uniqueness, router wiring) · ASO (store field matrix, conversion hierarchy, CPP tests, red flags) · typography system (modular scale, variable fonts, self-host loading) · shared element transitions (sharedElement vs sharedBounds, key contract, iOS FLIP reality) · participant recruitment (screeners, incentive bands, fraud infrastructure) · Figma Dev Mode + Code Connect handoff · structured outputs & tool calling (constrained decoding limits, refusal trap, idempotency).
 
+**v3.0 deepening (round 11):** edge SQLite (D1 Sessions API vs Turso embedded replicas, write-primary latency reality) · push permission strategy (one-shot prompt, soft-ask sequencing, rich/notification governance) · empty states (four kinds, ghost rows, loaded-empty rule) · data-viz motion (object constancy, staging beats, honest axes) · onboarding activation (one value event, TTV tiers, step drop-off) · a11y shift-left (axe tag union gotcha, PR gates, manual protocol) · LLM observability (OTel GenAI Development status, content tiers, spend-rate alerts).
+
 ## Index
 
 | Skill | Audience | One-line scope |

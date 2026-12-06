@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "2.9"
+  version: "3.0"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -135,6 +135,15 @@ Two different features: **same-document** (`document.startViewTransition()`) = *
 3. **Router integrations:** React Router `unstable_viewTransition` on Link/navigate · Vue Router 4.4 `viewTransition: true` · Astro `<ClientRouter/>`. Next.js App Router: wrap `router.push` in startViewTransition + React 19 `startTransition` — but **prefetch aggressively** (default prefetch is viewport-gated; hover-prefetch critical paths) and make `loading.tsx` participate (the skeleton becomes the "after" state — morph stays coherent if it matches the final layout).
 4. **Don'ts:** dense data tables (morph reads as a bug — target panels), forms mid-server-action (optimistic update fights the snapshot), modals/drawers (plain CSS transitions are better), animating focus rings (focus lands after `finished`). Reduced motion: `animation: none !important` on `::view-transition-group/old/new(*)` (keeps snapshot mechanism, zeroes motion). Perf: verify the animation runs on the **Compositor track**, not Main; callback >80 ms on a low-end phone = warn; root snapshot = full-page texture (heavy on long pages); scroll timelines pause during transitions.
 
+### Edge SQLite (D1 vs Turso) — read-local, write-primary
+
+Both are single-write-primary SQLite with read replication. **Writes always pay a round trip to the primary** (Tokyo→us-east ≈170–300 ms; same-region <10 ms) — the win is reads.
+
+1. **Models:** **Turso/libSQL** — group: primary region + replicas; SDK routes reads to nearest replica (4–15 ms) · **embedded replicas** sync the full DB file to local disk → reads **0.3–0.8 ms** (no network, no pool, no cold start; needs a persistent filesystem — not Workers; sync-interval staleness 100–350 ms cross-region, `sync()` to force catch-up costs what you'd pay routing to primary; write-once-read-many workloads are the sweet spot) · runtime-agnostic (HTTP/JWT — deploy on Vercel/Fly/VPS unchanged). **Geographic edge replicas are being discontinued for new accounts** (existing paid keep them; new = single-region primary) — verify current offering before architecting around it; "Turso Sync" (explicit push/pull) replaces embedded for filesystem-less runtimes; new Rust engine (ex-Limbo) in beta.
+2. **Cloudflare D1** — SQLite inside a Durable Object; replicas across the PoP network, but you must use the **Sessions API** or every query silently goes to the primary: `withSession("first-primary")` for the first query, pass the `x-d1-bookmark` between requests to keep a user's reads ordered after their own writes (30–75 ms replica lag). **Tightly bound to Workers** — no TCP connection string, unusable from Node on Railway/Fly without REST (which adds latency); no interactive transactions (no BEGIN/COMMIT/ROLLBACK); row cap 1 MB, DB 10 GB paid. Zero config, no cold start (<50 ms), replicas free (same rows-read/written rates).
+3. **Decision:** Workers-only app → **D1** · need runtime portability or sub-ms local reads with a filesystem → **Turso** · Postgres-shaped needs (joins across big data, multi-region writes, transactions) → Neon/Postgres — Turso writes are 2–3× slower than pooled Postgres wire protocol internationally while reads run 3–6× faster. Measured reality: worst-case Turso read (Sydney P95 39 ms) beats a new TCP connection to domestic Postgres; international *writes* are spinner territory — design for that (optimistic UI, async confirm).
+4. **Ops:** watch replica file growth (a 2 GB embedded replica turned 30-s sync into 4–6 s diffs — compaction/partitioning needed) · price both (D1 Free 5M reads/day; Turso Free 500M/mo) · decide consistency per query class: post-write reads → primary/bookmark, dashboards → replica.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -198,6 +207,7 @@ Two different features: **same-document** (`document.startViewTransition()`) = *
 - CSS anchor positioning: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning · Popover API: https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/popover · entry/exit animations: https://developer.chrome.com/blog/entry-exit-animations
 - Chrome web components orientation: https://developer.chrome.com/docs/modern-web-guidance/guides/html/web-components · Lit: https://lit.dev · Declarative Shadow DOM: https://developer.mozilla.org/en-US/docs/Web/API/Element/attachShadow
 - MDN View Transition API: https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API · web.dev same-doc transitions: https://developer.chrome.com/docs/web-platform/view-transitions
+- Cloudflare D1 Sessions API: https://developers.cloudflare.com/d1/ · Turso: https://turso.tech · libSQL client: https://github.com/tursodatabase/libsql-client
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

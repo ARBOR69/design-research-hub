@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "2.9"
+  version: "3.0"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -138,6 +138,15 @@ Hierarchy: **free-text + parse** (nothing guaranteed) < **JSON mode** (best-effo
 3. **Tool-calling failure catalog:** hallucinated tool name → registry lookup, return error listing real tools (model self-corrects) · missing/extra args → schema validation fails → **return the error as tool-result data, do NOT execute** · under/over-calling → `tool_choice` auto vs required/forced + minimal toolset · parallel calls → validate each, dedupe writes, return *all* results before the next turn. **Idempotency keys** derived from stable intent (hash of tool+canonical args) — the repair loop must reuse the *same* key or retries double-charge. Bound everything: iterations, tokens, wall-clock, same-args repeats (the stuck-agent signature). Return errors as short data the model can reason about; retryable (timeout/rate-limit, capped backoff) vs fatal (auth/validation → back to model).
 4. **Eval discipline:** golden set with **per-field** assertions — **100% valid-rate with 60% field accuracy is worse than a parse error** (it looks fine and ships wrong) · measure semantic accuracy, not just schema adherence · benchmark tool-calling on **BFCL** · pre-warm grammar compilation at startup (first-request compile can take seconds–1 min; cached after) · for streaming, tolerant incremental parsers for UI only — **validate and act only on the completed object, never trigger a tool from a partial parse**.
 
+### LLM observability (traces, tokens, cost — before the bill teaches you)
+
+Standard APM misses the three LLM failure modes: **token-cost explosion** ($0.02 prompt → $0.40 as context accumulates — not a per-request metric), **latency tails** (P50 fine, P99 45 s — averages hide the tail users live in), and **quality drift** (a model/prompt/retrieval change degrades answers while error rates stay green).
+
+1. **OpenTelemetry GenAI conventions (`gen_ai.*`)** — model spans (`{operation} {model}`: `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`/`output_tokens`, finish reasons, cached/reasoning tokens) · `invoke_agent`/`execute_tool` spans with `gen_ai.agent.name`, `gen_ai.tool.name`+`call.id` · `gen_ai.conversation.id` ties runs together (propagate to nested spans) · MCP spans join the same trace via trace context inside the request. **Status caveat (Dec 2026): all `gen_ai.*` is Development, not Stable** — conventions moved to their own repo (v0.1.0, Nov 2026) with breaking changes pending (token counters per type, agent run metrics): instrument via libraries, expect dashboard updates.
+2. **Content policy (get this wrong = compliance incident):** prompts/completions/tool args are **off by default** (PII) — three tiers: record nothing (prod default) → content on spans (dev only) → **content in separate storage, reference in the trace (production recommendation)** · never log API keys or full responses · never log full prompts in production.
+3. **Cost attribution:** tokens are the primitive — multiply by provider price × token type, add **feature/tenant/prompt-version attributes** (no `$` in the conventions: compute from tokens or read vendor `gen_ai.usage.cost`) · reasoning models bill hidden thinking tokens (output count ≠ visible length) · aggregate chain cost = sum children under the parent span (an 8-call agent = one interaction cost) · metrics for spend-rate; **alert on $/hour not monthly total** (a looping agent burns a budget in an afternoon) · watch P99 cost per run, prompt-length outliers, **retry amplification** (each retry multiplies that request's cost).
+4. **Rollout (4-week pattern):** W1 instrument (OpenLLMetry/OTel collector + self-hosted Langfuse/Phoenix; record exact library versions) → W2 2–3 evaluators (groundedness, PII, failure regexes) in **shadow mode** emitting `gen_ai.evaluation.result` → dashboards: runs+errors, latency **with TTFT**, tokens+$/hour, model/tool calls per run → alerts: error rate, latency SLO, spend rate, step-limit breaches → W3+ sampled evals + weekly review of worst-scoring traces · keep a small **adversarial-traffic sample** (injection looks like ordinary requests until you monitor for it) · treat prompts as code (versioned, reviewed — not a shared doc).
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -203,6 +212,7 @@ Hierarchy: **free-text + parse** (nothing guaranteed) < **JSON mode** (best-effo
 - Anthropic prompt caching: https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching · RouteLLM: https://github.com/lmsys/routerllm · FrugalGPT: https://arxiv.org/abs/2305.05176
 - RRF (Cormack et al., SIGIR 2009): https://trec.nist.gov/pubs/trec18/papers/WM.WEB.QUERY.1.pdf · Ragas: https://docs.ragas.io · LangChain RAG eval: https://python.langchain.com/docs/guides/rag-evaluation/
 - OpenAI structured outputs: https://platform.openai.com/docs/guides/structured-outputs · BFCL: https://gorilla.cs.berkeley.edu/leaderboard.html
+- OTel GenAI conventions repo: https://github.com/open-telemetry/semantic-conventions-genai · OpenLLMetry: https://github.com/traceloop/openllmetry
 
 ## Deep reference
 

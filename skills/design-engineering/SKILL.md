@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "2.9"
+  version: "3.0"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -115,6 +115,15 @@ Handoff is a **status + read-only view**, not a conversation: designer marks a f
 3. **MCP for agent workflows:** remote endpoint (`mcp.figma.com`) preferred over desktop-local; streams structured design metadata (component names, constraints, tokens, layer tree) instead of screenshots — with Code Connect published the agent reaches for **your** components. Rate limits: ~200 calls/day (Professional/Org Dev/Full; 10–15/min), 600 (Enterprise), **6/month on Starter/Collab**. Bidirectional Claude Code integration (Feb 2026): design→code and code→canvas.
 4. **Snippets reality check:** CSS/Swift/Kotlin only — no React/Tailwind without Code Connect/plugins; snippet ≠ agent output (no conversation context). Teams *without* a design system: start with variables + annotations + dev resources, add Code Connect later.
 
+### Accessibility shift-left (CI protocol that catches regressions)
+
+**Automation finds ~⅓–½ of WCAG issues** (roughly 42% of 2.2 AA criteria are un-automatable — focus order, alt-text meaning, reading order). Automate the deterministic half; schedule the judgment half.
+
+1. **PR gate (fast, per-flow):** `@axe-core/playwright` (the official Deque package — **not** the deprecated `axe-playwright`) — one a11y test **per route/flow**, not bolted onto a functional test (a failure must name the page + criterion, not bury in a button-click assert) · **tag gotcha: `runOnly` tags are union, not inheritance** — `wcag22aa` alone only enables 2.2's *new* rules; list `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa` explicitly · fail PR on **critical+serious** impact only (moderate/minor = warnings, burn down in quarterly a11y sprints) · `incomplete` = human-needed (contrast over images, context-dependent ARIA) — never treat as pass · known issues: `.exclude()` a tracked element or `.disableRules()` one rule site-wide, never skip the suite · loop the scan across your CSS breakpoints (375/768/1440 — target-size failures hide at 768) · `eslint-plugin-jsx-a11y` at commit time + `jest-axe` at component level.
+2. **Complementary layers:** Lighthouse/CI assertion for trend visibility (subset of axe, no structured per-criterion data — don't gate on score alone) · **Playwright `toMatchAriaSnapshot()`** catches structural regressions (removed roles, broken labels) · nightly full-site scan on staging with baseline updates via explicit commit · production monitoring post-release.
+3. **Manual protocol (recurring, keyboard + screen reader):** read the page in reading mode · walk the primary flow with SR on (forms/checkout/search) · verify dynamic content announces (live regions, loading→loaded, error recovery understandable without sighted help) · tab-everything (focus visible per 2.4.11, Enter/Space activate, Esc closes, no keyboard trap) · most-missed automated 2.2 criteria: 2.4.11 Focus Appearance, 2.5.8 Target Size, 3.3.7/3.3.8 Accessible Authentication — plan manual checks for these.
+4. **Metrics:** new critical violations per PR target **0** (block) · % critical user flows with a11y tests (target 100%) · **MTTR from issue→PR merge, trend quarterly** · review the a11y log at every sprint planning.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -176,6 +185,7 @@ Handoff is a **status + read-only view**, not a conversation: designer marks a f
 - FTC dark-pattern cases: https://www.ftc.gov · DSA Art. 25: https://eur-lex.europa.eu/eli/reg/2022/2065/oj · IAPP dark patterns overview: https://iapp.org
 - NN/g critique guidance: https://www.nngroup.com/articles/ux-critique/ · GOV.UK design critique (remote): https://designnotes.service.gov.uk
 - Figma Dev Mode: https://help.figma.com/hc/en-us/articles/15023124644247 · Code Connect: https://help.figma.com/hc/en-us/articles/23920389749655 · Figma MCP: https://help.figma.com/hc/en-us/articles/32132100836119
+- @axe-core/playwright: https://github.com/dequelabs/axe-core-npm · axe-core rules: https://dequeuniversity.com/rules/axe
 
 ## Deep reference
 

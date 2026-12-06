@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "2.9"
+  version: "3.0"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -124,6 +124,16 @@ A media query only knows the viewport — the same card looks broken in a 300 px
 3. **Variable fonts:** one file replaces 4+ static weights (~97 KB full WOFF2 vs 160 KB+ of statics) and unlocks precise weights (550, 680). Axes: `wght` (90% of the value), `wdth`, `opsz` (thin strokes at display, sturdy at 12 px), `ital/slnt`. Declare the **range in `@font-face`** (`font-weight: 100 900` — a single value = faux-bold smearing) · registered axes via standard properties (browsers optimize them better than `font-variation-settings`) · `font-weight: clamp()` isn't universally accepted yet — use `@property`-registered custom props + `font-variation-settings` · **test your exact axis values on real devices** (bugs live at non-standard values — stick to round numbers) · start single-axis (weight) before adding width/optical. **Don't ship static+variable together** (audit network tab — theme + perf plugin double-loading is common).
 4. **Loading (2026 default):** **self-host** (Google Fonts CDN adds DNS+connection; it may also split variable files behind your back) · `font-display: swap` · **preload only the above-the-fold face** (one, not four families) · subset aggressively (glyphhanger/fonttools — Latin-only pages shouldn't ship Cyrillic) · **WOFF2 only** · match fallback metrics with `size-adjust`/`ascent-override`/`descent-override` (fontaine generates them) to kill CLS on swap. Wins: 200–400 ms LCP improvements reported from self-hosted variable + preload. Verify: one font file in Network, LCP/CLS before-after, field CWV over 28 days.
 
+### Empty states (four kinds — never one boolean)
+
+**Classify every empty screen first** — a single `isEmpty` prop guarantees the wrong message: **First-use** (activation surface: teach + path) · **No-results/filtered** (recovery: surface the filter state, one-click reset — *never* auto-clear the user's query) · **User-cleared/completed** (reward: inbox zero feels earned — no CTA nagging) · **Error-adjacent** (the lie: API failed/permission revoked rendered as "empty" — always a distinct variant, or trust dies).
+
+1. **Anatomy (first-use):** small visual anchor (ghost row / preview of the *populated* state — never a mascot shrugging) · headline **3–6 words naming the noun** ("No invoices," not "No items") · 1–2 sentence support (**describe the destination**: "Reports let you share dashboards as weekly PDFs" > "No reports yet") · **one** primary action whose **verb matches the headline** ("Add client," not "Get started") · one secondary escape (import / sample / doc) as a text link, never a second equal button.
+2. **Highest-ROI moves:** **ghost row** (low-opacity preview of a real row with inline CTA; `aria-hidden`, first-action lifts often 15–30%) · **sample data by button, not auto-seeded** (side-effect products — CRM, billing — must never fake data; visible marker + one-click wipe) · guided first creation (2–3 questions → starter object) · filtered empty names the exact filters hiding results.
+3. **Engineering states:** `idle → loading → loaded-empty → data` — **only loaded-empty renders the empty state** (the 200 ms flash of "No projects yet" makes users click a CTA that then vanishes) · debounce transitions into empty while typing · reserve vertical space (no jump) · skeletons while fetching, empty only after resolve.
+4. **A11y:** real `<h2>/<h3>` in heading order (not styled div) · `role="status"`/`aria-live="polite"` **only when it appears from a user action** (not initial load — double announcement) · decorative illustration `alt=""`/`aria-hidden` · ghost rows don't rely on low-opacity grey alone (contrast) · CTA keyboard-reachable with visible focus.
+5. **Copy rules:** no apologies ("Oops!") · no untranslatable metaphors · one sentence value + one sentence how (three paragraphs = confession your product isn't obvious) · blocked states **name the person/process** ("Request access from Maria Lopez," never "Contact your administrator"). Audit: list all empty screens → classify → mark the ones with no clear next action → rewrite copy *before* commissioning illustrations. Instrument: primary CTA click-through (below screen-exit rate = wrong CTA; well-designed first-use lands ~30–40%).
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -190,6 +200,7 @@ A media query only knows the viewport — the same card looks broken in a 300 px
 - HIG Materials: https://developer.apple.com/design/human-interface-guidelines/materials · Adopting Liquid Glass: https://developer.apple.com/videos/play/wwdc2025/219/
 - MDN container queries: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries · web.dev container queries: https://web.dev/learn/design/container-queries
 - Utopia (fluid type scales): https://utopia.fyi · web.dev fonts: https://web.dev/articles/variable-fonts
+- NN/g empty states: https://www.nngroup.com/articles/empty-state-interface-design/ · Adam Silver, Form Design Patterns: https://formdesignpatterns.com
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

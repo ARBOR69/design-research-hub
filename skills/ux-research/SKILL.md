@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "2.9"
+  version: "3.0"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -132,6 +132,14 @@ Sample-size anchors: qualitative usability **5 per user group per round** (+20% 
 3. **Fraud defense (infrastructure, not a checkbox):** 4–7% of panel participants are bogus; usable online-survey responses have fallen toward 10% in places. Signs & catches: over-qualify-everything → fake option + consistency checks · speeders (15-min test in 3 min) → minimum-time flags + tasks needing real effort · bots → platform detection · **AI-generated answers** (polished, balanced, no personal detail) → ask for specific personal experiences. Provider questions: are duplicate-IP/fingerprint/consistency/speed traps **on by default every study**, repeat-offender DB, identity verification for video sessions? Cap participation (3 studies/month kills professional survey-takers). **Pre-agree the exclusion threshold before launch** — never decide low-effort exclusions under deadline pressure.
 4. **Panel ops:** build your own (import contacts, self-recruit opt-ins, segment, re-engage with findings-back) for repeat audiences; screen for self-documentation ability for diary/qual work; B2B screeners stay short (open-ended questions kill completion with professionals).
 
+### Onboarding activation & time-to-value (instrument before redesign)
+
+**Definition hygiene first:** pick **one value event** (the in-product action correlating most with day-30/90 retention — second seat invited, first report generated, first pipeline action) · **one activation window** (7 days PLG self-serve, 14 B2B, 30 only for long deployments) · **denominator = email-verified signups, not visitors** · segment by acquisition source from day one (rates differ 2–3× across organic/paid/referral — aggregate reporting hides where the problem is) · validate the aha moment by experiment (guided-to-action cohort must retain better at 30/60/90 — if curves converge, it wasn't the moment).
+
+1. **Benchmarks (context, not targets):** median activation **~25–36%** across SaaS (B2B enterprise 40–60%, consumer 25–35%, free mobile 20–30%) · TTV medians by ARR band: **<$5K ≈11 min**, $5–25K ≈2.4 d, $25–100K ≈9 d, $100K+ ≈23 d (enterprise bounded by procurement — run security review *in parallel*, not after) · **7%+ of cohort returning day 7 = top quartile activation** (Amplitude; enterprise median 2.1% vs top-decile 12.4%) · category spread is an order of magnitude (AI/ML 54.8% vs FinTech 5% — verification gates, not GTM).
+2. **Flow design:** **3–7 core steps** to the aha moment, everything else deferred to a post-activation sequence (progressive disclosure cuts task time 20–40%; >20-step flows lose 30–50% completion; each extra field −5–7%) · **first value within the session** (top-quartile teams target session-1 and use the 7-day window only for reporting) · role-based branching: 2–3 questions at signup → role-specific checklist/templates (one flow for all roles = confusion per 450+ project analyses) · audit every pre-value screen — delete what doesn't contribute to the aha moment · empty states and first login are onboarding surfaces (see ui-design) · AI-native/conversational onboarding showed **3.2× median activation lift vs tour-based** in within-product A/Bs (tooltips/modal/checklists as the control).
+3. **Instrument & iterate:** event-track every step; compute **median TTV by persona** with a quarterly target · flag any step with **>30% drop-off** · support-ticket rate in first 7 days (progressive disclosure implementations report −35%) · activation **by segment** (signup source, plan, persona) · A/B the highest-drop-off step only · capture **stated intent at signup** (one open-text/conversational question — "What are you trying to do?") — it powers branched first-run, re-engagement, and CSM routing · conversational engagement signals trigger human escalation, not signup attributes.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -195,6 +203,7 @@ Sample-size anchors: qualitative usability **5 per user group per round** (+20% 
 - NN/g research repositories: https://www.nngroup.com/articles/research-repositories/ · Dovetail: https://dovetail.com
 - MeasuringU SUS/UMUX-Lite: https://measuringu.com/umux-lite/ · Sauro, SUS benchmarks: https://measuringu.com/sus/
 - NN/g recruiting: https://www.nngroup.com/articles/recruiting-test-participants/ · User Interviews benchmarks: https://www.userinterviews.com
+- Amplitude activation benchmarks: https://amplitude.com/blog/activation-rate · Lenny Rachitsky, activation: https://www.lennysnewsletter.com/p/the-ultimate-guide-to-product-activation
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

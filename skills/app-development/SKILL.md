@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "2.9"
+  version: "3.0"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -135,6 +135,15 @@ Two halves: **search visibility** (metadata + ratings) and **conversion** (icon,
 3. **Test & target:** Apple Product Page Optimization (up to 3 variants, graphics only, ≤90 d) · Play Store Listing Experiments (2 variants; or 5 localized simultaneously) — **one variable at a time**; reliability ≈400–500 conversions/variant at 95%; monthly screenshot tests for high traffic, 2–4 icon tests/year. **Custom product pages** (Apple up to **70**, since Jul 2025 they can rank organically for assigned keywords; Play custom listings up to 50) — match page to ad/keyword promise; Apple reports ~+2.5 pp conversion (156% over baseline) on referred CPP traffic. Track monthly: top 20–30 keyword ranks, search impressions, **page-view→install (target ≥30% organic; <20% = listing problem, <15% = serious)**, installs by source, D1/D7/D30 retention.
 4. **Red flags (rejection/removal/quiet demotion):** keyword stuffing, competitor/trademark names, "#1"/price claims in title or icon, fake or incentivized reviews (Apple 3.2.2 bars forcing ratings), screenshots showing unbuilt features (2.3.1/2.3.3). **Localization ≠ translation**: re-run keyword research per market (literal subtitles lose the words locals actually type); tier markets (full 4–6 wk / selective 2–3 wk / translation only).
 
+### Push notification permission strategy (the one-shot prompt)
+
+**iOS gives you exactly one system prompt** — a denial is permanent unless the user finds Settings (almost nobody does). Android 13+ (POST_NOTIFICATIONS) mirrors this: off by default, **denied twice = dialog gone** (legacy ≤12 installs inflate aggregate opt-in to ~91%). Timing the ask is the difference between **30–45% and 55–70% opt-in** on the same cohort.
+
+1. **The soft-ask pattern (single highest-impact technique):** show *your own* modal first — headline stating the benefit ("Never miss a price drop"), 2–3 concrete notification examples, a visual preview of the notification → "Enable" triggers the system prompt, **"Not now" preserves the system prompt for a later session** (don't burn it). Sequence: session 1 = deliver value, no ask · sessions 2–3 = contextual soft ask after first demonstrated value (first workout completed, order placed, message sent — emotional connection peaks) · declined → wait for a high-value trigger event. iOS **provisional authorization** (quiet Notification Center delivery with inline Keep/Off) converts 8–12% to full auth without spending the prompt.
+2. **Governance — two distinct permissions:** the *system* permission to show notifications vs your own *marketing consent* (App Store 4.5.4: no promotional push without explicit in-app opt-in + in-app opt-out — store them separately). **Notification type taxonomy with caps:** transactional (no cap, one per event, users complain when missing) · user-requested alerts (once per event, explicit per-topic request) · reminders (rare, quiet hours 10pm–9am) · marketing (separate consent, off by default, start 2–3/week, tune by disable rate). Android channels map 1:1 to types — user disables promotions, keeps shipping.
+3. **Format & targeting:** **rich notifications (image + 2–3 action buttons) = highest performers** (+22–56% opens over plain) · triggered/contextual sends **14.4% open vs 4.19% generic** (3–9× CTR) · segmentation +18–65% direct opens, personalization +37% — but median baseline is only **~3.1–3.4%** open; measure yours first. iOS summary scheduling deprioritizes to digest — use time-sensitive interruption levels only for genuine urgency.
+4. **Instrument the funnel:** eligible → soft-ask impression → soft-ask CTA → system prompt shown → accepted → composite opt-in; segment by source/cohort/OS/app version; watch **permission regret** (immediate channel disables, in-app-never-interact, later revocation) and opt-in rate *by trigger event* to find which moments create durable subscribers. In-app messages to opted-out users lift their opt-in ~14%.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -202,6 +211,7 @@ Two halves: **search visibility** (metadata + ratings) and **conversion** (icon,
 - React Native New Architecture: https://reactnative.dev/architecture/overview · Library compatibility: https://reactnative.directory · Expo New Arch: https://docs.expo.dev/versions/latest/expo/next/
 - Material 3 Expressive motion: https://m3.material.io/styles/motion/overview/how-it-works · M3 in Compose: https://developer.android.com/develop/ui/compose/designsystems/material3 · Android haptics: https://developer.android.com/develop/ui/views/haptics/haptics-principles
 - App Store Connect / Product Page Optimization: https://developer.apple.com/app-store/product-page-optimization/ · Play Console experiments: https://support.google.com/googleplay/android-developer/answer/6329123
+- UNUserNotificationCenter: https://developer.apple.com/documentation/usernotifications/asking-permission-to-use-notifications · POST_NOTIFICATIONS: https://developer.android.com/develop/ui/views/notifications/notification-permission
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

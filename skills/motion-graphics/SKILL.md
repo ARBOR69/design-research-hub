@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "2.9"
+  version: "3.0"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -142,6 +142,15 @@ The native analogue of CSS View Transitions — one logical element morphs acros
 3. **Sync the timing:** bounds morph and the content cross-fade should share duration+easing (fade landing first = destination pops sharp; morph first = sharp card under fading text). 500 ms default; 200 = snappy preview, 900 = cinematic; FastOutSlowIn matches a released finger, Linear feels mechanical, EaseOutBack overshoot = playful only. Keep the key's partner findable on both sides of the swap — set it *before* navigation.
 4. **iOS reality:** SwiftUI's `matchedGeometryEffect` (iOS 14+) slaves frames within one screen layer — during a cross-fade the travelling hero gets progressively occluded ("moves most of the way, then fades"); production wrappers use a **FLIP overlay** (copy flies above both screens, real elements hidden). `morph="position"/"size"` are exact on iOS, full-bounds-only on Android. `@ExperimentalSharedTransitionApi` on iOS/CMP is moving — expect migrations. **Neither platform morphs between two same-chrome native stacks/tabs** (the native renderer animates the swap itself — plan tab→stack or chromeless transitions instead).
 
+### Motion in data visualization (explain the change, don't decorate it)
+
+Chart animation earns its place when it **preserves the viewer's mental model across a data change** — a bar grows, a line extends, a point moves. Without it, users compare two mental snapshots (**change blindness**). A flashy entrance that redraws every mark from zero does the opposite: delays comparison and forces a re-read.
+
+1. **Object constancy (Bostock's rule):** every element meaning the same data point before and after must be **the same element, moved** — key your data joins by identity ("Ohio stays Ohio"), never by index (join-by-index silently turns bar 3 into whatever bar 3 now represents). **FLIP** (measure → change layout → animate the difference) is the mechanism. Bound it honestly: animation only when it enhances understanding — **unrelated quantities = cut or cross-fade**, bars flying between two unrelated metrics look expensive and mean nothing.
+2. **What animates, what doesn't:** same categories over time → keep marks, animate values · categories themselves change → fast redraw is fine, but never *pretend* continuity · **axes, labels, units, title stay still** during value updates; a **silent rescale makes small changes look dramatic** — if the scale changes, say so · keep legend stable, don't reorder unless order is the story · bars grow **from the zero baseline** (sliding in from the side breaks the data relationship; y-axis starting at 90 + animation = physical-feeling exaggeration).
+3. **Reading-order choreography (Lasseter staging applied):** one idea per beat — title/axes first and still → reference value → data in the direction time flows (L→R) → the key figure last with the **longest hold** (once it lands, hold at least as long as reading the number aloud twice — the first thing editors cut is the most valuable second). **The insight bar builds first and lingers longest**; 3–5 key figures max (if the takeaway isn't clear in 10 s, there's too much data).
+4. **Interaction & honesty:** hover/select/filter transitions **short and interruptible** (throttle, let latest input win — no queued animation per point) · reduced motion → instant value updates or short cross-fade · provide table/text summary; keyboard-reachable points announce selected value · never encode categories by color alone · **bars from zero, figures verified before production** — motion makes distortion *more* persuasive, and animated charts get clipped and quoted without your context · build from CSV/JSON (re-render next quarter with identical easing/timing so returning viewers read faster).
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -204,6 +213,7 @@ The native analogue of CSS View Transitions — one logical element morphs acros
 - web.dev Baseline entry animations: https://web.dev/blog/baseline-entry-animations · MDN @starting-style: https://developer.mozilla.org/en-US/docs/Web/CSS/@starting-style
 - HIG Playing haptics: https://developer.apple.com/design/human-interface-guidelines/playing-haptics · Android haptics principles: https://developer.android.com/develop/ui/views/haptics/haptics-principles
 - Compose shared elements: https://developer.android.com/develop/ui/compose/animation/shared-elements · SwiftUI matchedGeometryEffect: https://developer.apple.com/documentation/swiftui/matchedgeometryeffect(id:in:properties:anchor:)
+- Bostock, Object Constancy: https://bost.ocks.org/mike/constancy/ · Lasseter, Principles of Traditional Animation Applied to 3D Computer Graphics (1987)
 
 ## Deep reference
 
