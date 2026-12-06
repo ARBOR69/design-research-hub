@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.27"
+  version: "3.28"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -375,6 +375,14 @@ Three surfaces: **in-app property animations** (Compose/Views) · **cross-fragme
 1. **Submission mechanics:** first auto-renewable subscription **must ship with a new app version** + its group; every subscription in the group added to the same draft before Submit · after first approval, later subs in the group go without a version · items only added to **drafts**; one app version per submission; each product/group appears once · **StoreKit Testing in Xcode** (.storekit file, local or synced) → test purchases/trials/renewals/refunds/failures in Simulator **before anything exists in ASC** · empty product list must show **visible error + retry** (a blank screen = "in-app purchases not found" rejection) · offer **`showManageSubscriptions(in:)`** in settings (cancel/change without leaving the app) · external-purchase-link litigation ongoing (Apple to Supreme Court) — **IAP still required in every storefront; an external link is an addition, not a replacement**.
 2. **ASO + review hygiene (the surrounding checklist):** name/subtitle ≤30 chars accurate+distinctive · keyword field free of repeats/trademarks/competitor names · screenshots show the **real app** (first 1–3 can appear in search) · previews ≤30 s, up to 3 · ratings influence search; **StoreKit review-request API** (SKStoreReviewController deprecated), **max 3 prompts/365 days**, ask after success not at launch/mid-task, not tied to a button tap · support URL works · privacy policy linked in ASC **and** in-app · demo account with sample data · reply to reviews in ASC · App Review screen tracks statuses (Ready/Accepted/Approved/Rejected/Removed) — metadata rejections need no new binary (from the App Review readiness section).
 
+### Edge-to-edge test matrix (six combinations, three symptoms)
+
+**Why one screenshot proves nothing:** the **three-button bar is translucent (80% scrim) by default** while the gesture bar is transparent — content draws behind a visible strip vs an invisible one, so **a layout that looks right with gestures can look wrong with buttons, and vice versa** · Android 16 also **ignores orientation/resizability restrictions on ≥600 dp displays** — a portrait-safe phone layout may rotate and stretch on a tablet.
+
+1. **The matrix:** emulators on **Android 14 + 15 + 16**, each switched **gesture ↔ three-button** = **six combinations** (covers target-vs-run-version mismatch = the opt-out trap) · plus a **tablet emulator** · walk every screen **portrait first, landscape second**, looking for exactly three symptoms: **content under the status bar · content under the bottom bar · anything that moves/hides when the keyboard opens** · cheap and repeatable — use emulators deliberately (unlike perf work, correctness doesn't need real hardware here).
+2. **The component inset table (who handles insets):** handles itself → BottomNavigationView/BottomAppBar/NavigationRail/NavigationView, **Compose M3 TopAppBar/BottomAppBar/NavigationBar** (add nothing) · **doesn't**: AppBarLayout (`fitsSystemWindows` top), BottomSheet/custom containers (insets listener + padding), **RecyclerView (same listener + `clipToPadding="false"` so content scrolls *under* the bar, not into it)**, Compose M2 (windowInsets/contentWindowInsets) · Compose modifiers: `statusBarsPadding`/`navigationBarsPadding`/`systemBarsPadding`/`imePadding`/`safeDrawingPadding` — take bar space from something that always exists (bottom box wrapper, not per-element padding that appears/disappears).
+3. **The scripted device pass:** three-button emulator → `adb shell settings put system font_scale 1.3` → every screen, scroll to bottom, screenshot → repeat with longest language + small screen → toggle optional elements (ads) on/off · each step reproduces a specific bug class (three-button shows scrim clipping; small screen shows overflow; large font shows cut labels; optional elements reveal fixed-minimum assumptions) · also: `windowSoftInputMode="adjustResize"` for IME insets, bar icon contrast via `WindowInsetsControllerCompat`, `isNavigationBarContrastEnforcement = false` only when you *want* a fully transparent 3-button bar.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -470,6 +478,7 @@ Three surfaces: **in-app property animations** (Compose/Views) · **cross-fragme
 - scenePhase: https://developer.apple.com/documentation/swiftui/scenephase
 - create Baseline Profile: https://developer.android.com/topic/performance/baselineprofiles/create-baselineprofile · configure: https://developer.android.com/topic/performance/baselineprofiles/configure-baselineprofiles
 - subscription guidance: https://developer.apple.com/app-store/subscriptions/ · review requests: https://developer.apple.com/documentation/storekit/in-app-purchase/requesting-app-store-reviews
+- edge-to-edge setup: https://developer.android.com/develop/ui/compose/system/setup-e2e · three-button: https://developer.android.com/develop/ui/compose/system/insets
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

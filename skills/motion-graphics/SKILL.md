@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.27"
+  version: "3.28"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -382,6 +382,13 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 2. **The known glitches:** **padding can't go on the grid content element** (collapsed, it still expands the box — pad an inner child instead) · **container/child can animate out of sync** — transitioning 0↔1fr briefly creates a second row = slight stutter → `grid-row: 1 / span 2` on the container resolves it · **support: Chrome/Edge 107+, Safari 16+** for *grid row animation itself* (much newer than grid layout) — older browsers **degrade to instant open/close, not break** (acceptable progressive enhancement) · `calc-size(auto, size)` (height-based) is the newer alternative — same intrinsic-size idea.
 3. **The accordion family (context):** checkbox/:target toggles for no-JS accordions (`:target` pollutes history, one-open-at-a-time; checkbox = flexible) · rotate the icon with `transform` (not layout) · 50+ items → virtualize/lazy-load · test on real devices (emulators lie about animation perf — the standing rule) · links: transitions-vs-keyframes chooser, INP long-task diet, and the loading/height rules from earlier sections.
 
+### Stagger delays (bounded, indexed, entrance budgets)
+
+**Entrance budgets:** total **200–500 ms** (faster = twitchy, slower = sluggish — includes duration *and* delays) · per-item stagger **0.03–0.1 s** (5-item menu: 0.05 s; 20-item list: 0.03 s or you wait 600 ms for the last one) · dramatic moments (modals/page transitions) may reach **0.15–0.2 s** — beyond, it feels lazy · **never a large delay on every element on a page** (delayed content looks *broken* to someone waiting; long sequences die on slow devices) — **essential content appears immediately**, animation is enhancement (`both` fill prevents the unanimated flash; render usable state first).
+
+1. **The techniques:** **custom property + index**: `--i` per item → `transition-delay: calc(0.05s * var(--i))` (bound it — `min()` or count-derived, never indefinitely increasing) · **`sibling-index()`** (modern): `animation-delay: calc(sibling-index() * var(--stagger-time))` — **MANDATORY `@supports` guard**: the calc contains `var()`, so validation defers to computed-value time — **browsers lacking sibling-index accept the second declaration at parse, discard the fallback, and reset delay to 0s "Invalid at Computed-Value Time"** · dynamic lists: JS sets a 1-based index custom property, **only after `CSS.supports` confirms** · classic fallback: `:nth-child` delays (verbose, brittle) · keyframe holds during delay via `both`/`forwards` fill · negative delay = start mid-sequence (from the transitions-vs-keyframes section).
+2. **The guardrails:** `prefers-reduced-motion` → **duration AND delay to 0** (staggered waits are still waits) · transform/opacity only (layout properties recalculate surroundings) · narrow screens: translation/scale must not overflow · prefer a small fade over parallax when the state reads the same · test zoom, increased text size, keyboard, touch · generated lists: set the delay property from rendering code **only after validating the value** — a predictable maximum beats an indefinitely increasing delay.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -472,6 +479,7 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 - INP: https://web.dev/articles/inp · optimize INP: https://web.dev/articles/optimize-inp
 - MDN transitions: https://developer.mozilla.org/en-US/docs/Web/CSS/transition · keyframes: https://developer.mozilla.org/en-US/docs/Web/CSS/@keyframes
 - calc-size: https://developer.mozilla.org/en-US/docs/Web/CSS/calc-size · DockYard intrinsic: https://dockyard.com/blog/10/18/2024/animate-intrinsic-size-css
+- sibling-index: https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/dynamic-sibling-animations
 
 ## Deep reference
 

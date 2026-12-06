@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.27"
+  version: "3.28"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -362,6 +362,14 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 1. **The sticky-header problem (the anchor lands under the header):** browsers scroll targets to the **very top edge** — a sticky header covers it · **fix = CSS, no click handlers**: **`scroll-margin-top` on the *targets*** (`h2,h3 { scroll-margin-top: calc(var(--header-h) + 16px) }`) or **`scroll-padding-top` on the *scroller*** (`html { scroll-padding-top: 4.5rem }` — one declaration covers every anchor) · **feed the real header height via a custom property** (a hardcoded rem goes stale the day someone adds a banner) · since 2021 all major browsers agree — fragment navigation, `scrollIntoView()`, **and tab-focus scroll-in-view all honor it** · pre-2021 iOS ignores scroll-margin-top (JS offset fallback) · `:target` styling marks the jumped-to section · JS offset math is the legacy path — only needed for ancient browsers.
 2. **The debug checklist (when "scroll-behavior does nothing"):** property on the **actual scroller** (container must have `overflow` — a child setting `scroll-snap-type`/behavior while html scrolls does nothing) · script overriding with `behavior:"instant"` · reduce-motion active (expected) · DevTools: container scrollable + correct element triggers the scroll · ties to the scroll-snap section (same scroller/overflow rules) and reduced-motion discipline throughout.
 
+### Validation timing (the asymmetric rule)
+
+**The most corroborated finding: validate LATE the first time, then IMMEDIATELY once a field is already flagged invalid.** Wroblewski's original study: **on-blur beat both per-keystroke and validate-before-typing** — the worst variant rated with *"it is frustrating that you do not get the chance to put anything in the field before it is flashing red at you"* · his Etre study vs no-inline control: **success +22% · errors −22% · satisfaction +31% · completion time −42% · eye fixations −47%**.
+
+1. **The state machine (GOV.UK-flavored):** **pristine** (never touched, or left valid) → **say nothing** · **dirty+valid** → nothing, or a quiet check if it had a prior error · **dirty+invalid, already surfaced** → **re-validate on change** so it turns green the moment they fix it (show the rule checklist on focus, update on change, **never mark "invalid" until submit**) · **validate pristine on blur only when format is unambiguous** (email/phone/postcode — tabbing away signals "done with this field") · **never validate on mount** (red borders on a fresh form read as hostile).
+2. **The per-trigger table:** **on blur** → format-checkable fields (email, URL, card, phone) — *not* required-only checks · **on submit** → required fields, inter-field dependencies, server uniqueness (**surface ALL errors at once** — users fix in one pass) · **inline as-you-type** → password strength, char count, username availability (debounce ~300 ms) — **not email format** (too noisy) · **anti-patterns**: empty-required red the moment they tab through (punitive — save for submit) · async uniqueness → spinner in field, not blur-block · **composite fields** (card number, day/month/year) — blur fires *between* sub-fields and **lies to you**.
+3. **Placement & a11y:** **errors below the input, hints above** (errors appear after typing → reading order; hints needed *while* typing get covered by autofill/keyboard below) · red border + message + icon (color alone fails) · **scroll to first error on submit if out of view, focus it** for SR announcement · top summary is **additive, never a replacement** (aria-live "3 fields need attention" + per-field errors) · **never remove an error until the field changes** (clearing on re-focus hides the problem) · **prefer always-enabled Next + validate on press** (disabled buttons can't explain themselves, often skipped by AT) · `aria-invalid` toggled + `aria-describedby` to the error + `aria-live="polite"` on summaries · removal path for noisy inline validation: switch trigger to blur/submit **first**, remove the mechanism only if research shows it creates more problems than it solves.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -456,6 +464,7 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 - APG tooltip: https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/ · MDN tooltip role: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/tooltip_role
 - responsive tables demo: https://tools.simonwillison.net/mobile-tables · NN/g tables: https://www.nngroup.com/articles/data-tables/
 - scroll-margin: https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-margin-top · scroll-behavior: https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-behavior
+- Wroblewski inline validation: https://www.wroblewski.net/inline-validation-in-web-forms/ · GOV.UK error message: https://design-system.service.gov.uk/patterns/error-message/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

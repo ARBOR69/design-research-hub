@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.27"
+  version: "3.28"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -375,6 +375,13 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 2. **Rollout discipline:** upgrade **eslint-plugin-react-hooks to v7+ recommended first** (lower risk, most visible cleanup) · **enable on a feature branch, not main** · **pin the exact compiler version** (`--save-exact`) unless test coverage is good — patch upgrades can change behavior mid-migration · follow Rules + **continuous E2E** to catch violations · install across Babel/Vite/Rsbuild · **the Memo ✨ badge is a wiring check, not correctness** — verify with the Profiler.
 3. **Coexistence & cost:** existing `useMemo`/`useCallback` are **not deleted** — they coexist (leaving them = performance left on the table; compiler memoization is more granular) · keep manual memo when profiled-expensive (hundreds of ms) and intent is clearer, or for out-of-render-model work (direct DOM/SDK listeners) · **memoization has cost**: cache alloc + slot compare per render — for rare/cheap renders overhead can exceed benefit (rare, real for trivial leaves) · production numbers (one dashboard): **re-renders/interaction −40–60%** on nested data grids, **total render time −25–30%**, no measurable initial-render increase · conditional caching after early returns = a case manual useMemo literally cannot express.
 
+### CSP nonces in Next.js (strict-dynamic, the dynamic-rendering trade)
+
+**The App Router reality:** the only script policy that survives runtime chunk loading is **per-request nonce + `strict-dynamic`** · `'self'` fails twice: it blocks the inline bootstrap payload, and it would happily allow *any* same-origin URL (**including a user-uploaded file served from your domain**) · **`strict-dynamic`** (CSP L3): scripts created by an already-trusted script inherit trust — inline bootstrap gets trust from the nonce, every runtime-created chunk inherits it (**no chunk hashes, no build-time URL enumeration**) · a nonce present in the directive makes browsers discard `unsafe-inline` automatically.
+
+1. **The nonce pipeline:** middleware generates once per request (`crypto.randomUUID()` → base64) → written to **both request and response headers** (`content-security-policy` + `x-nonce`) → Next.js parses the request header's `nonce-{value}` pattern and **applies it to its own emitted tags** — **skip the request-header write and the framework's own bootstrap is blocked by your policy** · nonce attaches to framework scripts, page bundles, inline styles/scripts, `<Script nonce>` components.
+2. **The trade (why this is a decision, not a default):** **nonce must never repeat → HTML carrying it can't be cached → all pages must be dynamically rendered**: static optimization and ISR disabled, CDN caching needs extra config, **PPR incompatible** (static shell scripts have no nonce) · static export can't use nonces at all (no request-time compute) → **hash-based script-src** (re-extract hashes after every build — inline bootstrap changes per build) or an edge function injecting headers · **split the policy**: static directives (`frame-ancestors`, `object-src`, `base-uri`, `form-action`) live in `headers()` in next.config (responses stay cacheable); **only the nonce-bearing policy needs middleware, only on routes that require it**.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -466,6 +473,7 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 - APG dialog: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ · MDN dialog: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
 - MDN custom elements: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements · modern-web-guidance: https://developer.chrome.com/docs/modern-web-guidance/guides/html/custom-elements
 - React Compiler: https://react.dev/blog/2025/10/07/react-compiler-1 · rules: https://react.dev/reference/rules
+- Next.js CSP: https://nextjs.org/docs/app/guides/content-security-policy · strict-dynamic: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

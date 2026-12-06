@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.27"
+  version: "3.28"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -386,6 +386,10 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 1. **The metric set:** **hallucination rate** (% answers with ≥1 unsupported claim) · **unsupported claim rate** · **correct abstention** (on unanswerable docs, how often it says "I don't know") · **slice everything** by topic, retrieval score, source, prompt version — **an average hides the one slice that's failing** · targets: **<5% high-stakes** (finance/medicine), **10–15% general chat** (Microsoft: dissatisfaction spikes >15%) · offline **golden set incl. unanswerables, run before every change**; high-stakes → same grounding check **inline, blocking/regenerating** unsupported answers.
 2. **The complementary metrics:** **RAGAS faithfulness** (claims supported, 0–1) — AUROC 0.78–0.82, **domain-dependent (−18% medical vs financial — one size doesn't fit all)** · **semantic entropy** (Nature 2024: sample answers, entropy over *meaning* — five ways to say one fact = low; contradictions = high; **no ground-truth key needed**, AUROC 0.790 across 7B–70B) — **filter the top-20% highest-entropy answers → >80% accuracy on the rest** as a cheap production prefilter · **never ROUGE for factuality** (paraphrased lies score high — overlap ≠ correctness) · ties to the citation-ladder section: span attribution + entailment + pinned judge are the underlying mechanics this dashboard operationalizes.
 
+### Cost levers (cache writes, batch, response shape — in order)
+
+**The compounding order (one real case, $11,648/mo → $425):** extract **300-token answers instead of 12K-token pages** (−72%) → **prompt caching** 5-min TTL (−66%) → **cap replies at 400** (−32%) → **Batch API** for jobs nobody waits on (−50%) · cache reads are cheap (0.05–0.1× input) but **cache *writes* cost more than base input (1.25× at 5-min, 2× at 1-hour)** — a prefix written and rarely reused *raises* the bill; **match TTL to traffic shape** (1-hour write only with ≥2 reads inside the hour) · **min cacheable prompt 512 tokens** · **batch = 50% off both input and output** (OpenAI 50K/24h + separate pool; Anthropic 100K, most <1h; **discounts stack with caching on Anthropic**) · candidates: offline evals, backfills, enrichment, nightly summaries, embedding jobs · **watch long-context cliffs** (Haiku >100K tokens: input price jumps 0.10→0.50/M) · **response cache skips the model call entirely** for identical requests (dup classifications, unchanged-doc summaries, eval reruns) · compute cost per request = tokens × price — know which lever touches input, output, or *call count*.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -479,6 +483,7 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 - OTel GenAI: https://github.com/open-telemetry/semantic-conventions-genai · GenAI metrics: https://opentelemetry.io/docs/specs/semconv/gen-ai/
 - structured outputs production: https://cadence.withremote.ai/blog/structured-outputs-llm-production · repair loop: https://levystreet.com/engineering/structured-outputs-and-validation/
 - RAGAS: https://docs.ragas.io/ · semantic entropy: https://www.nature.com/articles/s41586-024-07421-0
+- Anthropic caching: https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching · batching: https://docs.anthropic.com/en/docs/build-with-claude/batch-processing
 
 ## Deep reference
 

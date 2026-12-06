@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.27"
+  version: "3.28"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -376,6 +376,13 @@ Home environments bring **uncontrolled variables**: interruptions, second screen
 1. **The interpretation bands:** accuracy **≥80% strong** · **60–79%** = labeling/hierarchy problem worth investigating · **<60%** = **structure rework, not a copy tweak** (don't ship to dev) · TTFC: **<3 s highly intuitive · 3–8 normal scanning · 8–15 hesitation · >15 lost before clicking** · **the four quadrants**: fast+right = ideal · slow+right = found by scanning not recognition (hierarchy) · slow+wrong = page unclear · **fast+worst = confidently misleading** (timing looks healthy so nobody questions it — worse than looking confusing) · **click concentration**: tight wrong cluster = specific fixable misdirection (usually a competing label); scattered everywhere = nothing signals (harder problem) · times are **comparative** (12 s vs 5 s across variants tells more than absolutes).
 2. **Method hygiene:** tasks on a **screenshot/prototype** of the real screen, realistic scenarios · **≥30 per variant** when comparing designs (70% vs 78% with n=12 → CIs overlap almost completely = tells you nothing) · always report **numerator/denominator**; inferential comparisons get CIs + recruitment/assignment explained · **45% isn't automatically failed and 80% isn't a universal release gate** — weigh consequences, acceptable alternatives, participant makeup, uncertainty · overlay accepted zones first, then inspect wrong-click clusters and audience/device differences · heatmap = concentrations; click map = precise locations · case: 62% overall nav with five tasks >80% and one at **21%** ("does it integrate with my tools" — a single unfindable concept, not a broken UI).
 
+### Heuristic evaluation (the ten, two passes, 35/60/75)
+
+**Nielsen's ten (1994, factor analysis of 249 problems; NN/g refreshed names/examples 2020 — principles unchanged):** ① visibility of system status · ② match with the real world · ③ user control and freedom · ④ consistency and standards · ⑤ error prevention · ⑥ recognition over recall · ⑦ flexibility and efficiency · ⑧ aesthetic/minimalist · ⑨ help recognize, diagnose, recover from errors · ⑩ help and documentation.
+
+1. **The process:** **define scope in one paragraph** (screens, flows, roles) · **two passes per evaluator**: first = get a feel; second = methodical screen-by-screen against the ten · **capture as you go** (screenshot, heuristic violated, severity, fix, effort — don't write up at the end) · **one issue can break several heuristics** — record the main, note the rest · consolidate: merge duplicates, reconcile severities, rank · **present live, don't just send** · ~1–2 h per evaluator per session · severity = **frequency × impact × persistence** (+ market impact) on the 0–4 scale (from the report section) · **3–5 independent evaluators is the empirical sweet spot**: single ≈ **35%** of issues, three ≈ **60%**, five ≈ **75%**, beyond five diminishing (Nielsen: "about five, certainly at least three"; single ratings too unreliable to trust).
+2. **Worked examples (the pattern of a finding):** cart with no running total = **heuristic 1, severity 3** (can't see what they'll be charged) · address form with no lookup + unexplained "Address Line 2" = **6 + 2, severity 2** (workaround exists) · "Place order" active pre-card-details with vague "Required field missing" = **5 + 9, severity 3** (preventable + doesn't say which field) · **no return-to-cart without browser-back that wipes fields = 3, severity 4** (catastrophe — amendment-seekers abandon) · common finds: free-text where constrained input would do · errors only on submit · near-identical adjacent buttons (Save next to Delete) · timeout with no warning · silent auto-correction of user data · **walk the top findings with the team** (from the critique section: severity-rated after sessions, three-rater averaging).
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -467,6 +474,7 @@ Home environments bring **uncontrolled variables**: interruptions, second screen
 - severity ratings: https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/ · reporting: https://www.nngroup.com/articles/which-ux-research-methods/
 - journey mapping: https://www.nngroup.com/articles/journey-mapping-101/ · service blueprints: https://www.nngroup.com/articles/service-blueprints-definition/
 - first-click testing: https://www.nngroup.com/articles/first-click-testing/ · MeasuringU: https://measuringu.com/blog/first-click/
+- NN/g heuristics: https://www.nngroup.com/articles/ten-usability-heuristics/ · severity: https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

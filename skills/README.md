@@ -78,6 +78,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.27 deepening (round 38):** React Compiler (expression-level memoization, rules contract, rollout discipline) · subscription review (3.1.2 screen checklist, submission mechanics) · smooth scroll & anchors (scroll-margin sticky-header fix) · intrinsic-size animation (grid 0fr→1fr, load-bearing overflow) · first-click testing (87/46 asymmetry, quadrant reading) · contrast gate (CSS-level WCAG pairs in CI, fail-closed) · hallucination monitoring (layered judges, sliced rates, semantic entropy).
 
+**v3.28 deepening (round 39):** CSP nonces in Next.js (strict-dynamic, dynamic-rendering trade, policy split) · edge-to-edge test matrix (six combinations, component inset table, scripted device pass) · validation timing (asymmetric rule, Wroblewski evidence, per-trigger table) · stagger delays (entrance budgets, sibling-index guard, bounded custom properties) · heuristic evaluation (the ten, two passes, 35/60/75 catch rates) · token sync automation (four export routes, scheduled PR flow) · cost levers (compounding order, cache-write economics, batch stacking).
+
 ## Index
 
 | Skill | Audience | One-line scope |

@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.27"
+  version: "3.28"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -361,6 +361,13 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 2. **The complementary layers (from the a11y sections):** **jsdom/headless-axe skips color-contrast entirely** (no layout/CSSOM cascade) — token-level CI is the *only* thing catching token-pair failures pre-browser · axe in real Chromium (story tests/Lighthouse) validates rendered instances · **scans flag ~25% of issues** — they're regression tripwires, never the conformance claim (manual AT testing is) · dark-mode asymmetry (from the dark section): **ratios flip between themes** — checking both directions in CI is the whole point · pair with the accessibility-gates and definition-of-done sections: contrast gate = one row of the evidence table.
 3. **Operating:** register in the workspace lint so nobody runs it ad hoc · output **names the failing pair** on non-zero exit · token changes and theme additions automatically enter the gate (new theme without rules = throw) · deterministic (stdlib, no network/clock) so CI flakes never come from here.
 
+### Token sync automation (one direction of truth per change kind)
+
+**Four export routes (Oct 2026):** native **Export modes** (person in file, no API, DTCG per mode) · **Plugin API** (your plugin, any output) · **REST API** (CI, **Enterprise full seat**, `file_variables:read/write`, Figma's variables JSON) · **Tokens Studio** (Git sync, Pro for themes-as-modes, optionally DTCG) · **pick one direction of truth per change kind — two-way sync without a rule is how drift starts** · modes belong on the **semantic collection**.
+
+1. **The pipeline (the recurring workflow):** **export** changed modes as DTCG (manual or CI) → **normalize** (sort keys, drop unused tool metadata — diff shows only real changes) → **PR**: designer approves values, engineer approves adds/removes/renames → build + render key components per mode vs last approved → **publish together** (from the token-pipeline section — the operational automation: **scheduled GitHub Action** (weekday cron) fetches variables → Style Dictionary → `create-pull-request` if changed; or push-on-`tokens.json`-change rebuilding `dist/**` and committing `[skip ci]`) · **fail loudly if token JSON doesn't parse** · Figma's own `variables-github-action-example`: pull→PR + push-back — both **Enterprise**, README candid: **neither deletes removals, push matches by name — test file first**.
+2. **Without Enterprise:** manual Export modes from the Variables view, a Plugin-API plugin, or Tokens Studio Git sync — **each needs a person to trigger**, so pair with a **PR template** that keeps reviews consistent · Tokens Studio gotchas (from earlier): fine-grained PAT needs Contents R/W; **don't mix native Variables and Tokens Studio in one file without a sync strategy** (mid-project two-way sync can overwrite values) · reference syntax (`$value: "{color.blue.50}"`) preserves the graph — **raw hex at this stage means you lost it and dark mode will hurt** · dark mode then works off `[data-theme="dark"]` with zero component changes · the whole loop's discipline is the same as any sync: **normalize, review, build, publish — never mutate in place**.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -450,6 +457,7 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 - Curtis naming: https://designsystems.com/naming-tokens-in-design-systems/ · DTCG: https://tr.designtokens.org/format/
 - Nord contributing: https://nordhealth.design/resources/contributing · Storm case: https://www.craigharkness.com/storm-design-system-contribution
 - WCAG contrast: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html · axe-core: https://github.com/dequelabs/axe-core
+- Figma variables REST: https://www.figma.com/developers/api#variables · variables example repo: https://github.com/figma/variables-github-action-example
 
 ## Deep reference
 
