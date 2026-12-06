@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.16"
+  version: "3.17"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -291,6 +291,14 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 3. **RLAIF:** **~10× cheaper** than human annotation (DeepMind); human evaluators preferred RLAIF and RLHF policies at **statistically indistinguishable rates** on summarization/helpful dialogue; higher harmless-rate than RLHF on harmless dialogue; d-RLAIF beat SFT **74%** and canonical RLAIF **60%** of the time in one study · strongest on signals a capable model already judges (fluency, coherence, format, tone, instruction-following); **falters where the label needs knowledge the teacher lacks** · **high-stakes domains (medicine, law, employment): trained human experts remain the gold standard** — AI feedback transfers and amplifies teacher bias; label quality tracks model size (smaller labellers = more position bias) · constitution makes alignment behavior **auditable** · always human-curate; prompt-phrasing sensitive; RMs go stale / d-RLAIF inference is expensive.
 4. **The known taxes & ceilings:** **alignment tax** (aligned model can underperform base on raw knowledge/reasoning — mitigate: stronger SFT mixing, weighted multitask losses, smaller β) · **distributional fragility** (constraints hold only near preference-dataset prompts — cover edges explicitly, red-team) · **RM quality = alignment ceiling** (train/evaluate on the *same distribution* — don't train on Reddit and eval on support prompts; audit against held-out human prefs; **ensemble RMs** as variance reduction; **RewardBench** the standard check) · self-iterative DPO needs **external grounding** (LLM-judge + human calibration, periodic review) or preferences drift self-reinforcingly · the emerging frontier pattern: **SFT → DPO for bulk alignment → targeted RLHF for high-stakes polish**; **GRPO when rewards are verifiable** (math/code/agents) · production loop: offline DPO baseline → selective online RLHF cycles on live feedback.
 
+### Quantization (Q4_K_M default, eval every artifact, bigger-beats-sharper)
+
+**The quality curve (three independent signals agree):** almost nothing lost down to 5–6 bits · small loss at 4 · clearer at 3 · **steep drop at 2 and below** · llama.cpp Llama-3-8B perplexity: Q8_0 +0.003 · Q6_K +0.02 · Q5_K_M +0.06 · **Q4_K_M +0.18** · Q3_K_M +0.66 · Q3_K_S +2.6 (GSM8K 77.6→68.3 — **math dies first**) · Q2_K +3.5 (20× Q4's damage to save ~1.7 GB) · KL-divergence view: **Q4_K_M keeps 91.9% of the full model's top token; Q2_K keeps 71.1%** · benchmark deltas below Q5 are **within noise** (Q5 sometimes edges Q6).
+
+1. **The ladder (GGUF):** F16 16 bpw (100%) → Q8_0 8.5 (53%, near-lossless) → Q6_K 6.6 (41%) → Q5_K_M 5.7 (36%) → **Q4_K_M 4.9 (31% — the community default: 85–95% of FP16 quality at ~30% memory)** → IQ4_XS (4.3, "500 MB short" escape) → Q3 (visible degradation) → Q2 (broken/repetitive; **1–2 bit quants: not for agentic work** per Unsloth) · **selection algorithm:** largest model at Q4_K_M that fits with 10–15% memory free → if >25% VRAM left, step to Q5_K_M → Q6_K · **spare memory goes to context first** (long docs/code: KV cache can rival weights at 32k+ — quantize it: `--kv-cache-type q8_0` ≈ <2% perplexity, q4_0 cheaper-but-costlier) · **larger model at lower quant beats smaller at higher** (70B@Q4 > 8B@Q8 on essentially every benchmark, <2× memory) — because **local inference is bandwidth-bound**: fewer bytes = faster (8B Q4 runs ~1.7× faster than Q8 on the same GPU) · below 4 bits use an **importance matrix** (`--imatrix`, IQ family) — measures where rounding hurts least; dynamic per-layer quants (Unsloth) help most at ≤4 bits.
+2. **Deployment lanes:** **laptop/Mac/consumer GPU, one user** → GGUF Q4_K_M + imatrix (Q5/Q6 if memory, Q8 if quality is the point; Apple Silicon: leave ~4 GB OS headroom) · **Hopper/Ada serving cluster** → **FP8 W8A8 first** (effectively lossless, dynamic variant needs no calibration; vLLM + TensorRT-LLM support) + FP8 KV when context-bound → drop to AWQ/GPTQ INT4 only if it doesn't fit · **Ampere (A100/30-series)** → no FP8/FP4 tensor cores → INT4 weight-only (AWQ/GPTQ-Marlin) or INT8 · workload rule: **W4A16 most cost-efficient for synchronous low-batch; W8A8 wins under async continuous batching** · weight-only speeds single-stream decode (bandwidth); weight+activation speeds compute-bound batched serving (needs matching cores).
+3. **The non-negotiables:** **never requantize a quantized file** ("can severely reduce quality") — keep the F16/BF16 master, derive everything from it · **run your own eval on your own prompts** — perplexity/KL on Wikitext measures general text prediction; **reasoning, code, tool calling degrade more than the average suggests** · numbers aren't comparable across runtimes (llama.cpp README warns its own perplexity is implementation-dependent) · **add a KL-divergence or task eval to the pipeline that produces every quantized artifact — a bad conversion fails CI, not production** · keep Q4_K_M + Q8_0 builds of each model for local/edge · model-size sweet spots (rough): 7–8B@Q5/Q6 · 12–14B@Q4 · 30–32B@Q4(4k ctx) · 70B@Q4/Q5(16k) — and **Q3 on a 13B almost always feels worse than Q4_K_M on a 7B**.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -373,6 +381,7 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 - Dedup paper (Lee et al.): https://arxiv.org/abs/2107.06499 · LIMA: https://arxiv.org/abs/2305.11206
 - RouteLLM: https://arxiv.org/abs/2406.18665 · model cascades: https://arxiv.org/abs/2306.06658
 - DPO: https://arxiv.org/abs/2305.18290 · RLAIF: https://arxiv.org/abs/2309.00267 · RewardBench: https://huggingface.co/datasets/allenai/reward-bench
+- llama.cpp quantization: https://github.com/ggml-org/llama.cpp/blob/master/examples/quantize/README.md · GGUF: https://huggingface.co/docs/hub/en/gguf
 
 ## Deep reference
 

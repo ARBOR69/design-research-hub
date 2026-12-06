@@ -56,6 +56,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.16 deepening (round 27):** View Transitions (same-doc Baseline vs cross-doc enhancement, name uniqueness, pageswap/pagereveal) · Gradle performance (configuration cache discipline, version catalogs, one-change-at-a-time) · content design (voice/tone axes, tone matrix, glossary governance) · scroll snap (mandatory vs proximity, peek carousels, escape rules) · personas (traceability, merge test, synthetic-persona fallacy) · Figma libraries (mode architecture, branches/versions, silent variable updates) · preference optimization (DPO default, RLHF control surface, RLAIF scale limits).
 
+**v3.17 deepening (round 28):** performance budgets (resource gates first, median-of-N, prove the gate) · Android testing (tool selection matrix, golden stability, coverage as regression alarm) · responsive images (AVIF ladder, srcset arithmetic, hero LCP levers) · video backgrounds (autoplay policy, poster-as-LCP, byte ceilings) · enterprise UX (role matrices, permissions as UX, per-role metrics) · component definition of done (Carbon checklist generalized, evidence-based release gate) · quantization (Q4_K_M ladder, eval-every-artifact, bigger-beats-sharper).
+
 ## Index
 
 | Skill | Audience | One-line scope |

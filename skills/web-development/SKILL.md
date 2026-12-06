@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.16"
+  version: "3.17"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -286,6 +286,14 @@ Server Actions (`"use server"` — function or whole-module directive) are **RPC
 3. **Cross-document rules:** `@view-transition` in **critical CSS of both pages** — lazy-loading it via JS means the *next* navigation silently skips (production footgun) · `navigation: auto` for all same-origin traversals, `navigation: none` to disable per-route (slow legacy sections) · tune `::view-transition-group(root)` duration/easing (280 ms, standard curve) · in `pagereveal`: `skipTransition()` on reduced motion, `await document.fonts.ready` (Safari already delays pagereveal for fonts) · type your transitions: `e.viewTransition.types.add('from-gallery')` gated on `navigation.activation.from.url` for direction-aware styles · graceful degradation is the design: Firefox users get hard cuts today and transitions automatically when support lands — **no code changes**.
 4. **The signature effect — element continuity:** same `view-transition-name` on both pages = product card expands into detail page (the FLIP you don't hand-roll) · same-document uses: tab switches, filter collapses, list reorders · feature-detect rather than assume; write the wrapper once so app code doesn't care.
 
+### Performance budgets in CI (resource gates first, prove the gate)
+
+Two budget classes: **resource budgets** (JS ≤300 KB, images ≤500 KB, requests ≤50 — **deterministic, near-zero false positives, set them tight; they catch the *cause***) · **metric budgets** (TBT ≤200 ms, LCP ≤2.5 s, CLS ≤0.1 — catch the *symptom*, noisy run-to-run) · serious setups use **resources as the tight everyday gate, metrics as the outer safety net** · thresholds anchor to CWV: LCP ≤2.5 s / INP ≤200 ms / CLS ≤0.1 at **p75, segmented mobile vs desktop** · Lighthouse score weights: **TBT 30%** (largest; lab proxy for field-only INP), LCP 25, CLS 25, FCP/SI 10 each (INP weight 0 in the score).
+
+1. **Lighthouse CI mechanics:** `@lhci/cli` + `lighthouserc` with assertions at `off | warn | error` (error = non-zero exit) · **`numberOfRuns: 3–5` asserting the MEDIAN — the single biggest flakiness killer** · **default `aggregationMethod: optimistic` (best run!) — a 3-run gate passing on any good run hides real regressions; use median or pessimistic for gates** · `assertMatrix` scopes different limits per page (heavy dashboard ≠ landing page) · run against **deployed preview/staging, not localhost** (real server/network change the numbers) · Lighthouse 12 removed `budget.json` performance budgets — inline `resource-summary:<type>:size` assertions instead (bytes!); the older `budgetsFile` path (KB, array of path/resourceSizes/timings) still converts when used, but **never combine it with other assertions** — and mind the 1000× unit mismatch when something "fails by a factor of a thousand".
+2. **Shipping order:** **one enforced resource-size number first** (a single working gate beats five thorough ones nobody wired) → spread of resource assertions → metric safety net with headroom → per-page matrices · **prove the gate by breaking it once** — budgets that always pass (optimistic aggregation, limits far above current, warn-only) stop nothing · calibrate: run `lhci autorun` 3× locally, check median spread; **if TBT varies >30% run-to-run, raise numberOfRuns or add headroom** before trusting the gate · watch both directions of budgets (a budget too loose is theater; too tight trains people to bypass).
+3. **Field vs lab discipline:** lab gates prevent regressions; **field p75 still decides reality** (the recurring lesson: green Lighthouse, poor field INP) · pair CI budgets with RUM/CrUX trend monitoring · resource budgets don't need throttling → stable; metric budgets need the median-of-N ritual · document each threshold's *why* (current value + margin) so future teams don't loosen blindly.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -366,6 +374,7 @@ Server Actions (`"use server"` — function or whole-module directive) are **RPC
 - Next.js caching: https://nextjs.org/docs/app/building-your-application/caching · client-side data fetching: https://nextjs.org/docs/app/guides/client-side-data-fetching
 - Server Actions forms: https://nextjs.org/docs/app/guides/forms · mutating data: https://nextjs.org/docs/app/getting-started/mutating-data
 - View Transitions: https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API · cross-document: https://developer.mozilla.org/en-US/docs/Web/CSS/@view-transition
+- Lighthouse CI: https://github.com/GoogleChrome/lighthouse-ci · web.dev vitals: https://web.dev/articles/vitals
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

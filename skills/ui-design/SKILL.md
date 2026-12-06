@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.16"
+  version: "3.17"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -273,6 +273,15 @@ Goal = **shortest credible path to the first "aha"**, not the most thorough tour
 3. **The system artifacts:** **terminology dictionary** (accounts, profiles, teams, permissions, publish/save — controlled glossary + preferred/prohibited tiers with reasons) · **voice principles**: 3–5 traits each with a **"do this, not that" example pair** (specificity is what separates a guideline that gets used from one ignored — show the rewritten sentence, not the adjective "clear") · **tone matrix** with a filled example per cell · **microcopy pattern library** ("We couldn't [action]. Try [alternative].") so writers adapt, not invent · formatting specs (sentence ranges, contractions, emoji policy per channel) · a11y rules (people-first, plain language, screen-reader-friendly phrasing) · **Voice Chart** (six aspects: Concepts/Vocabulary/Verbosity/Grammar/Punctuation/Capitalization × product principles) **with a ratified tiebreaker** (who decided + consensus/autonomous/hierarchical — without it the chart is a suggestion, not a standard) · **Voice Guide**: "We are / We are not / Examples" per dimension · **Tone Map** by magnitude × lifecycle (onboarding warm → habitual terse → churn respectful) with **named code-switch points** · **casual ≠ conversational ruling**: conversational (competent-human register) always right; casual (slang/jokes) brand-dependent — state it explicitly.
 4. **Operations:** templates per surface (onboarding, empty/error, form, buttons, notifications, help) each with purpose/context/core message/variants/**a11y notes** · single source of truth (copy blocks in Figma components as swappable text layers + content tokens + versioned history; not a PDF in a drive) · governance: version the guide like code, changelog with *why*, named owner, review workflow (writers/designers/PMs), **quarterly** vocabulary/pattern reviews, **annual** voice-principle review; re-run research on rebrand/new market rather than patching · copy linter/checklist in the publishing workflow · **pressure-test on real strings**: run actual product copy through chart/guide/tone map — a rule that can't be applied to a real string is an adjective, rewrite it · **a systemic recurring error = redesign the interaction, not reword the message** (no phrasing beats a date picker that prevents bad input) · design all states (empty/sparse/dense/error/loading/success; skeletons mirror final content exactly; accessible names exist when visuals omit labels; resilient to 0/avg/huge UGC).
 
+### Responsive images (srcset/sizes arithmetic, AVIF ladder, the LCP levers)
+
+**Format ladder (2026 default):** `<source type="image/avif">` (≈50–60% smaller than JPEG, 20–30% vs WebP, degrades to softness not blocks; **~94% support** — Safari 16+) → `type="image/webp"` (25–35% smaller, 97%+) → **`<img>` JPEG floor** (last slivers + it's mandatory: carries alt, dimensions, fallback — `picture` does nothing without it) · **AVIF encoding 10–20× slower** → build-time/CDN pipelines with caching, never on-the-fly without it · animated AVIF tooling lags (WebP/video for animation).
+
+1. **srcset/sizes arithmetic:** `w` = **actual pixel width of that file** (812px-wide file → `812w`, or regenerate at exactly 800) — *not* a media query, *not* screen width · browser computes display width in CSS px × DPR, picks the **smallest file ≥ that** · `sizes` describes **where/how wide it renders**: `(max-width: 700px) 100vw, 720px` · `src` stays as fallback (middle size, never the largest) · example flow: 375px phone @100vw picks 400w; 1440 desktop @800px picks 800w; 2× retina picks 1600w · combine with `<picture>`: **best format first** (AVIF-aware browser stops at source 1; others fall through).
+2. **Art direction vs resolution:** `<picture>` with media conditions = **a genuinely different image** (wide cinematic desktop crop vs tight square mobile because the wide one renders the face at 12 px) — distinct sources, not scaling one · for simple scaling, `srcset` alone suffices.
+3. **The LCP levers (hero images):** **`fetchpriority="high"` on the single above-fold LCP image — one per page** (multiple high-priority compete and cancel) · **never lazy-load the hero** (WP optimization plugins applying `loading="lazy"` to everything = the most common self-inflicted LCP regression — check rendered HTML, exclude the hero) · **size the poster to the box it renders in** (3840px still in a 1440 container = bytes nobody sees; measure rendered width at largest breakpoint ×2 for DPR) · modern format for the poster too (WebP/AVIF), export **from the video's first frame** (no jump) · `width`/`height` or `aspect-ratio` on everything (CLS) · preload `<link>` for the critical font/image only (each preload steals bandwidth; `crossorigin` even same-origin).
+4. **Decision shortcuts:** media-heavy → AVIF where support allows with WebP/JPEG fallbacks · encode presets tuned, cap bitrate, strip audio from decorative video siblings · responsive srcset prevents serving 1600w to a 400px slot — the biggest single win after format · verify with PSI: read the LCP element name under Diagnostics + record in DevTools and hover the LCP marker · art-direction crops: serve the crop the *layout* needs, not the source's aspect.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -356,6 +365,7 @@ Goal = **shortest credible path to the first "aha"**, not the most thorough tour
 - NN/g onboarding: https://www.nngroup.com/articles/progressive-onboarding/ · empty states: https://www.nngroup.com/articles/empty-state-interface-design/
 - WCAG 3.3.1: https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html · error message guide: https://www.nngroup.com/articles/error-message-content/
 - NN/g voice & tone: https://www.nngroup.com/articles/voice-and-tone/ · Microcopy: https://www.nngroup.com/articles/website-content-maintenance/
+- Responsive images: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img#setting_width_and_height · web.dev images: https://web.dev/articles/optimize-images
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
