@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.21"
+  version: "3.22"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -311,6 +311,15 @@ The core argument: a library consumed by React + Vue + stuck-on-Angular teams **
 3. **The system-shape metrics:** **usage** (component instances per repo per release = breadth) · **coverage** (share of UI surface system-built = depth) · **detachment rate** (Figma instances detached = which components don't fit real use cases) · **custom-component drift** (bespoke components matching a system primitive's role = triage list for the next contribution wave) · **deprecated-component lag** (deprecated components still rendering after the window = migration debt before it forces an emergency extension) · **token-purity score** (style declarations referencing semantic tokens vs literals = leading indicator of theming readiness, **predicts rebrand cost**) · **accessibility compliance rate** (WCAG 2.2 AA share) · **cross-platform consistency score** · **regression rate** (system updates breaking downstream) · **documentation coverage** · **design-to-handoff time** · **time to first meaningful screen** · low adoption is *always* a signal — governance failure or quality issues; find out which.
 4. **Reading discipline:** segment per team/repo (the adoption-telemetry rule, restated) · trend, don't snapshot (quarterly against baseline) · every metric ties to a decision — if a number moving changes nothing, drop it (same rule as event taxonomies) · publish the dashboard where contributors see it (metrics are the funding case *and* the behavior nudge).
 
+### Contribution evaluation (the five criteria, review SLAs, parallel reviews)
+
+**Every proposal judged against five criteria:** **① recurrence** — does it solve a problem appearing in *more than one* product context? · **② generalizability** — can other teams apply it without modification? · **③ accessibility** — meets or exceeds system standards? · **④ token alignment** — uses the token architecture correctly? · **⑤ documentation completeness** — documented to system standard? · automatic rejects: one-off solutions for a single screen · visual preferences without user need · changes that **reduce** a11y compliance · components duplicating existing ones with minor visual differences.
+
+1. **Review SLAs by change type (publish them):** **bug fix** (a11y/token/behavioral error) **48 h** · **documentation** 48 h · **token addition** 3 business days · **pattern addition** 1 week · **component modification** 1 week · **component addition** 2 weeks · (matches the tier SLAs from the adoption playbook — small ≤3 d, medium ≤2 w, major ≤6 w to *decision*; keep one published set) · breaking changes: **≥4 weeks notice before deprecation** + migration guide + deprecation warning in docs (align with the deprecation-lifecycle section's two-sprint rule — pick the longer where they differ).
+2. **The pipeline:** file request (use case + proposed solution + **evidence of recurrence**) → DS-team review against criteria within the window → design review (to system standards) → **accessibility review (WCAG AA + system standards)** → engineering review (token compliance + performance) → documentation (all sections complete) → next versioned release with changelog · small contributions: discuss with segment owner → ticket with acceptance criteria → **critique session** for wider feedback → attach outputs → coordinate release.
+3. **The Octopus model (no-central-team variant):** system is part of everyday shipping work — everyone contributes as normal work, **async channel (`#topic-design-system`)** for questions, **start a conversation before starting work** (avoids doubling up) · **three parallel reviews, not sequential**: **design review** (quality/correctness/conventions) · **engineering review** (team's standard process) · **`#topic-design-system` = system-level fit only** (where it belongs, naming, overlap — *not* feasibility, which is the team's call, *not* design quality) · components/new-and-major-rework require a **proposal first** · **"generated code still needs someone who understands it" — if you can't explain the front-end change in review, it isn't ready** (ask large-PR authors what they were thinking) · RFC template: thorough description + rationale + **list of other product teams with established need**.
+4. **Governance hygiene:** segment owners + key collaborators (**≥2 reviewers incl. one senior**, from teams that feel the need) · reviews in parallel with discovery/design phases · community focus stays on **system-level fit** (naming, placement, overlap) · the criteria table is also the *pre-submit* checklist for contributors (self-reject before wasting review time).
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -394,6 +403,7 @@ The core argument: a library consumed by React + Vue + stuck-on-Angular teams **
 - Code Connect: https://www.figma.com/blog/code-connect-in-figjam-and-dev-mode/ · MCP study: https://www.figma.com/blog/the-benefits-of-code-connect-in-mcp/
 - multi-brand tokens: https://zeroheight.com/learn/multi-brand-multi-product-and-white-label-token-architecture/ · DTCG: https://tr.designtokens.org/format/
 - DS metrics: https://sealab.design/blog/design-system-governance/ · Nielsen Norman ROI: https://www.nngroup.com/articles/design-systems-roi/
+- contribution model: https://www.designsystems.com/contributions-to-design-systems/ · Octopus: https://www.octopus.design/latest/contribute/overview-7l7n932Y
 
 ## Deep reference
 

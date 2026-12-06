@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.21"
+  version: "3.22"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -315,6 +315,14 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 2. **The hard floors:** **16 px body minimum** (practical; WCAG doesn't mandate a pixel size but requires 200% resize without content loss — rem gives it free) · **14 px absolute floor for desktop content text** (below, mild low vision fails; 13 px captions only for timestamps/metadata) · **16 px minimum for mobile form inputs** (iOS Safari/Chrome auto-zoom inputs under 16 — one-line fix; **never** `maximum-scale=1`/`user-scalable=no` — disables pinch-zoom, violates WCAG) · WCAG text-spacing overrides must survive: line-height ≥1.5×, letter-spacing ≥0.12em, word-spacing ≥0.16em, paragraph-spacing ≥2× (design so overrides don't break layout) · clamp min ≥1rem for body.
 3. **The three-check validation:** **zoom 200%** → reflows, no clipping/no horizontal scroll · **320 px width** → no body text <14 px, no input <16 px · **squint test on a real screen** → instantly distinguish heading/subheading/body (ratio too tight = steps need more contrast) · SEO/a11y: clamp doesn't affect either as long as floors hold.
 
+### Mobile navigation (thumb zones, tab bars, when the drawer wins)
+
+**Thumb-zone map (one-handed grip):** **bottom center = natural reach** → primary actions + core navigation · bottom corners = easy → secondary · middle = content · top center = stretch → infrequent · top corners = very difficult → rare · **every critical interaction (primary CTA, tab bar, compose) belongs in the bottom third** — top-left desktop-style nav forces hand repositioning (why iOS moved nav downward, why Material bottom navigation exists).
+
+1. **Tab bar rules:** the winner for **3–5 primary destinations of equal importance**, one-tap switching, **position preserved per section** · contents = **top-level only** ("more" is not a destination, neither are menus/dialogs; sub-sections live *inside* a tab) · **bottom nav should never scroll** · tap goes **directly to the associated screen**, not deeper into hierarchy (deviate with purpose) · items are **discrete parents, not coplanar siblings** — **swiping between bottom-bar destinations suggests a relationship that doesn't exist** (unlike true tabs which are coplanar/swipeable) · **hamburger→tab-bar transitions reliably produce 20–50% discovery increases** for hidden content (documented case studies) · clear active state (color/weight/underline — never make users guess where they are) · 44×44 pt / 48×48 dp targets with spacing · adapt by size: **phone tab bar → tablet navigation rail → desktop sidebar** · may hide on very shallow single-purpose screens (compose) or immersive steps — general rule holds.
+2. **When the drawer is right:** **>5 primary destinations** · **secondary/infrequent** navigation (settings, legal, account) · **as a container alongside a tab bar** (drawer holds what doesn't fit the hierarchy) · **wrong as**: primary mechanism for frequently-accessed sections · when discoverability *is* the adoption metric · competing against rivals with visible navigation · content off-screen conserves space but **costs discoverability** — that's the trade you're making consciously.
+3. **Supporting rules:** prioritize by **observed usage data**, not assumptions about what's frequent · innovation in navigation is risky — **reserve creativity for content, not wayfinding** · **tabs** (coplanar, swipeable, in an identifiable bar) = sibling views inside one parent for filtering/segmenting/depth — *unrelated* content or deep hierarchies want other patterns · combine patterns deliberately (Spotify/Gmail: bottom nav + menu for secondary) · everything inherits the platform matrix from the cross-platform section (iOS edge-swipe reserve, Android back, labels required on Material bottom nav).
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -403,6 +411,7 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 - WAI-ARIA carousel pattern: https://www.w3.org/WAI/ARIA/apg/patterns/carousel/ · Baymard: https://baymard.com/blog/homepage-carousel
 - MDN grid: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout · subgrid: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Subgrid
 - Utopia fluid type: https://utopia.fyi/type/calculator · WCAG text spacing: https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html
+- Material bottom nav: https://m3.material.io/components/navigation-bar · HIG tab bars: https://developer.apple.com/design/human-interface-guidelines/tab-bars
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

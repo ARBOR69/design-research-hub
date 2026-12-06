@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.21"
+  version: "3.22"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -333,6 +333,14 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 3. **Support & fallback (Oct 2026):** Chrome/Edge **115+** · Safari **26+** (Sep 2025) · **Firefox 159 default (Oct 27 2026) — Baseline newly available**; earlier behind `layout.css.scroll-driven-animations.enabled` · wrap in `@supports (animation-timeline: view())` + pair with `@media (prefers-reduced-motion: no-preference)` · unsupported browsers show content normally (enhancement pattern) · the Chrome-team **scroll-timeline polyfill** runs on the **main thread — loses the whole performance benefit**; only when the effect truly matters · recipe skeleton:
    `@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; } } }` · for the progressive-enhancement rule: **the starting state lives only inside `@supports`** so the default state is the visible one.
 
+### Easing catalog (the four curves and the platform split)
+
+**The three roles (Material's velocity table):** **decelerate/ease-out** `(0,0,0.2,1)` — elements *entering*: full incoming velocity, slow to rest (may scale/fade up to 100%) · **accelerate/ease-in** `(0.4,0,1,1)` — elements *leaving*: starts slow (cancellable feel), accelerates off-screen (may scale/fade to 0) · **standard** `(0.4,0,0.2,1)` — in-place state changes · **sharp/Apple** `(0.4,0,0.6,1)` — snappy iOS-style · mild spring `(0.34,1.56,0.64,1)` — success/playful · After Effects equivalents: decel = 40%→80% velocity, accel = 40%→0%.
+
+1. **The default rules:** **ease-out for ~80% of UI** (page transitions, list expands, modals, taps — fast start = responsive, slow end = natural settle) · **ease-in only for exits** (dismiss modal, slide notification out, close sheet) · **never ease-in on entry** (covered in micro-interactions — restated as catalog rule) · linear only for constant motion (marquees, progress) · enter/exit pairing lives in the motion-tokens section (close faster than open).
+2. **Platform split (when one design ships both):** **iOS/HIG**: standard transition **350 ms ease-out**, modal **500 ms with rubber-band**, springs with slight overshoot · **Material**: standard **200 ms** with `(0.4,0,0.2,1)`, modal 300 ms accelerated — **faster, more functional, sharper curves, less overshoot** · **cross-platform compromise default: 220–280 ms with `cubic-bezier(0.4,0,0.2,1)` ease-out** · iOS `CAMediaTimingFunction(controlPoints:)` ↔ CSS `cubic-bezier` ↔ AE velocity percentages all describe the same curves — export across (see motion tokens for the tokenized form).
+3. **Tooling:** **easing.dev (Easing Graphs)** — interactive editor: cubic + spring families, In/Out/In-Out filters (Quad→Expo, Anticipate, Snappy Out…), draggable control points, duration + live preview, **one-click export to CSS/Motion/SwiftUI/UIKit/Core Animation/Raw**, shareable permalinks for design specs/PRs (link the curve, don't prose it) · complement Animations.dev for vocabulary · authoring habit: **custom cubic-bezier over named easings** (`ease-out` builtin is weak — strong default `cubic-bezier(0.23,1,0.32,1)`), springs for interactive/gesture-driven motion (see spring section for ζ) · sample spring → `linear()` easing when CSS must hold the shape without JS.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -417,6 +425,7 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 - MDN transform-style: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transform-style · perspective: https://developer.mozilla.org/en-US/docs/Web/CSS/perspective
 - WCAG 1.4.13: https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html · hover media: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover
 - scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations · animation-timeline: https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline
+- Material duration/easing: https://m1.material.io/motion/duration-easing.html · Easing Graphs: https://easing.dev/
 
 ## Deep reference
 

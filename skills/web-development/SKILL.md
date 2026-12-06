@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.21"
+  version: "3.22"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -326,6 +326,14 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 2. **CSP promotion loop:** ship **Report-Only first** (evaluates, enforces nothing, reports everything) → named endpoint via **`Reporting-Endpoints` + `report-to`** (MDN still shows legacy `report-uri` — report-to lacks full cross-browser support) → collect **7–14 days across desktop/mobile Safari/embedded webviews**, filtering browser-extension noise (`chrome-extension://`) → add what's legitimate → **rename to enforcing CSP, keep the reporting directives** (they're your early warning for newly-added scripts) · every first-party `<script>` *and* third-party loader (Stripe, GA4, Turnstile) gets a **fresh per-request nonce** — and **no CDN layer may cache the HTML containing that nonce** · **two directives can't go in `<meta>`**: report-only CSP *and* `frame-ancestors` — both must be real HTTP headers · future tightening ships as a second Report-Only alongside the enforced one.
 3. **Framing & the rest:** **`frame-ancestors`** (CSP L2+) supersedes `X-Frame-Options` — multiple origins, clean precedence in modern browsers · recommended posture: `frame-ancestors 'self'` **plus** `X-Frame-Options: SAMEORIGIN` (harmless few bytes, keeps legacy compliance scanners and old mobile webviews happy); `'none'`+`DENY` when nothing should ever frame you · `ALLOW-FROM` is deprecated and ignored everywhere · `Referrer-Policy: strict-origin-when-cross-origin` · set headers at a layer you control (proxy/CDN edge/framework middleware) so they apply globally · HSTS lives in its own console section (Cloudflare SSL/TLS → Edge Certificates) — easy to configure everything else and forget it.
 
+### WebSocket security (CSWSH, handshake auth, messages are untrusted)
+
+**Never embed API keys in clients** — extractable by anyone · the pattern: client authenticates over HTTPS → backend issues **short-lived token** → client opens WS with token → **server validates before completing the handshake** (reject immediately, no resources wasted) → **renew before expiry** (in-band `token_refresh` message ~30 s early, or close-and-reopen).
+
+1. **The handshake:** **CSWSH (cross-site WebSocket hijacking)**: WS handshake isn't subject to same-origin policy, **CORS doesn't apply**, browsers send cookies cross-origin — cookie-only auth + no Origin check = attacker gets an authenticated real-time channel as the victim · **validate `Origin` against an explicit allowlist** (browsers send it, malicious JS can't override; allowlist not denylist, no wildcards/substring matches; Node: check in the upgrade event before `handleUpgrade`) — **necessary but not sufficient**: pair with token auth so a socket is never authorized on an ambient cookie alone · **SameSite=Lax/Strict** cookies as layered defense · **query-string tokens leak into server/proxy logs** — prefer **subprotocol header or first-message auth exchange**; if URL is unavoidable, keep tokens ultra-short-lived · until auth succeeds: accept *only* the auth message, send no protected data, close on failure/timeout, **limit unauthenticated connections**.
+2. **Per-connection resource controls:** **rate limiting** (messages/sec per connection — ~100/min a starting point; disconnect offenders) · **message size caps** (protocol-level, ~64 KB) · **idle timeouts** (zombie connections consume server resources) · **per-user connection limits** preferred over per-IP · total connection caps · binary: verify file types by **magic numbers**, not content-type headers; safe deserialization (protobuf/MessagePack).
+3. **Authorization after connect (the trust trap):** **an authenticated connection ≠ an authorized action** — every inbound message is untrusted input exactly like an HTTP request body · `{"action":"deleteInvoice","id":1043}` still needs the object-level check that *this* user owns 1043 · **schema-validate every message** (JSON schema + allowlists), authorize every action, messages can carry SQLi/XSS/command-injection payloads · rotate tokens on long-lived connections (a hijacked session shouldn't persist) · exclude tokens from message logs too · bind authenticated identity to the connection object and re-check per action.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -411,6 +419,7 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 - MDN @layer: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer · web.dev layers: https://web.dev/articles/css-cascade-layers
 - Next.js streaming: https://nextjs.org/docs/app/guides/streaming · React Suspense: https://react.dev/reference/react/Suspense
 - hstspreload: https://hstspreload.org/ · report-to: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Reporting-Endpoints
+- OWASP WebSocket: https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

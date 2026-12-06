@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.21"
+  version: "3.22"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -328,6 +328,15 @@ An **intelligence system**: every finding from every study tagged, cross-referen
 3. **The stage × insight matrix:** rows = **pre-product / early / growth / mature** · columns = **generative (what problems exist?) / evaluative (does this work?) / descriptive (what's happening?) / causal (why?)** · pre-product: interviews+contextual+diary · concept/painted-door tests · market analysis · JTBD interviews · early: problem interviews+ethnography · prototype usability+sprint tests · analytics baseline+surveys · A/B+funnel · growth: continuous interviews+unmet-need mining · live usability+tree tests · behavioral analytics+NPS/CSAT · cohorts+regression · mature: expansion+churn interviews · preference tests+benchmarking · large surveys+segmentation · multivariate+causal inference · **pick the cell your question lives in — the matrix exists to stop stage-blind method habits.**
 4. **Dimensions table (for the buy/build argument):** sample 100–1,000+ vs 5–30/segment · generalizability yes/no · unexpected-theme discovery low/high · cost per insight low/higher · turnaround days–1 week vs 1–3 weeks · moderator skill low–medium vs medium–high · best for measuring/validating/comparing vs understanding/exploring/diagnosing.
 
+### Remote session facilitation (silence calibration, priming, the 3-submission gate)
+
+Home environments bring **uncontrolled variables**: interruptions, second screens, browser extensions that break prototypes · **screen-share lag creates silence that feels like hesitation but is network latency** · drop-outs more common than in-person · think-aloud audio degrades exactly when concentration rises.
+
+1. **Remote silence discipline:** your in-person silence tolerance is **miscalibrated for remote** — **pause at least 3 seconds** after questions, resist filling (what looks like "finished thinking" is often processing + **1.5 s transmission delay**) · prime narration **before every task**: *"As you work, keep narrating what you see and what you're thinking — even if it seems obvious"* · lightweight nudges after a few silent seconds: *"Keep narrating what you see"* / *"What are you looking at right now?"* · **avoid "why" questions mid-task** (interrupts flow, shifts doing→explaining) · never explain/coach/confirm — *"What would you expect?"* over answers · show a **practice task first** so people hear what thinking-aloud sounds like · **unmoderated: repeat the think-aloud instruction in every task's text** (nobody's there to prompt) · close with an **immediate post-session qualitative questionnaire** — people articulate frustrations in writing that they never said aloud.
+2. **The 3-submission gate (unmoderated's single most reliable quality check):** **review the first three submissions before full launch** — broken prototype links, ambiguous task wording, tool misconfiguration all surface immediately · catching after 3 responses costs three participants; **after thirty it costs the study**.
+3. **Role discipline:** **one facilitator, one note-taker** — doing both degrades both (unmoderated: the "observer" becomes whoever reviews AI summaries + flagged moments) · **AI-flagged frustration moments are triage, not verdicts** — automation bias makes you blame the design when the *task scenario* caused the breakdown; watch the flagged moment yourself before attributing · watch fatigue — cut a task rather than push through with degraded data · moderate vs unmoderated choice (from the method section): probing-required questions need moderation; **hybrid**: async screen-recording task + **15-minute debrief call** recovers probing while keeping scale.
+4. **Think-aloud honesty (recap of the limits):** concurrent = in-the-moment reasoning incl. wrong guesses, but **~20% slower and unreliable for timing** · retrospective = natural times, but tidy-up narration · **strong at finding why people get stuck; weak at measuring** — never report task times or compare designs on speed from think-aloud sessions · 5–8 participants per distinct user group for problem-finding (Nielsen's five assumes one homogeneous group — add per segment).
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -413,6 +422,7 @@ An **intelligence system**: every finding from every study tagged, cross-referen
 - NN/g critique: https://www.nngroup.com/articles/ux-critique-format/ · like/wish/wonder: https://www.nngroup.com/articles/like-wish-wonder/
 - NN/g research repository: https://www.nngroup.com/articles/research-repository/ · Dovetail schemas: https://dovetail.com/blog/research-repository/
 - NN/g methods: https://www.nngroup.com/articles/which-ux-research-methods/ · mixed methods: https://www.nngroup.com/articles/mixed-methods/
+- NN/g remote testing: https://www.nngroup.com/articles/remote-usability-testing/ · think-aloud: https://www.nngroup.com/articles/thinking-aloud-the-101/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

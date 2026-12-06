@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.21"
+  version: "3.22"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -335,6 +335,15 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 3. **Where tests fit:** acceptance criteria encoded as tests = automated drift-catches · **property-based testing** raises confidence without proving correctness (a loose property passes even when behavior is wrong) · **a suite written from an incorrect spec passes against incorrect behavior — review the spec as closely as the code** · separate agents can split the loop (one builds, another writes tests for specific Done When lines from the same spec) · lighter alternative for small changes: plan mode alone (full spec ceremony not worth it below a size threshold).
 4. **Failure modes the loop exists to prevent:** building the wrong thing thoroughly (unreviewed spec) · **goal drift** (quiet scope changes when reality contradicts the spec) · "done" by memory ("I think we covered that") vs done by receipt · rules that can't be checked ("be careful") · skipping verification lines under time pressure — the standing rule makes skipping *visible*.
 
+### Eval harness engineering (golden sets, judge calibration, regression gates)
+
+**Four layers:** **versioned golden datasets** (each line: id, input, expected_outputs, tags, dataset_version, provenance; loader rejects malformed lines; never mutate released versions) · **scorers** — deterministic first, **LLM-as-judge** for open-ended dimensions (faithfulness/helpfulness/tone), **human-in-the-loop** spot-checks of samples both to audit the judge and label new ground truth · **thresholds per metric per environment** (staging may accept 92% correctness; production demands 98% + zero safety violations) · **CI gate** so no agent/model/prompt change merges without passing.
+
+1. **Judge calibration (the non-negotiable):** hand-label a **calibration set (50–300 rows, distributed across the score axis** — clear-positive, verbose-positive, partial credit, clear-negative, honest refusal, off-topic, subtle-error, edge-case empty) → run judge on same set → measure **Cohen's κ on binarized scores + Pearson r on continuous** → iterate judge prompt/rubric until agreement fits the risk level · **κ ≥ 0.6 as a CI gate** (κ alone hides systematic over/under-scoring — report r alongside) · **pin the judge model AND prompt version** (a silently changed judge invalidates every trend line) · **re-validate on any judge/model change** · high-risk decisions: **judge never the sole gate** — pair with deterministic checks, route low-confidence to humans.
+2. **The regression runner:** store every row's verdict in **SQLite history** → `diff`/`list` across model versions without rescoring · **exit non-zero when any row regresses beyond `--threshold-drop`** · integrate as **pytest plugin** (`@pytest.mark.eval(dataset, judge, threshold)` — one test item per row, assertion in call-phase so xunit/junit output keeps per-row signal for CI dashboards; works alongside pytest-xdist) · **PR-level eval diffs** as a GitHub Action · seed from four sources (real traffic, known pain points, adversarial, long-tail).
+3. **The adoption ladder (don't wait for perfect):** **① capture 50 golden cases** from real traffic + known pain (start small, grow) · **② runner + trace capture** with pinned model/prompt versions · **③ deterministic scorers first**, calibrated judge after · **④ CI gates** with explicit per-environment thresholds + trend tracking · **⑤ close the loop** — pipe production traces back into the dataset weekly so the suite reflects reality · stage vs production thresholds differ deliberately · every eval row failure surfaces: row id, expected, actual, judge score, **judge's reasoning**.
+4. **Failure modes:** uncalibrated judge (agreement never checked — κ drifts) · judge prompt edited casually (trend lines silently invalidate) · golden set that never grows (suite stops reflecting reality) · thresholds uniform across environments (production stricter) · judge as only gate on high-risk paths · calibration set unrepresentative of the score axis (κ looks fine on easy rows, fails on subtle ones).
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -422,6 +431,7 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 - OWASP LLM01: https://genai.owasp.org/llm2026/llm012026-prompt-injection/ · injection cheat sheet: https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html
 - BFCL: https://gorilla.cs.berkeley.edu/leaderboard.html · tool selection: https://arxiv.org/html/2605.24660v1
 - Spec Kit: https://github.com/github/spec-kit · Vercel SDD: https://vercel.com/i/spec-driven-development
+- eval harness: https://github.com/dj-techs/llm-eval-harness · golden datasets: https://github.com/jt-mchorse/llm-eval-harness
 
 ## Deep reference
 
