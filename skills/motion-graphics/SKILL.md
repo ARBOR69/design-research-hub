@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "2.2"
+  version: "2.3"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -64,6 +64,20 @@ Ask one question: **does the animation need to know something the designer didn'
 - **Reduced motion is mandatory:** gate the opt-in — `@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }`.
 - **Decision:** SPA morphs → same-document VT (Baseline, default choice for detail/list transitions). MPA polish → cross-document VT as enhancement with a working non-animated path. Scroll choreography stays with scroll-driven CSS; pin/callback timelines stay GSAP.
 
+### Spring physics & the motion vocabulary
+
+1. **Tween (duration) vs spring (physics):** a duration is a function of the *clock* — interrupting it snaps. A spring is a function of *position + velocity* — it picks up the new target from where it actually is, no jump. **Springs for anything position/scale, gesture-driven, or interruptible** (drag, swipe-away, cursor follow, layout shifts); tweens/ease curves fine for simple enter/exit of detached elements (dropdown fades).
+2. **Parameter recipes** (Motion/Framer notation — package renamed to `motion`, `framer-motion` still re-exports):
+   - `{ stiffness: 300, damping: 30 }` — **reach**: snappy, settled. Buttons, toggles, small reveals (default start: 260/20).
+   - `{ stiffness: 180, damping: 24 }` — **reveal**: softer. Modal entries, drawers.
+   - `{ stiffness: 120, damping: 20, mass: 1.2 }` — **weight**: heavy objects, cards thrown, drag.
+   - `{ stiffness: 500, damping: 35 }` — **micro**: cursor follows, hover micro-feedback.
+   - Rules: high stiffness+high damping → snappy/no bounce · low+low → slow/bouncy · mass = inertia (bump to 1.2–1.5 for sidebars/banners) · bounce 0.1–0.2 soft-lands most UI · `bounce: 0` for precision selections · **stiffness >700 risks micro-stutter** (spring settles faster than low-Hz displays render).
+3. **Tokenize the vocabulary** — export `{ reach, reveal, weight, micro }` as named transitions; changing "reach" updates every button at once. Default spring (100/10) is too bouncy for UI — don't ship it raw.
+4. **Mechanics:** `AnimatePresence` wraps conditionals/list exits (`mode="wait"` for tab swaps); `layout` animates layout shifts safely; **`layoutId`** shared between two elements = the one-line hero morph (list item → lightbox); variants + `staggerChildren: 0.08` for groups; `whileHover`/`whileTap` micro-feedback.
+5. **What never animates:** width/height/padding/margin (layout thrash — use `scaleX/scaleY` or `layout`) · error/validation motion (makes failures feel unserious) · long-form body content (default = *appear*; animate what's around it) · laggy cursor followers (worse than none).
+6. Package weight reality: framer-motion ~106 KB min / ~34 KB gz — tree-shake via **LazyMotion + `m` component**; still a main-thread cost vs CSS (see runtime table above) — decorative-only motion belongs in CSS.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -118,6 +132,7 @@ Ask one question: **does the animation need to know something the designer didn'
 - caniuse WebGPU: https://caniuse.com/webgpu · LoAF: https://developer.chrome.com/docs/devtools/performance/long-animations
 - Adobe AE animation basics: https://helpx.adobe.com/after-effects/using/animation-basics.html
 - View Transitions (MDN): https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API · `@view-transition`: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@view-transition · Baseline: https://web.dev/baseline
+- Motion (formerly Framer Motion): https://motion.dev/docs · springs reference: https://motion.dev/docs/react/spring
 
 ## Deep reference
 

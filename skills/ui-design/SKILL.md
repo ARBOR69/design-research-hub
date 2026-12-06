@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "2.2"
+  version: "2.3"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -62,6 +62,15 @@ State matrix → squint-test hierarchy → APCA contrast → real strings/edge c
 5. **Live regions are precision instruments:** mount a *stable* region first, update its content later (same-tick insert may never announce — no standard fixed delay exists; never clear-and-reinsert on a timer). `role="status"`/`aria-live="polite"` for counts and saves; `role="alert"` **only for critical interruptions** — not routine validation. `aria-atomic="true"` when the whole phrase provides context. Region must never be `display:none`/`aria-hidden` while expected to announce; keep it narrow (announce "18 results found", not the whole results list). Session timeout needing a response → full `alertdialog` pattern, not an assertive toast.
 6. **Skip link** is the first focusable element (visually hidden until focused). Test matrix: Tab through everything → Enter/Space activates → Escape closes overlays → arrows drive dropdowns → focus cycles inside modals.
 
+### Dark theme palette build
+
+1. **Never #000000 base.** Pure white-on-black = 21:1 → **halation** (glyphs glow/bleed, worst for astigmatism), **OLED smear** on scroll (pixels take ms to wake), and *nowhere to go for elevation*. Base **#121212** (Material; band #0E–#16 works) keeps pixels alive and leaves headroom.
+2. **Elevation ramps *lighter* in dark:** L0 canvas #121212 → L1 cards #1E1E1E → L2 modals #2C2C2C (~7% → 12% → 17% lightness steps; tinted grounds keep hue, step lightness). Shadows can't read on black — use surface lightness (semi-transparent on-surface overlay), not light glows.
+3. **Re-tune accents, don't reuse:** light-mode accents are dark+saturated for white backgrounds; on dark they fail contrast *and* vibrate. Use **lighter, less saturated** variants — electric blue #0000FF: 8.59:1 on white → **2.18:1 on #121212** (fails); its dark variant #8AB4F8: 8.89:1. Prefer tones 200–50 over 900–500; desaturate primaries so they pass AA at *every* elevation.
+4. **Text via opacity tiers** (Material + Apple agree — free hierarchy, inherits surface): high emphasis `rgba(255,255,255,0.87)` (14.19:1), medium `0.60` (7.16:1), disabled `0.38`. Body weight **≥400** (thin strokes bloom on dark; avoid 300-). Surface must be dark enough that white at highest elevation still clears **15.8:1** → 4.5:1 holds everywhere.
+5. **Check every pair at every elevation, per theme** — "passes in light" says nothing about dark. Text 4.5:1, large text/UI borders/focus rings 3:1, accents-as-text 4.5:1. Test the *real* surface (error color mostly sits on cards, not canvas). APCA treats light-on-dark differently from dark-on-light — use it alongside ratio. Distinguish secondary text by size/weight/place, not just dimming; underline links in running text (lighter link color alone loses separation).
+6. **Verify on OLED *and* LCD** with system Reduce Transparency/Increase Contrast on; NN/g: dark mode helps low light but **slows reading on long-form** — keep light as default for reading-heavy products.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -119,6 +128,8 @@ State matrix → squint-test hierarchy → APCA contrast → real strings/edge c
 - ARIA Authoring Practices (APG) keyboard patterns: https://www.w3.org/WAI/ARIA/apg/patterns/
 - Focus management guide: https://accessibility.build/guides/focus-management · Live regions (WAI-ARIA): https://www.w3.org/WAI/ARIA/apg/practices/live-regions/
 - Inert/native dialog: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog
+- Material dark theme (15.8:1 rule, elevation): https://m2.material.io/design/color/dark-theme.html · Material 3 color roles: https://m3.material.io/styles/color
+- APCA (WCAG 3 contrast model): https://www.w3.org/TR/wcag-3-0/ · OKLCH: https://oklch.com
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

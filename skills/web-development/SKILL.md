@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "2.2"
+  version: "2.3"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -71,6 +71,15 @@ Budget check → a11y pass (keyboard, SR, zoom 200%) → state-in-URL check → 
 5. **Error contract:** production Server errors surface as opaque digests — define typed error codes the client maps to user messages. `error.tsx` must be a Client Component and only catches its *subtree*, not the sibling layout.
 6. **Static-first:** `generateStaticParams` pre-renders parametric routes (200 posts → 200 static HTML, <10 ms at the edge vs on-demand ISR); dynamic (cookie/header) pages cost ~24 ms on cold requests. Keep heavy visual CSS client-side; server owns the data layer.
 
+### Server-state management (TanStack Query patterns)
+
+1. **Keys are the contract.** A query key must contain *every* variable the fetcher uses (id, filters, locale, cursor) — a filter used in the function but missing from the key is the #1 source of stale-data bugs. Build **hierarchical key factories** (`todoKeys.all/lists()/list(filters)/detail(id)`) so components never hand-assemble arrays; invalidating `['todos']` then covers the family. Plain serializable values only — no secrets/PII in keys.
+2. **staleTime vs gcTime:** staleTime = freshness (served from cache with *no* network while fresh; default **0** = refetch on every mount/focus/reconnect — most "refetches too much" complaints are fixed here, not by disabling refetch). gcTime = memory retention of *inactive* queries (default 5 min). Starting points: reference data ≥30 min · lists/dashboards 30 s–few min · live data 0 + `refetchInterval` · immutable versioned content `Infinity`.
+3. **Mutations:** `onMutate → onError → onSettled` is the whole optimistic contract — cancel in-flight refetches → snapshot → write optimistic → restore on error → **always invalidate on settle** (server stays source of truth). Don't optimistically write when the server can reject for reasons the UI can't predict. After success: `setQueryData` if response is authoritative, else targeted `invalidateQueries` — never nuke the whole cache for a local write.
+4. **Failure handling, three layers:** retry policy (`retry: (count, error) => error.status >= 500 && count < 3` — 404 will never succeed) · critical screen data → `throwOnError` + error boundary (one retry surface) · peripheral widgets → inline `isError` fallback · background refetch failures → global toast *only when cached data exists* (never blank a showing screen). **`queryFn` must throw on HTTP errors** (`fetch` doesn't reject on 404/500 — otherwise you cache the error body as data).
+5. **SSR:** fresh `QueryClient` **per request** (a module-global one leaks data across users) → prefetch → dehydrate into HTML → hydrate client. `isPending` (no data yet) ≠ `isFetching` (request running, incl. background).
+6. **Perf extras:** `select` for small derived slices · `placeholderData: keepPreviousData` for pagination · prefetch on intent (hover/route) with the *same key the destination uses* · `enabled: Boolean(id)` for dependent queries · measure with React DevTools Profiler before memoizing anything.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -126,6 +135,7 @@ Budget check → a11y pass (keyboard, SR, zoom 200%) → state-in-URL check → 
 - Security: OWASP Top 10:2025 https://top10.owasp.org/2025/ · Trusted Types https://developer.mozilla.org/en-US/docs/Web/Security/Trusted_Types · CSP https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
 - A11y: WCAG 2.2 https://www.w3.org/TR/WCAG22/ · axe-core https://github.com/dequelabs/axe-core
 - React 19: https://react.dev/blog/2024/12/05/react-19 · Next.js App Router caching: https://nextjs.org/docs/app/getting-started/caching · RSC: https://react.dev/reference/rsc/server-components
+- TanStack Query docs: https://tanstack.com/query/latest · Query key guidance: https://tanstack.com/query/latest/docs/framework/react/guides/query-keys
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

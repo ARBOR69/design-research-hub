@@ -8,6 +8,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v2.2 deepening (round 3):** React 19/App Router production patterns · VoiceOver/TalkBack screen-reader pass (WebAIM #11) · focus-management + live-region rules · View Transitions 2026 implementation status · CSAT/NPS/CES survey design · component API design (compound/polymorphic/7-prop rule) · agent evals harness (capability vs regression, judge calibration).
 
+**v2.3 deepening (round 4):** TanStack Query server-state patterns · Maestro/Detox E2E strategy · dark-theme palette build (halation, elevation ramp) · spring-physics motion vocabulary · A/B statistics rigor (peeking, O'Brien-Fleming, CUPED) · design-system documentation that ships · OWASP LLM Top 10:2026 agent security.
+
 ## Index
 
 | Skill | Audience | One-line scope |

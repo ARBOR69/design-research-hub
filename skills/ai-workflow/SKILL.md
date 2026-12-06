@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "2.2"
+  version: "2.3"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -70,6 +70,17 @@ Context is assembled **per node**, never one global prompt. Six layers: (1) syst
 5. **Report more than one number:** pass@1 (single-shot) and pass^k (all attempts — the bar for customer-facing agents) per slice, plus cost/latency (p50/p95); hold out **30%** never touched during prompt dev — train-up/held-down = overfitting. Quarantine flaky tasks (variance >1 across 3 reruns).
 6. **Close the loop:** every production failure becomes a task; datasets, rubrics, judge prompts, and graders live **in version control** beside code; wire the harness to CI and fail the build when a dimension regresses past baseline. Log traces, sample for review, route back. (Watch the tooling floor moving — e.g., OpenAI's hosted Evals platform retires Nov 30, 2026: keep harnesses programmable.)
 
+### Agent security (OWASP LLM Top 10:2026)
+
+LLM01 **Prompt Injection** stays #1 with wider scope (input now = user turns, retrieved pages, tool output, images, memory). Root cause is architectural: **instructions and data share one token stream** — no parameterized-query equivalent exists. OWASP: "no reliable prevention mechanism exists today" → **bound the blast radius** instead.
+
+1. **Rule of Two (high-risk agent):** any agent holding [untrusted input + sensitive data] or [untrusted input + state-change/external reach] needs **per-action human approval** showing the *exact rendered action* (not a summary — invisible-character smuggling can diverge display from execution). [sensitive + state-change] needs a documented residual-risk assessment.
+2. **Least privilege is the load-bearing control:** an agent that can't send email can't be phished into sending it. Minimal tool set per task, **authorization in deterministic code** — never let the model decide if an action is allowed; policy engine re-validates intent+args at execution time; per-operation scopes (MCP `read` vs `execute`); workload identities for unattended agents, user identity inherited for on-behalf-of calls.
+3. **Indirect injection is the agentic killer:** every browsed page, document, email, MCP tool response is an attack vector. Sanitize at **every modality boundary** (text/image/audio/structured — OCR then filter); strip invisible chars at ingest *and* render (zero-width U+200B–U+2060, tag blocks U+E0000–E007F, variation selectors); treat retrieved content as untrusted evidence with delimiters from system instructions.
+4. **Output layer (LLM10):** model output is **untrusted user input** at every downstream boundary — HTML-encode before render, parameterize before query, sandbox before execute. Strict output schema validated structurally in app code (catches format, not semantics). Secrets/state-changing power live in code, never in prompts (LLM08: design assuming hidden context is discoverable).
+5. **Memory writes are privileged (LLM01 persistence):** an injection that lands in memory/RAG poisons every future session — log the causing prompt, classify instruction/role-modifying content, require approval before cross-session persistence.
+6. **Defense in depth, honestly:** prompt-hardening and filters *reduce* success but degrade against adaptive attackers — the controls that survive are privilege limits, human gates, audit trails (who acted, which policy, what decision), and red-teaming (Promptfoo-style adversarial suites) run continuously. Read this list alongside OWASP's **Top 10 for Agentic Applications** (Dec 2025) once the model becomes an actor.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -127,6 +138,8 @@ Context is assembled **per node**, never one global prompt. Six layers: (1) syst
 - Anthropic: Demystifying evals for AI agents: https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
 - SWE-bench Verified (outcome grading): https://www.swebench.com · LangChain eval readiness checklist: https://blog.langchain.dev
 - LLM-as-judge calibration practices: https://arxiv.org/abs/2306.05685 (Judging LLM-as-a-Judge MT-Bench)
+- OWASP Top 10 for LLM Applications 2026: https://genai.owasp.org/Top-10-for-LLM-Applications/ · prompt injection glossary: https://genai.owasp.org/glossary/prompt-injection/
+- OWASP Agentic Applications Top 10: https://genai.owasp.org/top10-agentic-applications/ · Promptfoo red-teaming: https://promptfoo.dev
 
 ## Deep reference
 

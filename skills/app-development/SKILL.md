@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "2.2"
+  version: "2.3"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -72,6 +72,14 @@ Context: WebAIM Screen Reader Survey #11 (2026) — **72.2% use VoiceOver on mob
 5. **Dynamic changes must announce:** form errors on submit with TalkBack silent = 4.1.3 failure — render into `role="status"`/`aria-live="polite"` (or move focus to an error summary). Modal opens → focus moves in, stays in, returns to trigger on close.
 6. **Fix with platform APIs:** iOS `accessibilityLabel` matching visible text + correct trait (hide duplicate visible labels); Android `android:labelFor`, `contentDescription` only when spoken ≠ visible, `importantForAccessibility`. Prefer native semantics over custom workarounds; **never claim a screen compliant from a code/screenshot audit — device run required.**
 
+### E2E testing strategy (Maestro / Detox / CI)
+
+1. **Hybrid pyramid:** emulators for unit + most UI tests on every PR · a small **real-device pool** for nightly E2E (manufacturer skins, low-memory kills, notches, OS quirks emulators can't show — keep the matrix small and representative: budget Android + flagship + 2 recent iOS) · cloud farm (Firebase Test Lab/BrowserStack) for release-candidate matrix runs.
+2. **Tool choice:** **Maestro** (YAML, black-box via accessibility layer, any framework) — 10–15 min to first test, <1% flake, `runFlow` composition, Maestro Studio for locators; scales awkwardly past ~200 flows. **Detox** (RN-only, gray-box, JS-thread-aware) — 2–4 h setup, <2% flake when green, breaks loudly on RN/Xcode/Gradle bumps (budget a half-day per upgrade). **Appium** only for cross-platform scale or non-YAML needs. Many mature teams run **Maestro for smoke + Detox for deep** flows. Flutter: Maestro/Appium + `integration_test`; Detox doesn't apply.
+3. **Cover 5–10 critical paths only** — signup, login, the money action, checkout/subscription, the one that would embarrass you in store review. Unit/component tests cover the rest; E2E for flows *you wrote tests for*, crash analytics for flows you didn't.
+4. **Anti-flake rules:** assert on **testID/accessibility identifiers** (text locators break on first translation; adding the a11y id also helps screen-reader users) · condition-based waits, never `sleep()` · disable animations in test builds · per-test fixtures, no shared global account · **quarantine, don't delete** flaky tests — non-blocking job + time-in-quarantine tracked as tech debt.
+5. **CI stages:** PR → lint/static + unit + component + instrumented on one emulator + debug build · merge → full instrumented matrix + E2E vs staging + internal track/TestFlight · nightly → full device matrix, perf benchmarks, security scans. iOS simulators need macOS runners (costlier) — run E2E on PRs touching critical paths, not every PR.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -129,6 +137,8 @@ Context: WebAIM Screen Reader Survey #11 (2026) — **72.2% use VoiceOver on mob
 - Apple VoiceOver practice: https://support.apple.com/guide/voiceover/turn-on-and-off-voiceover-vo36775/ios · Xcode Accessibility Inspector
 - Google TalkBack + testing guide: https://support.google.com/accessibility/android/answer/6151827 · Accessibility Scanner: https://support.google.com/accessibility/android/answer/9325012
 - BBC AT testing guide (minimum combinations): https://www.bbc.co.uk/accessibility/forproducts/guides/mobile-and-tablet/
+- Maestro: https://maestro.mobile.dev · Detox (Wix): https://wix.github.io/Detox/ · Firebase Test Lab: https://firebase.google.com/docs/test-lab
+- Appium: https://appium.io · XCUITest/Espresso native runners (platform docs)
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

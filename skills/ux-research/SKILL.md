@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "2.2"
+  version: "2.3"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -67,6 +67,15 @@ Hypothesis (falsifiable) → primary metric + guardrails → power analysis → 
 4. **Disclose the recipe:** scale, labels, top-box rule, denominator, exclusions, n and response rate. A score without n is unreadable (9 @ 89% ≠ 900 @ 71%). **Rising score + falling response rate = warning, not win** — at 5–15% response rates the quiet middle (where churn lives) is invisible; assume true satisfaction sits below measured.
 5. **Benchmarks are orientation, not targets:** match metric definition → population/event → design/field period *before* comparing; internal trend by touchpoint beats any industry average. Don't convert a 1–7 CES to 1–5 and call it comparable; don't compare relationship NPS to post-ticket NPS unlabeled.
 
+### Experiment statistics rigor (why tests lie)
+
+1. **Plan once, look once — or use sequential boundaries.** The p<0.05 guarantee assumes fixed sample size decided in advance, one look at the end. **Naive daily peeking inflates false positives from ~5% to 19–24%** (10–20 looks): a team shipping the first green morning is wrong ~1 time in 4 while believing 1-in-20. Fixes: **O'Brien-Fleming** boundaries (very strict early, ~1.96 at the end — keeps Type-I at ~5% with almost no power loss: 76.0% vs 77.6% fixed) · **Pocock** (constant stricter threshold, simpler, gives up more power) · **always-valid/mSPRT p-values** for continuous monitoring · Bonferroni safe but conservative (2.2% FP, power crushed to ~52%).
+2. **Power/sample size before launch:** `n ≈ 2(z_α+z_β)²·p(1−p)/d²` — 10% baseline detecting +2 pts needs ~3,528/arm; +1 pt needs ~14,112/arm. Halving interval width costs **4×** the sample.
+3. **SRM check always:** a planned 50/50 landing at 50,800/49,200 gives p=4e-7 — assignment or logging is broken; results are untrustworthy regardless of the metric p-value. Run it before reading any effect.
+4. **Multiple comparisons:** 10 independent metrics at α=0.05 → **40% chance of ≥1 false win**. Pre-register the primary metric; treat the rest as guardrails/directional.
+5. **CUPED** (pre-experiment covariate): `Y' = Y − θ(X − X̄)` with X = same user's pre-period value; variance shrinks by **(1−ρ²)** — ρ=0.7 → ~51% less variance (halves required sample); ρ<0.3 → not worth it. New users/new metrics get nothing. **Commit to adjusted or unadjusted reporting before the test starts** (choosing after inflates false positives); fit θ pooled across arms.
+6. **Decision hygiene:** dot-and-whisker intervals not victory laps · no peeking-then-extending · report n and duration alongside effect · every experiment ends in a written ship/iterate/kill decision either way.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -122,6 +131,8 @@ Hypothesis (falsifiable) → primary metric + guardrails → power analysis → 
 - WCAG 2.2 for research protocols: https://www.w3.org/TR/WCAG22/
 - AAPOR response-rate standards: https://aapor.org/standards-and-ethics/ · Pew question-design guidance: https://www.pewresearch.org/journalism/working-with-survey-questions/
 - Bain NPS method: https://www.netpromoter.com/know/ · Gartner CES origin: https://www.gartner.com/en/customer-service-support/insights/customer-effort-score
+- CUPED paper (Deng et al. 2013): https://exp-platform.com/Documents/2013-ExperimentsClickpaper.pdf · Kohavi's experimentation book: https://experimentationbook.com
+- Evan Miller's A/B tools: https://www.evanmiller.org/ab-testing · SRM checker: https://www.evanmiller.org/srm.html
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

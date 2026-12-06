@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "2.2"
+  version: "2.3"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -52,6 +52,15 @@ Context: Figma's **State of the Designer 2026** (906 designers) — 72% now use 
 4. **Polymorphism (`as`) narrow and typed:** `PolymorphicProps<E extends ElementType>` keeps TS inferring `href` for `as="a"` and rejects it on `button`. Use only for **primitives** (Button/Text/Box) where semantics genuinely vary — never DataTable/Modal (a Modal is always a dialog). `as="a"` for real links; breaking semantics = a11y bug.
 5. **Escape hatches always:** `className` + `...rest` spread onto the root (data-testid, aria-*, handlers without API churn). One level of slotProps beats leaking internals. Hierarchy 2026: **hooks for logic, composition for UI, render props almost never.**
 6. **Docs one-question-per-component:** what it solves, typical usage, a11y requirements, stable vs advanced props. **Test where failure is expensive:** Modal keyboard/focus trap, Form labels/errors/aria, Button disabled+focus — user-level assertions (roles/labels), not DOM structure. **Server-compatible by default:** Text/Box/Card ship zero JS; only interactive leaves (Dropdown/Dialog/Tabs) get `'use client'` — a design system where everything is client-only bloats every route.
+
+### Design-system documentation (docs people actually use)
+
+1. **Organize around decisions, not descriptions:** every component page answers *"should I use it, which variant, what breaks"* **before** anything else — "Use a Dialog for actions that block the page" before explaining what a Dialog is. Name the alternative every time and link it; conditions before instructions ("If the action deletes data, use the destructive variant").
+2. **Component page anatomy:** what it is + when to use (and what to use instead) · props table **generated from TypeScript types** · variants and all states · anatomy labels using **code part names** (CardHeader, not "top area") · accessibility notes (keyboard, focus, SR) · do/don't pairs — *same content both ways so the mistake is the only thing that changes* · a **live rendered instance** (screenshots can't show hover/focus/loading/keyboard) · changelog at the bottom.
+3. **Sync is the whole game:** docs that drift are *worse than none* (actively misleading). Generate from code (Storybook **Autodocs** — tag `autodocs`, props from TS, stories as examples); "docs updated" is part of the DoD for any API/behavior PR; every page has an **owner + review date**. Story rule: one story per *meaningful state*, not per prop combo (40 permutations = what Controls is for).
+4. **Stack:** Storybook = developer-facing source of truth (in-repo, versioned with code) + a designer-facing layer (Zeroheight/Figma) that *embeds* stories rather than copying them — component reference generated from code, everything else links to it. Minimum addons: Controls, Docs, Accessibility (+Viewport, Interactions as needed). **Defer visual regression until 20–30 stable components** — turning Chromatic on while components change weekly trains the team to ignore it (the #1 reason teams abandon it).
+5. **Measure the docs:** repeat support questions per component (2 identical in a month = missing answer) · zero-result searches · forks/detaches (a team rebuilding = missing use case) · **time-to-first-correct-use** (new hire builds a form from docs alone; note where they stop) · repeated review comments → new do/don't pair. Fix the most-asked page first.
+6. **Bonus — agents read your docs:** a Storybook MCP server gave AI agents **12.8% better component usage, 2.76× faster, 27% fewer tokens** — the same docs that help humans make agents conformant.
 
 ## Checklists
 
@@ -105,6 +114,8 @@ Context: Figma's **State of the Designer 2026** (906 designers) — 72% now use 
 - React composition/patterns: https://react.dev/learn/describing-the-structure · React 19 `useId`/Context: https://react.dev/reference/react/useId
 - APG (accessibility the component must own): https://www.w3.org/WAI/ARIA/apg/patterns/
 - TypeScript discriminated unions: https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions
+- Storybook docs (Autodocs, writing docs): https://storybook.js.org/docs/writing-docs/autodocs · documenting a design system: https://storybook.js.org/blog/how-to-document-your-design-system-best-practices-tools/
+- Zeroheight: https://zeroheight.com · GOV.UK component feedback pattern: https://design-system.service.gov.uk/components/
 
 ## Deep reference
 
