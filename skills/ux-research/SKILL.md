@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.2"
+  version: "3.3"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -158,6 +158,15 @@ Gate first: **every question must map to a decision** — if no answer changes a
 3. **Order effects:** **general before specific** (satisfaction-after-five-frustration-questions sags — Pew measured a 10-pt shift from ordering alone) · sensitive + demographics last (trust/momentum) · randomize arbitrary option lists (primacy/recency — top and bottom options over-selected) · screeners must not signal the qualifying answer ("at least once a month" ≫ "regularly…to manage your budget").
 4. **Test before launch:** **cognitive interview** with 5–10 respondents thinking aloud — the single most reliable bias detector ("Did this feel like there was a right answer?" = leading) → **pilot** with 50–100 from the target population, analyzed like a real wave (watch: near-zero variance = non-discriminating, high N/A = wrong audience, odd distributions) · a single word can move distributions 20+ pts (POQ "forbid" vs "not allow") — treat wording as measurement instrument.
 
+### Research ethics & consent (GDPR-grade by default)
+
+Every recording (face, voice, screen), interview note, survey response, card-sort ID = **personal data**; health/religion/politics/sexuality mentions = **special category** with stricter rules. Lawful basis for UX research: **explicit consent** Art. 6(1)(a) (cleanest) or legitimate interest 6(1)(f) — pre-checked boxes and bundled participation agreements **do not qualify**.
+
+1. **Valid consent = freely given, specific, informed, unambiguous, withdrawable:** granular separate consents — participation / recording / sharing with stakeholders / future use — each **unchecked by default, independently selectable** (no "consent to all" for essentials) · plain-language disclosure: each data type collected, who accesses it, EU/EEA transfers + safeguards, **retention period stated at collection** ("90 days after study completion"), security, rights · **withdrawal as easy as giving** (method in the form, processed ≤30 days, deletion across *all* systems) · consent record **stored outside the recording** (verbal "okay if I record?" inside the session file is unevidenced later — and can't survive a deletion request).
+2. **Data lifecycle:** data minimization — collect only what the stated purpose needs, use only for that purpose · **hierarchy: anonymize → pseudonymize → identifiable only when strictly necessary** (anonymized = out of GDPR scope; pseudonymized = still personal data, key held separately) · retention: define + communicate + enforce (typical UX: 30–90 days raw recordings, 1–2 years anonymized findings — then delete) · **erasure is the operationally hardest right**: maintain a participant→locations map (video platform, transcription service, analysis tool, cloud, local files, email attachments) and delete within 30 days + confirm + document · also: access, rectification, portability, objection — with a contact path.
+3. **Re-identification traps:** clip tags ("P3 at 4:32") re-identify even after transcript anonymization · demographics + role + behavior signals identify individuals in **small B2B pools** — aggregate before sharing · anonymize *in findings*, accept that raw data is pseudonymized at best · secondary/future use needs its own explicit consent (or broad/dynamic consent for research programs — EDPB Guidelines 1/2026: broad consent allowed within a defined research area *if* the subject would reasonably expect that use + ethical safeguards; dynamic consent per-project is "often appropriate" for ongoing studies; **withdrawal has no research exemption** — delete straight away to keep processing).
+4. **Ops hygiene:** written record of processing activities (purpose, data categories, recipients, transfers, retention, security — inability to produce it is itself a violation) · GDPR consent ≠ research-ethics consent (they coexist but must be distinguishably asked) · notify on material changes (new partners, purpose shifts, retention extensions) · EU projects: check Horizon/ethics-board requirements alongside GDPR.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -224,6 +233,7 @@ Gate first: **every question must map to a decision** — if no answer changes a
 - Amplitude activation benchmarks: https://amplitude.com/blog/activation-rate · Lenny Rachitsky, activation: https://www.lennysnewsletter.com/p/the-ultimate-guide-to-product-activation
 - Braun & Clarke, thematic analysis: https://www.braunandclarke.com/topics/thematic-analysis · User Interviews affinity mapping: https://www.userinterviews.com/blog/affinity-mapping-ux-research-data-synthesis
 - Pew Research, survey question order: https://www.pewresearch.org · Krosnick & Fabrigar, scale design (1997)
+- EDPB Guidelines 1/2026 (research & GDPR): https://www.edpb.europa.eu · ICO research guidance: https://ico.org.uk
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

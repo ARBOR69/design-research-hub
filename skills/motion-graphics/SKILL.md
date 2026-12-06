@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.2"
+  version: "3.3"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -169,6 +169,15 @@ Custom scroll/drag feels wrong the moment its decay curve mismatches the platfor
 3. **Interruptibility & bounds:** cancel/replace in-flight animation on new input (never queue) · fling ends when velocity's visible change drops below threshold (or hits min/max) · gesture cancel (finger down mid-fling) must return control instantly · reduced-motion: collapse to direct manipulation with minimal inertial tail.
 4. **Cross-platform rule:** on Android, match OverScroller's spline; on iOS, UIKit's 0.998 decay — port each platform's curve (both are documented/transcribed in AOSP/UIKit) rather than inventing one; verify with a stopwatch test: same flick on your list vs a stock list should land within a row or two. Sheets/drags share the same contract: follow the finger 1:1 during drag, release into physics, cancel restores.
 
+### Rive vs Lottie (interactive vector animation, 2026)
+
+**Decision rule:** **Lottie** for *linear* animations authored in After Effects (loaders, icon loops, marketing moments) — especially if the team already lives in AE · **Rive** when graphics must *react* to input or live data, adapt to any screen, or run across app + game engines from one file · **CSS/SVG first** for simple stuff (loading a 50–60 KB runtime to animate a heart button is an antipattern that hurts CWV — 0 KB native is a feature).
+
+1. **Architecture difference (the real one):** Lottie = passive **timeline** (JSON keyframes; interactivity bolted on by playing segments/swapping files; `.lottie`/dotLottie adds click/hover triggers + zips assets ~70–80% smaller, WASM player parses 2–3× faster than raw JSON — migrating to `.lottie` is a free win) · Rive = **state machine inside the file** (named states, boolean/number/trigger inputs, transition rules — designer owns interaction logic; dev just writes inputs; re-export with same input names = drop-in replacement) + **Data Binding** (color/size/text/lists update at runtime from app data).
+2. **Weight & performance:** Rive runtime ~80–100 KB gzipped WASM (some builds ~140–200 KB) vs Lottie ~50–130 KB JS — but **files**: Rive binary often **10–15× smaller** than Lottie JSON (240 KB → 16 KB; CARS24 −90%; Duolingo 15×) · combined budget (runtime + file): Rive ~160–250 KB vs Lottie ~250–370 KB · rendering: Rive = own GPU renderer (Metal/OpenGL/WebGL2, one code path — same output everywhere); Lottie = per-platform (Core Animation offloads to render server → shows 0% CPU in *your* process while it still costs; JSON parse blocks the main thread, 20+ instances → GC pauses; measured: 60 FPS Rive vs 17 FPS Lottie on an old Android in one RN test) · memory: measure app+render-server together on iOS or Rive looks unfairly heavy.
+3. **Maturity trade-off:** Lottie mobile runtimes = ~a decade of production quirks documented · Rive runtimes solid but younger · AE→Rive editor is a learning curve for motion designers · Rive reaches Unity/Unreal/consoles; Lottie doesn't.
+4. **Shared obligations:** **neither respects `prefers-reduced-motion` by default** — wrap both: `matchMedia('(prefers-reduced-motion: reduce)')` on mount → static fallback (Rive teams: idle-frame SVG; Lottie: poster/first frame) · same wrapping pattern, implementation cost is yours · profile on low-end devices with realistic instance counts, not one mascot on a laptop.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -234,6 +243,7 @@ Custom scroll/drag feels wrong the moment its decay curve mismatches the platfor
 - Bostock, Object Constancy: https://bost.ocks.org/mike/constancy/ · Lasseter, Principles of Traditional Animation Applied to 3D Computer Graphics (1987)
 - Android predictive back: https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture · Compose PredictiveBackHandler: https://developer.android.com/develop/ui/compose/predictive-back
 - FlingAnimation: https://developer.android.com/develop/ui/views/animations/fling-animation · SpringAnimation: https://developer.android.com/develop/ui/views/animations/spring-animation
+- Rive vs Lottie: https://rive.app/blog/rive-as-a-lottie-alternative · dotLottie: https://lottiefiles.github.io/dotlottie-player/
 
 ## Deep reference
 

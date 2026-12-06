@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.2"
+  version: "3.3"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -165,6 +165,15 @@ The failing test defines "done" in a form the agent can't fake — and it can't 
 3. **Assertion litmus:** "would this pass if the function were completely broken but returned something truthy?" → if yes, it isn't a test.
 4. **Process shapes that work:** the **spec markdown** as living test list (updated alongside code; some teams treat spec-as-source + LLM-as-compiler, verified by lint/static/tests/review instead of code reading) · **plan-mode then agent-mode** (spec first, tests reviewed before any code, implement, then refactor) · **phase-specific agent files** (TDD-red/green/refactor prompts with *manual* handoff checkpoints — intentional control points) · auto-test hooks (run suite after every edit; pytest `-x`) · browser/slow tests come **after** behavior works (red-green loop doesn't pay at Playwright speed — state it in CLAUDE.md) · for evals: a committed set of failing tests = objective pass@k measurement of multi-step work.
 
+### Multimodal vision workflows (screenshots, documents, charts)
+
+Vision = patches → embeddings (~65 tokens low-res; high-detail tiles at 512 px + base ~85+170/tile — a 1920×1080 screenshot ≈ 1,100 tokens; **detail mode is a cost lever**: low for classification, high only when the answer needs fine text/detail) · prompt shapes attention over regions — "analyze this" wastes it.
+
+1. **Prompt contract:** say **what to look for, where, and in what format** — staged extraction beats one-shot: *identify → describe → quantify → conclude*, flag uncertain values · structured output from images is reliable ("return JSON: merchant, date, items[], total") · **force citations** ("for every claim, cite where in the image you see it" — surfaces guessing) · **two-pass**: pass 1 extract what's visible (no interpretation), pass 2 reason over it — separates perception errors from reasoning errors · **crop-and-resubmit** on region failures · for comparisons: a fixed schema ("Area/A/B/Impact/Confidence" with enumerated values) turns diffing into parsing.
+2. **Known failure modes (design for them):** **OCR hallucination** (0→O, l→1, $50.00→$5000) · **spatial confusion** (left/right, which label owns which element; exact coordinates are unreliable — ask for bounding boxes; an empty box = caught hallucination) · **counting errors** (approximate, never trust for precision) · **invented details** (small/low-contrast text) · refusals vs ambiguity are different: refusal = policy (check the refusal field before parsing, log id, continue batch — never fail the pipeline on one); ambiguity = prompt for `confidence: low + explanation` fallback · weak domains: medical imagery, non-Latin/small/rotated text, precise spatial reasoning, fisheye.
+3. **Patterns:** **interleaved multi-image** for state transitions ("image 1 before the click, image 2 after — did the modal appear?") vs stacked mega-image for pure visual comparison · few-shot vision works on interleaved-native models (example image→label pairs) · **document intelligence**: pass a *screenshot of the PDF page*, not just extracted text — the model can say "Total Amount $500, bottom-right of the primary table" · local models (Llama-class): privacy/no API cost, lower accuracy, English-leaning image understanding.
+4. **Model choice & guardrails:** Gemini-class for many images/long video context; GPT-class for OCR + instruction-following; Claude for document layout/table extraction (no image gen/video input) · **never the sole input for safety-critical or legal decisions** — validate critical outputs against ground truth · measure: OCR input boosts text-extraction scores meaningfully (SO-screenshot study: GPT-4o + OCR BLEU 0.46 vs without) — when text-in-image matters, run OCR *alongside* vision rather than trusting either alone.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -233,6 +242,7 @@ The failing test defines "done" in a form the agent can't fake — and it can't 
 - OTel GenAI conventions repo: https://github.com/open-telemetry/semantic-conventions-genai · OpenLLMetry: https://github.com/traceloop/openllmetry
 - Anthropic, extended thinking: https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking · OpenAI reasoning guide: https://platform.openai.com/docs/guides/reasoning
 - Martin Fowler, TDD: https://martinfowler.com/articles/practical-test-pyramid.html · Anthropic, effective agents: https://www.anthropic.com/research/building-effective-agents
+- OpenAI vision guide: https://platform.openai.com/docs/guides/vision · Gemini image understanding: https://ai.google.dev/gemini-api/docs/vision
 
 ## Deep reference
 

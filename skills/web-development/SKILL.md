@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.2"
+  version: "3.3"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -162,6 +162,15 @@ Biggest wins per attribute: **right file size** (the 4000px photo shown at 800px
 3. **LCP priority (the one-attribute fix):** Google's tests: `fetchpriority="high"` on the LCP image → **2.6 s → 1.9 s LCP** with no format/size change · **never `loading="lazy"` the LCP image** (lazy skips the preload-scanner's first pass — 300 ms–1.5 s delay; the "lazy everything" CMS/plugin habit is a top LCP killer) · `fetchpriority` on **one image per page** (prioritizing everything = prioritizing nothing) · hero as CSS background or script-injected → invisible to discovery: preload it (`<link rel="preload" as="image" imagesrcset/imagesizes fetchpriority="high">`) or — better — render it as `<img>` · below-fold: `loading="lazy"` + `decoding="async"` (modest, minor optimization) · **`width`/`height` attributes always** (intrinsic dims → aspect-ratio reservation → no CLS; pair with `height: auto` in CSS or it distorts).
 4. **Pipeline:** build-time generation of AVIF/WebP/JPEG at 3–4 widths wired into templates (Vite/framework image component/image CDN) — then verify per template: identify LCP (Lighthouse/DevTools), wire `<picture>`+srcset, fix priority attributes, re-test *that page*, roll the pattern to the next template.
 
+### Service workers & offline (strategy per resource class)
+
+The fetch handler intercepts every request once controlled — **only `respondWith()` where you have a strategy** (GET only; a rejected respondWith = network error page even though the default would have worked). Strategy is a property of the *resource class*, not taste:
+
+1. **The mapping:** hashed static assets (`app.3f9c.js`, fonts) → **cache-first** (immutable by construction) · HTML/app shell → **network-first with timeout** (Promise.race ~3 s → cache as miss; without a timeout users stare at spinners; **never cache-first `/index.html`** = permanently stale shell) · API reads (lists/dashboards) → **stale-while-revalidate** (`cached || await network` + `event.waitUntil(networkPromise)` so the write survives) · transactions/balances → **network-only** (stale = wrong; queue intents in IndexedDB + Background Sync, keep a manual retry path) · user uploads → cache-first with **TTL + maxEntries** (unbounded growth) · analytics → network-only (caching distorts measurement) · stable-URL-but-changing content (`/css/site.css` unhashed) = the cache-first trap — version the filename or purge.
+2. **Lifecycle discipline:** install = precache shell · activate = **delete old caches** (orphaned versions fill quota until the browser evicts *everything*) · the waiting state is the version-skew hazard: `skipWaiting()`+`clients.claim()` = fast iteration but a v2 page served by a v3 worker — safer default = "new version available → reload" toast via `updatefound` · the SW script is byte-compared on navigation (≤24 h) → **serve it `Cache-Control: max-age=0`** and inject a manifest hash so any asset change produces a byte-diff (deploys serving stale bundles are the signature outage — read your generated worker) · scope limited to its directory; no DOM, message-passing only; **persistent state in IndexedDB, never worker globals** (the worker can die between events) · don't cache non-GET; be deliberate with opaque responses (unreadable status → cached errors + padded quota) · `navigator.storage.persist()` is best-effort — never the only copy of user data.
+3. **Limits & honesty:** offline replays only what was cached/visited · server work (payments, sign-in) can't finish offline — queue the *intent* · storage is evictable (design for tens of MB, selective caching; Safari tighter than Chrome) · send analytics **from the page** (cached views never reach the server), queue offline events if the numbers matter.
+4. **Test:** DevTools → Application → Service Workers → Offline *and* **check Cache Storage contents** (not there = not offline) · **test the update path**: ship change → reload twice → new version took over, old caches gone · real device airplane mode (iOS differs from simulation) · install affordance: stash `beforeinstallprompt`, show after meaningful engagement (never on load); iOS = Share → Add to Home Screen instructions; manifest (icons, standalone, theme-color) + offline worker = install candidate.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -228,6 +237,7 @@ Biggest wins per attribute: **right file size** (the 4000px photo shown at 800px
 - Cloudflare D1 Sessions API: https://developers.cloudflare.com/d1/ · Turso: https://turso.tech · libSQL client: https://github.com/tursodatabase/libsql-client
 - MDN CSP implementation: https://developer.mozilla.org/en-US/docs/Web/Security/Practical_implementation_guides/CSP · OWASP CSP Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html
 - MDN responsive images: https://developer.mozilla.org/en-US/docs/Web/HTML/Responsive_images · web.dev priority hints: https://web.dev/articles/priority-hints
+- MDN service worker caching: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching · Workbox strategies: https://developer.chrome.com/docs/workbox/modules/workbox-recipes
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

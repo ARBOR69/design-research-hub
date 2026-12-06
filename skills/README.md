@@ -28,6 +28,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.2 deepening (round 13):** responsive images (AVIF/WebP economics, srcset sizes math, LCP fetchpriority) · deep links (verified association files, redirect/fingerprint traps, real-tap testing) · adaptive layout (window size classes, pane scaffolds, hinge keep-out) · drag/fling physics (platform decay curves, velocity tracking, edge effects) · survey design (wording bias rewrites, scale balance, order effects, cognitive pilots) · design system ROI (adoption index, fidelity×adoption, honest cost model) · TDD with AI agents (phase prompt contracts, failure catalog, vertical slicing).
 
+**v3.3 deepening (round 14):** service worker strategies (per-resource-class matrix, update path, honest offline limits) · background work (WorkManager quotas, expedited policy, FGS 6-hour rules) · data tables (scale ladder, server-sort trap, semantic markup) · Rive vs Lottie (state machines, runtime/file weight, reduced-motion wrapping) · research ethics & consent (granular GDPR consent, erasure maps, re-identification traps) · visual regression (containerized baselines, changed-vs-all updates, two-tier approval) · multimodal vision (detail-mode cost, failure catalog, two-pass extraction).
+
 ## Index
 
 | Skill | Audience | One-line scope |

@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.2"
+  version: "3.3"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -162,6 +162,15 @@ Custom schemes (`myapp://`) are **dead for anything a user might click** (email/
 3. **Test like a user:** typing a URL into the address bar **never** triggers universal links (direct navigation) — tap a real link in Notes/Messages · `xcrun simctl openurl`/`adb shell am start` bypass association (good for route testing, useless for verification) · iOS long-press → "Open in Safari" permanently routes that domain to Safari until reset via long-press → "Open in [App]" · email clients pre-fetch links: some Android clients open embedded webviews where App Links don't fire — workaround = redirect through your own `/l/xyz` page whose **button click is a real user gesture** · in-app browsers (Instagram/Facebook/TikTok) swallow links — need smart-link wrappers · validate in CI (`rndl validate`-style fingerprint assertions) before any signing change.
 4. **Scope rules:** keep a custom scheme only for app-to-app handoffs/auth callbacks · intent URLs (Android) embed explicit web fallback for marketing links · audit legacy `Linking.openURL` calls when retrofitting; map routes (OS host/path → in-app route) and cover no-app, installed, and already-open states.
 
+### Background work (WorkManager, quotas, foreground rules)
+
+**Pick by who started it and how long it runs:** deferrable <10 min (sync, opportunistic uploads, periodic) → **WorkManager** (persists in Room across process death/reboots; picks JobScheduler/AlarmManager per API) · user-initiated transfer with visible progress (photo upload, file download) → **user-initiated data transfer job** (Android 14+) · genuinely long *user-visible* work (podcast, workout, navigation) → **foreground service with declared type** — the dividing line: *does the user expect ongoing progress in the notification shade?*
+
+1. **WorkRequest mechanics:** constraints (network CONNECTED/UNMETERED/NOT_ROAMING, battery-not-low, charging, storage-not-low, idle) — **all must hold; unmet mid-run = stop + retry later** · `enqueueUniqueWork` policy: **KEEP** for uploads (duplicates waste bandwidth), **REPLACE** for syncs (latest wins) · chain `beginWith/then` for sequences · **periodic minimum = 15 min** (OS-enforced); use **flex windows** (6 h + 30 min flex = runs in that half-hour) so the system batches across apps · backoff: exponential (doubles from initial ≥10 s, cap 5 h) or linear; `setBackoffOnSystemInterruption` (2.11) applies backoff even when *system* stopped the work · combine similar tasks under one constraint set (one "sync everything" wake beats three) — but never a do-it-all mega-task.
+2. **Expedited = quota, not a fast lane:** `setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)` for "within minutes" work (broadcast/exact-alarm/high-priority FCM responses) — runs immediately *if* quota allows; quota derives from **standby bucket + process importance** in a rolling window; exhausted → falls back (RUN_AS_NON…) or drops (DROP…) · only mark expedited when UX genuinely degrades otherwise (overrides system efficiencies = battery cost).
+3. **Foreground service rules (target 34+/35):** every FGS needs `foregroundServiceType` · **dataSync total = 6 h/24 h across all your dataSync services** (timer resets on foreground; at limit → `onTimeout()` seconds to `stopSelf()` or fatal `RemoteServiceException`, further starts blocked) · `mediaProcessing` has its own 6 h budget · BOOT_COMPLETED can't launch dataSync/camera/mediaPlayback/mic/etc. · long uploads >10 min → worker `setForeground(ForegroundInfo(type=dataSync))` (counts against the 6 h budget; throws under restrictions) · `shortService` (<3 min) = escape hatch for "finish this one upload after backgrounding" · audit every `startForegroundService` call against a user action that justifies it — the fix is rarely try/catch-retry.
+4. **Design & verify:** everything must survive **cancel-and-retry** (system will cancel freely) · `adb shell dumpsys activity services <pkg>` during migration — `fgRequired`/`fgServiceType` mismatches = crashes · iOS equivalent: BGTaskScheduler (BGAppRefreshTask/BGProcessingTask — no exact timing guarantee) + background URLSession for transfers; same principle: system owns the schedule, your job is idempotent resumable work.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -232,6 +241,7 @@ Custom schemes (`myapp://`) are **dead for anything a user might click** (email/
 - UNUserNotificationCenter: https://developer.apple.com/documentation/usernotifications/asking-permission-to-use-notifications · POST_NOTIFICATIONS: https://developer.android.com/develop/ui/views/notifications/notification-permission
 - Gradle build cache: https://docs.gradle.org/current/userguide/build_cache.html · fastlane: https://docs.fastlane.tools · EAS build caching: https://expo.dev/changelog
 - iOS AASA: https://developer.apple.com/documentation/supporting-associated-domains-in-your-app · Android App Links: https://developer.android.com/training/app-links
+- WorkManager: https://developer.android.com/develop/background-work/background-tasks/persistent · FGS types: https://developer.android.com/develop/background-work/services/fgs
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

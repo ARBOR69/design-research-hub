@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.2"
+  version: "3.3"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -152,6 +152,14 @@ Eye-tracking shows users scan by visual grouping, reading a fraction of the text
 3. **Responsive ≠ adaptive:** responsive reacts to resize (recomposition/listeners automatic with size classes); adaptive also handles posture, density, font scale · test at every class boundary width (600/840/1200) plus split-screen and folded states · breakpoint tuning is legitimate when device reality disagrees (case: lowering Medium 600→500 dp so Pixel Fold's 585 dp inner display gets two columns) — but document the deviation.
 4. **Web equivalents:** container queries for component-level adaptation (see workflow), `100dvh`/safe-area for mobile browser chrome, breakpoint *behavior* tests (what changes at each class) not just pixel snapshots.
 
+### Data tables (scanning, scale, semantics)
+
+A table's job is **scanability**: compared columns adjacent, related metrics grouped, place-keeping aids (zebra, hover, sticky header, frozen ID column) so eyes don't lose the row.
+
+1. **Interaction contract:** sort on click with a **visible arrow**; multi-column sort shows priority numbers ("status ①, date ②") · **sorting must survive pagination** (sorting page 1 of 40 isn't sorting) — client-side only when the full set is in the browser; paginate from server = server-side sort (the client-side-sort-on-one-page mistake "looks correct until someone checks") · active filters = **removable chips above the table**, never hidden behind a panel · real-time filtering or single confirm — never a reload/separate search screen · selection **keyed by id** with a visible count (surviving page change is the #1 table bug) · column control past ~8 columns (roles read different subsets); right-align numbers, left-align text, **`font-variant-numeric: tabular-nums`** · density = setting: operational 32–36 px rows, listing 48–56 (toggle beats picking) · pagination as default (orientation: "I was on page 4"); infinite scroll fails tables (users must return to seen data) · responsive: card-collapse or priority columns (essential/important/secondary) below ~768.
+2. **Scale ladder:** <100 rows anything works (client sort/filter) · **~1,000+ → virtualize** (DOM node count is the bottleneck before data; 50k rows ≈ 50-row cost) — but virtualization breaks find-in-page, keyboard nav, and scrollbar truth: use for read-only tables where precise navigation isn't needed; variable heights need height map + binary search + **anchor preservation** (measured-vs-estimated correction or the list jumps) · row keys from **durable record IDs, never array index** (sort/filter churns indices → cell state destroyed mid-edit) · past that → server sort/filter/paginate with **URL carrying the state** (sorted view = shareable link) · inline edit: decide what happens when the row scrolls out (commit/cancel/pin the editing row) · pinning is 2-D: left-pinned ≤200–300 px (identity), right ≤100–150 (actions), unpin if pins >60% of grid width; one shared row model across pinned regions (separate windows = 1 px drift + broken hover).
+3. **A11y (the div-grid trap):** a table is `<table>` with `<caption>`, `<th scope>` — that's what lets SRs announce "column 3 of 7, Status"; **ARIA grid roles only when native is impossible** (fully virtualized custom grid) · sort headers = buttons with "Sort by name ascending" labels + `aria-sort` · live region announces "sorted by date, descending" / "showing 12 of 240 rows" · never color-alone for state · keyboard: focus crossing the render boundary must scroll+render the new window *before* applying focus · **test core tasks with a screen reader, eyes closed** — if you can't complete them, the work isn't done.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -221,6 +229,7 @@ Eye-tracking shows users scan by visual grouping, reading a fraction of the text
 - NN/g empty states: https://www.nngroup.com/articles/empty-state-interface-design/ · Adam Silver, Form Design Patterns: https://formdesignpatterns.com
 - NN/g Gestalt: https://www.nngroup.com/articles/gestalt-principles/ · Wertheimer, laws of grouping (1923)
 - Window size classes: https://developer.android.com/develop/ui/views/layout/use-window-size-classes · M3 adaptive: https://m3.material.io/foundations/adaptive
+- WAI-ARIA grid pattern: https://www.w3.org/WAI/ARIA/apg/patterns/grid/ · TanStack Table: https://tanstack.com/table
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

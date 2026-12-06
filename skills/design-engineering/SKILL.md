@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.2"
+  version: "3.3"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -143,6 +143,15 @@ Operational vanity (component count, Figma opens, npm downloads) proves the syst
 4. **Outcome KPIs (pair every adoption number with an outcome):** time-to-implement trend · **UI defect density per release** (case: −31%) · a11y regressions per release (axe CI) · cycle time design→merged (Sparkbox/Carbon: **4.2 h → 2.0 h median**, −47%) · design-QA comments per feature · task success on flows the system standardizes · docs success (zero-result searches, unanswered Slack questions).
 5. **ROI math (honest version):** quarterly value = time saved on repeat UI work + avoided rework + avoided quality risk (blended rate × hours; example: 3 squads × 12 h/sprint × $110 = $3,960/sprint before bug/onboarding gains) − quarterly cost (team time 0.5–1.0 FTE ≈ $75–220k/yr loaded + tooling: Chromatic/registry/CDN $90–250k/yr total for larger orgs) · **model years 2–3 maintenance explicitly or the case collapses at the leadership question** · payback logic: 6-engineer team, 20% time savings ≈ $192k/yr → build pays back in <12 months if under that · adoption targets in OKRs (50% of sprint deliverables at 6 mo, 70% at 12 mo; top-20 screen coverage at 3 mo) · report quarterly: adoption, replaced-bespoke count, time-saved per engineer.
 
+### Visual regression testing (baselines are code)
+
+Capture → diff against committed baseline → review → approve (intentional) or reject (bug). Three comparison layers in 2026: **pixels** (`toHaveScreenshot()`, pixelmatch, YIQ threshold 0.2 default + `maxDiffPixels`/`maxDiffPixelRatio` ~0.01) · **structure** (`toMatchAriaSnapshot()` — a vanished button fails even when pixels look fine) · **semantic** (AI reviewers label each diff bug-vs-intent — enable only after a week of measuring noise; if >50% of failures are rendering noise, fix stabilisation first or the classifier learns to hide nondeterminism).
+
+1. **Determinism rules (flaky visual tests are worse than none — they train the team to ignore failures):** **same OS + browser + viewport every time** — pin the CI image (`mcr.microsoft.com/playwright:v1.61.0-noble`, rolling `:latest` unpublished) and **generate baselines inside that container** (a MacBook baseline vs Ubuntu runner = the #1 source of CI-only diffs; snapshot names encode platform: `…-chromium-linux.webp` so cross-OS never matches) · freeze the clock (`page.clock.setFixedTime`) · mask *only* volatile regions (timestamps, avatars — pink overlay means differences there can't fail; never mask the thing under test) · animations: assertion defaults already `disabled` + caret `hide` (finishes CSS/transitions/WAAPI — script-driven motion/video/live data still yours to stop) · seed identical data · **`toHaveScreenshot` waits for two identical consecutive captures** — a page that never settles times out, not diffs; no `waitForTimeout`, no `networkidle`.
+2. **Update discipline:** intentional change → `npx playwright test --update-snapshots **changed**` (since 1.50 `all` rewrites everything — a laptop `all` run converts every baseline to macOS rendering) → **run updates in the CI container via a dispatch workflow, never locally** → baseline commit **in the same PR as the code**, reviewed like code (CODEOWNERS on the screenshots folder + required review = authors can't approve their own diffs) · baseline folder = generated code: CI-owned, PR-reviewed, never hand-edited · upload the HTML report as an artifact on failure.
+3. **Approval workflow:** two-tier — auto-approve below a low threshold, human review above a higher one (approving *every* diff to unblock merges = drift + theatre; tie approvals to PR review for a trail) · cloud (Chromatic: branch-aware baselines, designer-facing review UI, axe on every snapshot, TurboSnap skips unaffected stories via dependency graph, diffThreshold .063 YIQ; Percy) vs self-hosted (Playwright/Vitest browser: free, in-repo binaries via Git LFS, you own consistency) · Chromatic extends rather than replaces Playwright (`@chromatic-com/playwright` takeSnapshot).
+4. **Adoption path from zero:** **one page, one test, one baseline** — highest-traffic landing page, assertion green and *trusted* in CI first, then expand · add an aria snapshot beside every screenshot assertion from day one.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -207,6 +216,7 @@ Operational vanity (component count, Figma opens, npm downloads) proves the syst
 - @axe-core/playwright: https://github.com/dequelabs/axe-core-npm · axe-core rules: https://dequeuniversity.com/rules/axe
 - semver.org: https://semver.org · Changesets: https://github.com/changesets/changesets · DTCG spec: https://tr.designtokens.org/format/
 - zeroheight Design Systems Report: https://www.zeroheight.com/blog · Figma, measuring design system value: https://help.figma.com/hc/en-us
+- Playwright screenshot assertions: https://playwright.dev/docs/test-snapshots · Chromatic: https://www.chromatic.com
 
 ## Deep reference
 
