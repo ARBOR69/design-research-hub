@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.0"
+  version: "3.1"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -140,6 +140,15 @@ Sample-size anchors: qualitative usability **5 per user group per round** (+20% 
 2. **Flow design:** **3–7 core steps** to the aha moment, everything else deferred to a post-activation sequence (progressive disclosure cuts task time 20–40%; >20-step flows lose 30–50% completion; each extra field −5–7%) · **first value within the session** (top-quartile teams target session-1 and use the 7-day window only for reporting) · role-based branching: 2–3 questions at signup → role-specific checklist/templates (one flow for all roles = confusion per 450+ project analyses) · audit every pre-value screen — delete what doesn't contribute to the aha moment · empty states and first login are onboarding surfaces (see ui-design) · AI-native/conversational onboarding showed **3.2× median activation lift vs tour-based** in within-product A/Bs (tooltips/modal/checklists as the control).
 3. **Instrument & iterate:** event-track every step; compute **median TTV by persona** with a quarterly target · flag any step with **>30% drop-off** · support-ticket rate in first 7 days (progressive disclosure implementations report −35%) · activation **by segment** (signup source, plan, persona) · A/B the highest-drop-off step only · capture **stated intent at signup** (one open-text/conversational question — "What are you trying to do?") — it powers branched first-run, re-engagement, and CSM routing · conversational engagement signals trigger human escalation, not signup attributes.
 
+### Research synthesis: affinity mapping vs thematic analysis
+
+**Pick by stakes:** affinity mapping (KJ method, 1960s) = bottom-up, collaborative, hours — best for 3–15 participants' notes and live team sense-making; **thematic analysis** (Braun & Clarke's six phases: familiarize → code → build themes → review → define → report) = iterative codebook, audit trail — for solo analysts, larger datasets, or anything facing **regulatory/academic scrutiny**. Both inductive by default; labels come last.
+
+1. **Affinity session protocol:** atomic notes only (one observation each — "kept going back" blends observation+interpretation) · **5–10 notes per participant**, expect 25–50+ for five participants (<20 = trivial clustering, >80 in one group = split) · 90–120 min for 40–60 notes with 3–4 people: **dump silently in parallel** (disagreements surface later, not during) → cluster → draft headers **in the data's language** ("Price verification before action" — grounded; "Trust issues" — interpretation, banned at this stage) → second-order themes (max 3 levels: notes → clusters → themes) → **challenge round** ("why this note here and not there?" merge/split/stabilize) → photograph + **assign a write-up owner the same day** (the map degrades once people leave). Finished = no remaining note changes cluster meaning + every cluster has one agreed sentence + hierarchy reflects data not the team's priors.
+2. **Thematic discipline:** code every passage bearing on the question, **keep every code attached to its quote** (a detached theme = opinion with a research-shaped label) · code the *meaning* not the words (two phrasings of the same problem = same code) · first pass inclusive, multiple codes per segment allowed · candidate themes 8–15 → test each two ways (do the extracts actually support it? does it hold across participants or just one vivid interview?) → each theme gets a 100–200-word definition (what it captures, what it excludes, why it matters) · **theme statement = a claim** ("Ops leads rebuild the weekly report because in-app numbers lag — 5 of 8"), not a topic label ("Reporting friction").
+3. **Weighing evidence:** **frequency ≠ severity** (five notes of complete task failure > twenty of mild friction; one enterprise champion's dealbreaker can outweigh three mild complaints) · include a **negative/contradictory case per major theme** · avoid "73% felt" quasi-quantification unless the design supports counting · saturation is the signal (new interviews stop producing new codes; ~5–8 within a segment, 12–15 across) · **single-instance observations are anecdotes, not themes**.
+4. **AI-assisted synthesis (2026 reality):** model-drafted themes look polished while **smoothing over disagreement** — treat output as a draft to interrogate: every proposed theme passes the same rubric and shows its negative cases · **human owns quote selection** (that's where bias hides — vivid over-sampled, boundary cases missed) · check prevalence claims against the actual corpus. Cost check: a 20-interview manual study ≈60–100 hours across the six phases — plan it.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -204,6 +213,7 @@ Sample-size anchors: qualitative usability **5 per user group per round** (+20% 
 - MeasuringU SUS/UMUX-Lite: https://measuringu.com/umux-lite/ · Sauro, SUS benchmarks: https://measuringu.com/sus/
 - NN/g recruiting: https://www.nngroup.com/articles/recruiting-test-participants/ · User Interviews benchmarks: https://www.userinterviews.com
 - Amplitude activation benchmarks: https://amplitude.com/blog/activation-rate · Lenny Rachitsky, activation: https://www.lennysnewsletter.com/p/the-ultimate-guide-to-product-activation
+- Braun & Clarke, thematic analysis: https://www.braunandclarke.com/topics/thematic-analysis · User Interviews affinity mapping: https://www.userinterviews.com/blog/affinity-mapping-ux-research-data-synthesis
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

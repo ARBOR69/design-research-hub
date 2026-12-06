@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.0"
+  version: "3.1"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -144,6 +144,15 @@ Both are single-write-primary SQLite with read replication. **Writes always pay 
 3. **Decision:** Workers-only app → **D1** · need runtime portability or sub-ms local reads with a filesystem → **Turso** · Postgres-shaped needs (joins across big data, multi-region writes, transactions) → Neon/Postgres — Turso writes are 2–3× slower than pooled Postgres wire protocol internationally while reads run 3–6× faster. Measured reality: worst-case Turso read (Sydney P95 39 ms) beats a new TCP connection to domestic Postgres; international *writes* are spinner territory — design for that (optimistic UI, async confirm).
 4. **Ops:** watch replica file growth (a 2 GB embedded replica turned 30-s sync into 4–6 s diffs — compaction/partitioning needed) · price both (D1 Free 5M reads/day; Turso Free 500M/mo) · decide consistency per query class: post-write reads → primary/bookmark, dashboards → replica.
 
+### Content Security Policy (strict rollout without breakage)
+
+**Domain allow lists are routinely bypassable** — the strict pattern (OWASP/Google) is nonce- or hash-based `script-src` with `'strict-dynamic'` + `object-src 'none'` + `base-uri 'none'`. Under `'strict-dynamic'`, allowlist sources are *ignored* — trust flows from the nonced/hashed root to everything it loads at runtime (that's the point for tag managers).
+
+1. **Nonce vs hash:** **nonce** = server-rendered per response (fresh cryptographically random ≥128-bit per response — never `Math.random()`, never cached in shared HTML, applied by the *template* not a blanket middleware that would nonce injected scripts too) · **hash** = static/CDN-cached shells (any whitespace change to an inline script changes the hash; needs a build step) · hybrid renderers need both, per route. **Never ship CSP in `<meta>`** — spec drops `report-uri`/`frame-ancestors`/`sandbox` there and Report-Only in meta doesn't exist (a meta policy always enforces).
+2. **Rollout ladder:** inventory scripts per page template (payment/login first) → refactor (inline handlers → `addEventListener`, kill `javascript:` URLs and `eval`) → **Report-Only on real traffic ≥2 weeks** alongside the old enforced policy (a report-only CSP blocks nothing — it's a measuring tool) → aggregate reports **by violated directive** (200 reports of one third-party = one source fixes all 200) → validate (CSP Evaluator/Lighthouse + CI test failing on missing header or `'unsafe-inline'` in script-src without nonce/hash) → **enforce in rings** (one low-risk template or % of traffic, watch a week) → rollback = flip the header name back to Report-Only (keep the header in config, not code). Keep reporting directives after enforcement (`disposition: enforce` reports tell you what you missed); send both `report-to` (batched Reporting API, `Reporting-Endpoints` header, HTTPS endpoint mandatory) and `report-uri` during transition; add `'report-sample'` to script-src so reports identify which inline snippet fired.
+3. **Coverage discipline:** policy on **every page** — checkout/account/password-reset load different scripts than the landing page · quiet = quiet except extension noise (don't chase it) · keep the current enforced policy while the *next* tightening runs in Report-Only (both headers coexist, enforced applies independently) · `frame-ancestors` only overrides X-Frame-Options when **enforced** (fine — trial in Report-Only with XFO still protecting) · dev needs `'unsafe-eval'` for React stack traces — keep it out of prod policy.
+4. **Automation:** CI test asserts header presence + shape; CSP changes reviewed like code; large estates need a central policy service + per-application owner.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -208,6 +217,7 @@ Both are single-write-primary SQLite with read replication. **Writes always pay 
 - Chrome web components orientation: https://developer.chrome.com/docs/modern-web-guidance/guides/html/web-components · Lit: https://lit.dev · Declarative Shadow DOM: https://developer.mozilla.org/en-US/docs/Web/API/Element/attachShadow
 - MDN View Transition API: https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API · web.dev same-doc transitions: https://developer.chrome.com/docs/web-platform/view-transitions
 - Cloudflare D1 Sessions API: https://developers.cloudflare.com/d1/ · Turso: https://turso.tech · libSQL client: https://github.com/tursodatabase/libsql-client
+- MDN CSP implementation: https://developer.mozilla.org/en-US/docs/Web/Security/Practical_implementation_guides/CSP · OWASP CSP Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

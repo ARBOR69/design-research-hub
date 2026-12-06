@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.0"
+  version: "3.1"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -151,6 +151,15 @@ Chart animation earns its place when it **preserves the viewer's mental model ac
 3. **Reading-order choreography (Lasseter staging applied):** one idea per beat — title/axes first and still → reference value → data in the direction time flows (L→R) → the key figure last with the **longest hold** (once it lands, hold at least as long as reading the number aloud twice — the first thing editors cut is the most valuable second). **The insight bar builds first and lingers longest**; 3–5 key figures max (if the takeaway isn't clear in 10 s, there's too much data).
 4. **Interaction & honesty:** hover/select/filter transitions **short and interruptible** (throttle, let latest input win — no queued animation per point) · reduced motion → instant value updates or short cross-fade · provide table/text summary; keyboard-reachable points announce selected value · never encode categories by color alone · **bars from zero, figures verified before production** — motion makes distortion *more* persuasive, and animated charts get clipped and quoted without your context · build from CSV/JSON (re-render next quarter with identical easing/timing so returning viewers read faster).
 
+### Predictive back & gesture-driven transitions (Android)
+
+Back is no longer a click — it's a **cancellable swipe whose progress drives a preview** of where you'll land (peek previous screen, home, or sheet). The framework must know *before* the gesture completes, so **back handlers live as objects in a collection**, one enabled interceptor wins, and `onBackPressed()`/`KEYCODE_BACK` interception is dead (Android 16: not called, not dispatched).
+
+1. **Migration contract:** register `OnBackPressedCallback` on `OnBackPressedDispatcher` (AndroidX — backward compatible, recommended over platform `OnBackInvokedCallback`) tied to a LifecycleOwner · **`isEnabled` must derive from observable UI state** (`uiState.hasUnsavedChanges` via StateFlow/Compose state), *not* imperatively toggled — that's how the system knows whether app or OS handles back · callbacks single-responsibility, most-recent-enabled wins · **never copy `onBackPressed()` logic wholesale into a callback**: a consuming callback disables all others *and the system preview animations* — analytics/logic on back must move to `OnBackStackChangedListener`/back-stack observation, or Android 16's `PRIORITY_SYSTEM_NAVIGATION_OBSERVER` (non-consuming, still suppressed while any consumer is active — use only for side effects) · manifest `android:enableOnBackInvokedCallback` = migration valve (app-level default, per-activity override for gradual rollout; false disables system animations + platform callback but AndroidX still runs).
+2. **Driving the animation:** **Compose:** `PredictiveBackHandler(enabled = sheetIsOpen) { progress: Flow<BackEventCompat> -> ... }` — collect `event.progress` (0→1) to move UI, commit on flow completion, `catch (CancellationException)` → reset (gesture cancelled). **Views:** `handleOnBackStarted/Progressed/Cancelled` (API 34+) + `handleOnBackBackPressed` commits. Let sheets/dialogs close *with* the gesture — never snap at release. Reference motion (one implementation): current screen scales to ~90%, slides up to 24 px from the swipe edge, corners round to 28 px, previous screen revealed under a fading scrim; **release commits in ~200 ms, cancel returns in ~150 ms**; sheets preview downward; **reduce-motion = no preview, back happens on release**.
+3. **What you get for free:** system back-to-home/cross-task/cross-activity animations when opted in and *not* consuming (Android 15+: on by default for supporting apps, no developer option anymore) · standard components (Fragment/NavController, Material motions ≥1.12: FadeThrough, SharedAxis, Fade) animate in step with the gesture once AndroidX fragment 1.7 + transition 1.5 are in · don't imitate the system cross-activity transition with fragment transitions — use the full-screen surface transition instead.
+4. **Testing:** Android 13/14 = developer option for back-to-home preview; 15+ = default for opted-in; drive tests with progress values (scale, previous-screen visibility, cancel reset) · three-button back still works · iOS: swipe-back remains a navigation-controller system gesture — same principle (interactive pop follows the finger), give sheets a matching drag-to-dismiss.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -214,6 +223,7 @@ Chart animation earns its place when it **preserves the viewer's mental model ac
 - HIG Playing haptics: https://developer.apple.com/design/human-interface-guidelines/playing-haptics · Android haptics principles: https://developer.android.com/develop/ui/views/haptics/haptics-principles
 - Compose shared elements: https://developer.android.com/develop/ui/compose/animation/shared-elements · SwiftUI matchedGeometryEffect: https://developer.apple.com/documentation/swiftui/matchedgeometryeffect(id:in:properties:anchor:)
 - Bostock, Object Constancy: https://bost.ocks.org/mike/constancy/ · Lasseter, Principles of Traditional Animation Applied to 3D Computer Graphics (1987)
+- Android predictive back: https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture · Compose PredictiveBackHandler: https://developer.android.com/develop/ui/compose/predictive-back
 
 ## Deep reference
 

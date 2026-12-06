@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.0"
+  version: "3.1"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -124,6 +124,15 @@ Handoff is a **status + read-only view**, not a conversation: designer marks a f
 3. **Manual protocol (recurring, keyboard + screen reader):** read the page in reading mode · walk the primary flow with SR on (forms/checkout/search) · verify dynamic content announces (live regions, loading→loaded, error recovery understandable without sighted help) · tab-everything (focus visible per 2.4.11, Enter/Space activate, Esc closes, no keyboard trap) · most-missed automated 2.2 criteria: 2.4.11 Focus Appearance, 2.5.8 Target Size, 3.3.7/3.3.8 Accessible Authentication — plan manual checks for these.
 4. **Metrics:** new critical violations per PR target **0** (block) · % critical user flows with a11y tests (target 100%) · **MTTR from issue→PR merge, trend quarterly** · review the a11y log at every sprint planning.
 
+### Component API versioning & deprecation (the trust contract)
+
+A version number must let a consumer gauge risk **without reading the changelog**: patch = safe auto-take · minor = backward-compatible addition · major = expect to change call sites. **Start from the consumer's code:** if their unchanged implementation now renders/behaves differently, that's major — token rename, prop removal, default flip, changed keyboard/a11y behavior — *even when your PR looks trivial*. The public API is more than props: **token names + semantics, generated CSS custom properties, supported theme contexts, a11y behavior, documented DOM/styling hooks** are all contract.
+
+1. **The public API surface** = props + tokens + a11y + documented hooks · DTCG's `$deprecated` metadata lives **in the token file** ("Use button.background instead. Will be removed in 3.0.") so migrations aren't Slack archaeology · deprecations ship in a **minor**, removals only in a **major** (semver requirement) — never surprise-merge a breaking change.
+2. **Deprecation ladder (announce the day you decide, not the day you remove):** mark deprecated (Storybook label, TS `@deprecated`, docs) → non-blocking dev runtime warnings for high-impact cases → **preferred replacement with before/after examples** → keep functional **≥2 minor cycles or until the next major** → remove only in a planned major with migration guidance · **codemod for mechanical changes** (jscodeshift; even a 70%-coverage codemod turns a deprecation window into a command) + lint rules flagging deprecated tokens in CI.
+3. **Release mechanics:** **Changesets** over hand-rolled versioning — each PR declares intent (patch for tokens, major for button) in one file; tool computes bumps, inter-package deps, changelogs · **independent versioning per package** (tokens change on a different rhythm than components — lockstep means an unrelated token tweak drags a major through every component until majors stop meaning anything) · compatibility policy: current major + one previous during rollout · channels (canary → beta → rc → stable) only if teams will actually test them · Renovate: minors/patches auto-merge, **each major its own PR waiting for a human**; dependency dashboard lists pending DS versions.
+4. **Migration success metric:** **how many consuming apps still sit on the previous major at quarter-end** — if it doesn't fall during your window, the window is too short or the codemod doesn't exist; a longer announcement won't fix it · upgrade notes for humans: who's affected, what breaks, what to retest, a11y/layout/theming impact · keep old+new coexisting **intentionally time-bounded**, not open-ended · patch releases stay low-risk (a hidden behavior shift in a patch kills patch-upgrade trust).
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -186,6 +195,7 @@ Handoff is a **status + read-only view**, not a conversation: designer marks a f
 - NN/g critique guidance: https://www.nngroup.com/articles/ux-critique/ · GOV.UK design critique (remote): https://designnotes.service.gov.uk
 - Figma Dev Mode: https://help.figma.com/hc/en-us/articles/15023124644247 · Code Connect: https://help.figma.com/hc/en-us/articles/23920389749655 · Figma MCP: https://help.figma.com/hc/en-us/articles/32132100836119
 - @axe-core/playwright: https://github.com/dequelabs/axe-core-npm · axe-core rules: https://dequeuniversity.com/rules/axe
+- semver.org: https://semver.org · Changesets: https://github.com/changesets/changesets · DTCG spec: https://tr.designtokens.org/format/
 
 ## Deep reference
 

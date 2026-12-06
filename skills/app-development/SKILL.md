@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.0"
+  version: "3.1"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -144,6 +144,15 @@ Two halves: **search visibility** (metadata + ratings) and **conversion** (icon,
 3. **Format & targeting:** **rich notifications (image + 2–3 action buttons) = highest performers** (+22–56% opens over plain) · triggered/contextual sends **14.4% open vs 4.19% generic** (3–9× CTR) · segmentation +18–65% direct opens, personalization +37% — but median baseline is only **~3.1–3.4%** open; measure yours first. iOS summary scheduling deprioritizes to digest — use time-sensitive interruption levels only for genuine urgency.
 4. **Instrument the funnel:** eligible → soft-ask impression → soft-ask CTA → system prompt shown → accepted → composite opt-in; segment by source/cohort/OS/app version; watch **permission regret** (immediate channel disables, in-app-never-interact, later revocation) and opt-in rate *by trigger event* to find which moments create durable subscribers. In-app messages to opted-out users lift their opt-in ~14%.
 
+### Mobile CI/CD (build-time is the money bill)
+
+**The expensive-runner paradox:** iOS runs on macOS runners (~10× Linux per minute) and historically took 2× the wall-clock of Android — the slowest build on the priciest machine. (Bitrise 2026: lines crossed — iOS avg 12.05 min vs Android 12.98, driven by M4 fleet + caching, not less work — iOS workflows run 10% *more* steps than a year ago.)
+
+1. **The levers, measured:** **caching** = the dominant Android win (Gradle Build Cache adoption +53% YoY at ~35% hit rates; 25% off medians, 30% off slowest; EAS Gradle cache reports ~50% reductions — verify `FROM CACHE` in logs; keys from lockfile hash) · **iOS incremental** = restore DerivedData + dependency caches (30→15 min case studies; Xcode Build Cache since Q3 2025) · **split the monolith**: parallel iOS/Android lanes so failures don't cascade and retries don't re-run the other platform (queue −48%) · **offload device-farm UI tests** (18→9 min) · profile first — a real EAS trace showed **9.4 of 16.8 Gradle minutes = reanimated C++ × 4 ABIs** on the critical path (fix: ABI splits / ccache, not lint).
+2. **Signing is the top transient failure:** provisioning/certificate/keychain flakes fail *late* — after the expensive compile — so re-kicks pay the full macOS bill again. Mitigations: lock-step around signing when lanes run parallel, dedicated keychain handling, treat clean-retry-cleared failures as infrastructure not code.
+3. **Version pinning = reliability:** floating Xcode tags → **failure rate spikes +16 pp** for weeks after each major Xcode release; pin and upgrade on your schedule. Cache hygiene: nightly cleanup of artifacts >7 days (a case study held <500 GB NFS); watch cache hit rate on a dashboard (stabilized ~68% in one program) alongside per-stage durations.
+4. **Structure the pipeline:** metrics per stage (Prometheus → Grafana: duration, cache hit, queue wait) · queue time counts (5.7 of 14.8 min iOS was macOS queue wait — plan capacity, not just compute) · AI-attributed builds: slightly *faster* and less failing in 19M-build data (10.7 vs 11.8 min) — but measured CI-side only; keep PR gates fast, expand nightly · test adoption metric: % workspaces actually executing tests (≥45% active).
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -212,6 +221,7 @@ Two halves: **search visibility** (metadata + ratings) and **conversion** (icon,
 - Material 3 Expressive motion: https://m3.material.io/styles/motion/overview/how-it-works · M3 in Compose: https://developer.android.com/develop/ui/compose/designsystems/material3 · Android haptics: https://developer.android.com/develop/ui/views/haptics/haptics-principles
 - App Store Connect / Product Page Optimization: https://developer.apple.com/app-store/product-page-optimization/ · Play Console experiments: https://support.google.com/googleplay/android-developer/answer/6329123
 - UNUserNotificationCenter: https://developer.apple.com/documentation/usernotifications/asking-permission-to-use-notifications · POST_NOTIFICATIONS: https://developer.android.com/develop/ui/views/notifications/notification-permission
+- Gradle build cache: https://docs.gradle.org/current/userguide/build_cache.html · fastlane: https://docs.fastlane.tools · EAS build caching: https://expo.dev/changelog
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

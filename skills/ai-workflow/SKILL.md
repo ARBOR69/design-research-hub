@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.0"
+  version: "3.1"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -147,6 +147,15 @@ Standard APM misses the three LLM failure modes: **token-cost explosion** ($0.02
 3. **Cost attribution:** tokens are the primitive — multiply by provider price × token type, add **feature/tenant/prompt-version attributes** (no `$` in the conventions: compute from tokens or read vendor `gen_ai.usage.cost`) · reasoning models bill hidden thinking tokens (output count ≠ visible length) · aggregate chain cost = sum children under the parent span (an 8-call agent = one interaction cost) · metrics for spend-rate; **alert on $/hour not monthly total** (a looping agent burns a budget in an afternoon) · watch P99 cost per run, prompt-length outliers, **retry amplification** (each retry multiplies that request's cost).
 4. **Rollout (4-week pattern):** W1 instrument (OpenLLMetry/OTel collector + self-hosted Langfuse/Phoenix; record exact library versions) → W2 2–3 evaluators (groundedness, PII, failure regexes) in **shadow mode** emitting `gen_ai.evaluation.result` → dashboards: runs+errors, latency **with TTFT**, tokens+$/hour, model/tool calls per run → alerts: error rate, latency SLO, spend rate, step-limit breaches → W3+ sampled evals + weekly review of worst-scoring traces · keep a small **adversarial-traffic sample** (injection looks like ordinary requests until you monitor for it) · treat prompts as code (versioned, reviewed — not a shared doc).
 
+### Prompting for reasoning models (2026: brief, don't hand-hold)
+
+Reasoning models run their own thinking pass (adaptive on current Claude; effort-parameter controlled; OpenAI thinking modes; Gemini thinking). **The 2026 heuristic: write a clear brief and set a thinking budget — don't script the reasoning.**
+
+1. **What to remove:** blanket "think step by step" / "show your work" (redundant on frontier models; on complex tasks outputs are statistically indistinguishable, on simple tasks it adds verbosity — and over-specifying steps can *anchor the model to a worse strategy than it would pick itself*) · persona backstories, "you are an expert", excessive politeness · **few-shot chains with visible "Step 1… Answer:"** (the model treats them as a format constraint and emits a visible chain instead of a conclusion — every example you remove is one fewer constraint on its internal reasoning). **What still works:** the goal + constraints, a worked example showing **input → final answer only** (0–1 examples; chat models: 3–5), and asking for reasoning in a *specific format* or a structured section before the answer when you actually want to see it.
+2. **Where few-shot still wins:** novel/proprietary formats (unusual MDX, report layouts) — pattern-match with 2–5 *diverse* high-quality examples covering edge cases, not five variants of the happy path · taxonomies subtle → 2–3 diverse examples + an "unknown/null" option on every field · voice examples ("write like this paragraph" ≫ "professional tone").
+3. **Parameters:** **reasoning depth (`reasoning_effort`/thinking budget) is the lever, not temperature** — budget = cost-and-latency dial: max for multi-step analysis/tricky code/planning, light/fast model for extraction, formatting, short factual answers (same quality, fraction of tokens) · temperature for the *answer*: 0.0–0.3 structured/extract, 0.3–0.5 technical writing, 0.7–1.0 creative — **but** reasoning models often ignore or reject temperature/top_p entirely (current Claude flagships reject non-default values; OpenAI thinking ignores it) — prefer the model's structured-output mode over temperature-tuning for anything that must validate · `max_output_tokens` bounds cost, doesn't hint length (thinking + response share the cap — set 16k–64k+ for hard tasks) · reasoning tokens are billed but not returned — never parse hidden reasoning for application logic (unstable across versions).
+4. **Model choice heuristic:** reasoning model when multi-step + verifiable answer, multiple interacting constraints, **chat model passes evals 60–80% and failures are reasoning errors not format errors**, latency >5 s OK · stay chat-model for single-step extraction/classification, <2 s latency, cost-bound calls, or **retrieval is the bottleneck, not reasoning** · hybrid: chat for the chain, reasoning for the one step that needs it · CoT/self-consistency sampling (N paths + majority vote) remains valid on *non-reasoning* models only — N× the cost, needs extractable answers.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -213,6 +222,7 @@ Standard APM misses the three LLM failure modes: **token-cost explosion** ($0.02
 - RRF (Cormack et al., SIGIR 2009): https://trec.nist.gov/pubs/trec18/papers/WM.WEB.QUERY.1.pdf · Ragas: https://docs.ragas.io · LangChain RAG eval: https://python.langchain.com/docs/guides/rag-evaluation/
 - OpenAI structured outputs: https://platform.openai.com/docs/guides/structured-outputs · BFCL: https://gorilla.cs.berkeley.edu/leaderboard.html
 - OTel GenAI conventions repo: https://github.com/open-telemetry/semantic-conventions-genai · OpenLLMetry: https://github.com/traceloop/openllmetry
+- Anthropic, extended thinking: https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking · OpenAI reasoning guide: https://platform.openai.com/docs/guides/reasoning
 
 ## Deep reference
 

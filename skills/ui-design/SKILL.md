@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.0"
+  version: "3.1"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -134,6 +134,15 @@ A media query only knows the viewport — the same card looks broken in a 300 px
 4. **A11y:** real `<h2>/<h3>` in heading order (not styled div) · `role="status"`/`aria-live="polite"` **only when it appears from a user action** (not initial load — double announcement) · decorative illustration `alt=""`/`aria-hidden` · ghost rows don't rely on low-opacity grey alone (contrast) · CTA keyboard-reachable with visible focus.
 5. **Copy rules:** no apologies ("Oops!") · no untranslatable metaphors · one sentence value + one sentence how (three paragraphs = confession your product isn't obvious) · blocked states **name the person/process** ("Request access from Maria Lopez," never "Contact your administrator"). Audit: list all empty screens → classify → mark the ones with no clear next action → rewrite copy *before* commissioning illustrations. Instrument: primary CTA click-through (below screen-exit rate = wrong CTA; well-designed first-use lands ~30–40%).
 
+### Gestalt grouping (the spacing system users feel but can't name)
+
+Eye-tracking shows users scan by visual grouping, reading a fraction of the text — grouping *is* the layout.
+
+1. **The core five for UI:** **Proximity** (space within a group < space between groups; the most-used principle — label-to-input gap ~4–8 px vs field-to-field ~16–24 px; *more potent than similarity or color* — labels drifted from inputs = misreads) · **Similarity** (same function = same style; primary buttons one look; similarity works in reverse too — dissimilar styling can signal different function better than labels; never color-alone — pair shape/size/color) · **Common region** (border/tinted panel = literal boundary; stronger than proximity — cards, widgets, pricing tiers; when neighbors must sit close, use regions instead of endless whitespace) · **Continuity** (eye follows smooth lines — steppers, breadcrumbs, aligned columns; break the line = "the process broke"; a decorative connector can imply *mandatory* progression — label optional steps + ordered-list markup) · **Figure-ground** (active element distinct: overlay dim, shadow, blur — test at multiple brightness).
+2. **Motion & interaction:** **Common fate** (same direction/speed = one group — dropdown items sliding together, accordion arrows all pointing down; disagreeing motion feels subtly off) · connectedness (underlined active tab beats color-only — the visual link ties tab to content).
+3. **Common failures (audit list):** equal spacing across distinct groups (everything reads as one blob) · tight spacing around independent actions (separate ops look like one) · mixed button styles for same-level actions (kills primary/secondary read) · borders on everything (remove a border — if grouping holds, you didn't need it) · inconsistent stepper shapes/colors (sequence must *look* sequential) · reflow that separates a label from its field (keep pair in one container).
+4. **Design-system encoding:** proximity first, containers deliberately, borders last · squint test: do groups still read? · grayscale check for color-coded status · **source order = visual order = focus order** · test for grouping: isolate *one* cue (spacing vs color vs boundary), show participants, ask what groups they see and what order they'd act — **before** explaining your intent. First-click failures on elements that were spatially closer to a label = Gestalt problem, not content.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -201,6 +210,7 @@ A media query only knows the viewport — the same card looks broken in a 300 px
 - MDN container queries: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries · web.dev container queries: https://web.dev/learn/design/container-queries
 - Utopia (fluid type scales): https://utopia.fyi · web.dev fonts: https://web.dev/articles/variable-fonts
 - NN/g empty states: https://www.nngroup.com/articles/empty-state-interface-design/ · Adam Silver, Form Design Patterns: https://formdesignpatterns.com
+- NN/g Gestalt: https://www.nngroup.com/articles/gestalt-principles/ · Wertheimer, laws of grouping (1923)
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

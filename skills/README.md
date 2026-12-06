@@ -24,6 +24,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.0 deepening (round 11):** edge SQLite (D1 Sessions API vs Turso embedded replicas, write-primary latency reality) · push permission strategy (one-shot prompt, soft-ask sequencing, rich/notification governance) · empty states (four kinds, ghost rows, loaded-empty rule) · data-viz motion (object constancy, staging beats, honest axes) · onboarding activation (one value event, TTV tiers, step drop-off) · a11y shift-left (axe tag union gotcha, PR gates, manual protocol) · LLM observability (OTel GenAI Development status, content tiers, spend-rate alerts).
 
+**v3.1 deepening (round 12):** strict CSP rollout (nonce vs hash, report-only ladder, reporting endpoints) · mobile CI/CD (caching levers, signing transients, Xcode pinning) · Gestalt grouping (proximity ratios, common region, audit failures) · predictive back (callback contract, progress-driven motion, observer priority) · affinity mapping vs thematic analysis (session protocol, theme claims, AI-draft caution) · component API versioning (consumer-side breaking test, deprecation ladder, Changesets) · prompting for reasoning models (remove hand-holding, effort as the lever, when to stay chat-model).
+
 ## Index
 
 | Skill | Audience | One-line scope |
