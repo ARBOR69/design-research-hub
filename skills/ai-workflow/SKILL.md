@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.1"
+  version: "3.2"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -156,6 +156,15 @@ Reasoning models run their own thinking pass (adaptive on current Claude; effort
 3. **Parameters:** **reasoning depth (`reasoning_effort`/thinking budget) is the lever, not temperature** — budget = cost-and-latency dial: max for multi-step analysis/tricky code/planning, light/fast model for extraction, formatting, short factual answers (same quality, fraction of tokens) · temperature for the *answer*: 0.0–0.3 structured/extract, 0.3–0.5 technical writing, 0.7–1.0 creative — **but** reasoning models often ignore or reject temperature/top_p entirely (current Claude flagships reject non-default values; OpenAI thinking ignores it) — prefer the model's structured-output mode over temperature-tuning for anything that must validate · `max_output_tokens` bounds cost, doesn't hint length (thinking + response share the cap — set 16k–64k+ for hard tasks) · reasoning tokens are billed but not returned — never parse hidden reasoning for application logic (unstable across versions).
 4. **Model choice heuristic:** reasoning model when multi-step + verifiable answer, multiple interacting constraints, **chat model passes evals 60–80% and failures are reasoning errors not format errors**, latency >5 s OK · stay chat-model for single-step extraction/classification, <2 s latency, cost-bound calls, or **retrieval is the bottleneck, not reasoning** · hybrid: chat for the chain, reasoning for the one step that needs it · CoT/self-consistency sampling (N paths + majority vote) remains valid on *non-reasoning* models only — N× the cost, needs extractable answers.
 
+### TDD with AI agents (you own the spec, the agent owns the implementation)
+
+The failing test defines "done" in a form the agent can't fake — and it can't validate its own bugs if it didn't define what passing means. Division of labor: **Red** = you write the failing test (agent may draft under tight control, review for missed edge cases) · **Green** = agent writes minimal code, you review · **Refactor** = name the quality goal and scope explicitly ("refactor is an underspecified verb — the agent will refactor *something*").
+
+1. **Phase discipline (prompt contracts):** **Red:** "write a failing test for [behavior] in [file], fail because [function] doesn't exist, do NOT implement/stub/modify anything else" — refuse every time: implementing the function, speculative extra tests, mocks for nonexistent code · **Green:** "make this test pass with the smallest change; test file is read-only; no new deps/files; output a diff; run the suite" · **Refactor:** "all tests pass; refactor [scope] for [readability/extraction/rename]; no behavior or public-API change; small verifiable steps" — concrete goals work (extract helper X, early returns in F), "improve the code" doesn't · **commit tests first** regardless of agent (Codex CLI/Gemini CLI run suites inside their own loop — faster feedback, faster cheating).
+2. **The failure catalog:** **agent weakens the test to pass it** (test-file changes in a green diff = instant reject; consider read-only test dirs) · **tautological tests** (expected value computed the way the code computes it → passes by construction; literals/worked examples/spec only) · **implementation-coupled tests** (break on internal rename though behavior unchanged; mocked internals + call counts) · **horizontal slicing** (bulk tests before any implementation = verifying *imagined* behavior; vertical slice: one seam, minimal impl, tracer-bullet first cycle) · **shared blind spots** (model forgot timezones in code → forgets them in tests → green suite agrees with itself) · **mock-everything green** (unit test mocking the DB never catches a SQL error — add integration against real services/realistic fakes) · over-abstraction during refactor (refuse new interfaces/extensibility layers unless requested).
+3. **Assertion litmus:** "would this pass if the function were completely broken but returned something truthy?" → if yes, it isn't a test.
+4. **Process shapes that work:** the **spec markdown** as living test list (updated alongside code; some teams treat spec-as-source + LLM-as-compiler, verified by lint/static/tests/review instead of code reading) · **plan-mode then agent-mode** (spec first, tests reviewed before any code, implement, then refactor) · **phase-specific agent files** (TDD-red/green/refactor prompts with *manual* handoff checkpoints — intentional control points) · auto-test hooks (run suite after every edit; pytest `-x`) · browser/slow tests come **after** behavior works (red-green loop doesn't pay at Playwright speed — state it in CLAUDE.md) · for evals: a committed set of failing tests = objective pass@k measurement of multi-step work.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -223,6 +232,7 @@ Reasoning models run their own thinking pass (adaptive on current Claude; effort
 - OpenAI structured outputs: https://platform.openai.com/docs/guides/structured-outputs · BFCL: https://gorilla.cs.berkeley.edu/leaderboard.html
 - OTel GenAI conventions repo: https://github.com/open-telemetry/semantic-conventions-genai · OpenLLMetry: https://github.com/traceloop/openllmetry
 - Anthropic, extended thinking: https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking · OpenAI reasoning guide: https://platform.openai.com/docs/guides/reasoning
+- Martin Fowler, TDD: https://martinfowler.com/articles/practical-test-pyramid.html · Anthropic, effective agents: https://www.anthropic.com/research/building-effective-agents
 
 ## Deep reference
 

@@ -26,6 +26,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.1 deepening (round 12):** strict CSP rollout (nonce vs hash, report-only ladder, reporting endpoints) · mobile CI/CD (caching levers, signing transients, Xcode pinning) · Gestalt grouping (proximity ratios, common region, audit failures) · predictive back (callback contract, progress-driven motion, observer priority) · affinity mapping vs thematic analysis (session protocol, theme claims, AI-draft caution) · component API versioning (consumer-side breaking test, deprecation ladder, Changesets) · prompting for reasoning models (remove hand-holding, effort as the lever, when to stay chat-model).
 
+**v3.2 deepening (round 13):** responsive images (AVIF/WebP economics, srcset sizes math, LCP fetchpriority) · deep links (verified association files, redirect/fingerprint traps, real-tap testing) · adaptive layout (window size classes, pane scaffolds, hinge keep-out) · drag/fling physics (platform decay curves, velocity tracking, edge effects) · survey design (wording bias rewrites, scale balance, order effects, cognitive pilots) · design system ROI (adoption index, fidelity×adoption, honest cost model) · TDD with AI agents (phase prompt contracts, failure catalog, vertical slicing).
+
 ## Index
 
 | Skill | Audience | One-line scope |

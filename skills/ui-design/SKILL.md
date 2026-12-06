@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.1"
+  version: "3.2"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -143,6 +143,15 @@ Eye-tracking shows users scan by visual grouping, reading a fraction of the text
 3. **Common failures (audit list):** equal spacing across distinct groups (everything reads as one blob) · tight spacing around independent actions (separate ops look like one) · mixed button styles for same-level actions (kills primary/secondary read) · borders on everything (remove a border — if grouping holds, you didn't need it) · inconsistent stepper shapes/colors (sequence must *look* sequential) · reflow that separates a label from its field (keep pair in one container).
 4. **Design-system encoding:** proximity first, containers deliberately, borders last · squint test: do groups still read? · grayscale check for color-coded status · **source order = visual order = focus order** · test for grouping: isolate *one* cue (spacing vs color vs boundary), show participants, ask what groups they see and what order they'd act — **before** explaining your intent. First-click failures on elements that were spatially closer to a label = Gestalt problem, not content.
 
+### Adaptive layout (window size classes, panes, hinges)
+
+**Size classes are windows, not devices** — no `isTablet` logic: the class is the *available window* and can change mid-session (rotation, split-screen, fold/unfold). Width classes: **Compact <600 dp** (phone portrait) · **Medium 600–840** (phone landscape, small-tablet portrait) · **Expanded 840–1200** (tablet landscape, unfolded inner) · Large 1200–1600 · XL ≥1600; height classes (Compact <480, Medium 480–900, Expanded ≥900) — **width usually matters more (scroll covers height), but landscape phones are Medium-width/Compact-height**: row heights must adapt or content crushes vertically.
+
+1. **Canonical patterns (Material 3 Adaptive):** **ListDetailPaneScaffold** — one pane on Compact/Medium (detail covers list, back returns with predictive-back motion), side-by-side on Expanded, **scroll position survives layout change**; give it a `detailPlaceholder` for "nothing selected" · **SupportingPaneScaffold** for the awkward Medium zone (main + narrow 240–360 dp supporting pane; collapses to drawer/bottom sheet when tight) · **NavigationSuiteScaffold** — bottom bar (Compact) → rail (Medium) → persistent drawer (Expanded), overridable per context (a near-square unfolded foldable may want Compact nav even at Medium width) · optimize for Expanded first, then specialize Medium, Compact is the base.
+2. **Foldables — posture, not just size:** `FoldingFeature` = state (FLAT/HALF_OPENED), orientation, `bounds`, `isSeparating` — **never assume hinge position** (Fold center vs Duo wide gap): read bounds and compute the keep-out zone · **never render interactive content across the hinge** (1–4 px physical gap) — split at it: book posture = panes beside the hinge, tabletop = content above/controls below (video player pattern) · unfold ≠ scale-up: **add information** (cover card list → list+detail panes) · configuration changes recreate activities by default — hold state in ViewModel/`onSaveInstanceState` so adaptive transitions retain continuity.
+3. **Responsive ≠ adaptive:** responsive reacts to resize (recomposition/listeners automatic with size classes); adaptive also handles posture, density, font scale · test at every class boundary width (600/840/1200) plus split-screen and folded states · breakpoint tuning is legitimate when device reality disagrees (case: lowering Medium 600→500 dp so Pixel Fold's 585 dp inner display gets two columns) — but document the deviation.
+4. **Web equivalents:** container queries for component-level adaptation (see workflow), `100dvh`/safe-area for mobile browser chrome, breakpoint *behavior* tests (what changes at each class) not just pixel snapshots.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -211,6 +220,7 @@ Eye-tracking shows users scan by visual grouping, reading a fraction of the text
 - Utopia (fluid type scales): https://utopia.fyi · web.dev fonts: https://web.dev/articles/variable-fonts
 - NN/g empty states: https://www.nngroup.com/articles/empty-state-interface-design/ · Adam Silver, Form Design Patterns: https://formdesignpatterns.com
 - NN/g Gestalt: https://www.nngroup.com/articles/gestalt-principles/ · Wertheimer, laws of grouping (1923)
+- Window size classes: https://developer.android.com/develop/ui/views/layout/use-window-size-classes · M3 adaptive: https://m3.material.io/foundations/adaptive
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

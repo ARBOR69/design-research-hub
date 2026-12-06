@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.1"
+  version: "3.2"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -133,6 +133,16 @@ A version number must let a consumer gauge risk **without reading the changelog*
 3. **Release mechanics:** **Changesets** over hand-rolled versioning — each PR declares intent (patch for tokens, major for button) in one file; tool computes bumps, inter-package deps, changelogs · **independent versioning per package** (tokens change on a different rhythm than components — lockstep means an unrelated token tweak drags a major through every component until majors stop meaning anything) · compatibility policy: current major + one previous during rollout · channels (canary → beta → rc → stable) only if teams will actually test them · Renovate: minors/patches auto-merge, **each major its own PR waiting for a human**; dependency dashboard lists pending DS versions.
 4. **Migration success metric:** **how many consuming apps still sit on the previous major at quarter-end** — if it doesn't fall during your window, the window is too short or the codemod doesn't exist; a longer announcement won't fix it · upgrade notes for humans: who's affected, what breaks, what to retest, a11y/layout/theming impact · keep old+new coexisting **intentionally time-bounded**, not open-ended · patch releases stay low-risk (a hidden behavior shift in a patch kills patch-upgrade trust).
 
+### Design system adoption & ROI (baselines before bragging)
+
+Operational vanity (component count, Figma opens, npm downloads) proves the system *exists*, not that it *works*. Two measurement sins: **no pre-rollout baseline** (no credible impact ever) and **counting library size while 60–80% of components sit unused** (thin-and-used beats broad-and-dead).
+
+1. **The baseline audit (weeks 1–4):** inventory every UI component/color/spacing across products → count duplicates ("27 button variants → 6" is your first metric) · measure time-to-implement a common UI feature · UI defect counts by category · handoff questions/design-QA comments per feature · one squad's shipped UI reviewed for repeated patterns — this evidence base funds both the ROI case and the component roadmap (top-20 components first).
+2. **Adoption Index (weighted):** C component usage in real code/Figma (40%) + P standardized pattern usage — forms/nav/onboarding/error (30%) + V on latest versions, not legacy forks (20%) + A WCAG compliance (10%) → bands: 60–70% minimum, 80–85% good, 90–95% target. Track **by team/product area in production** (not library opens), trended monthly; zeroheight 2026: adoption & awareness remains the #1 challenge for the fifth year running.
+3. **Fidelity × adoption (the Figma guide's two-axis read):** high adoption + low modification = working · high adoption + **high detach/override rate = components too inflexible** (teams fork instead of extend) · also watch token overrides, exception/contribution volume (those requests *are* product reality).
+4. **Outcome KPIs (pair every adoption number with an outcome):** time-to-implement trend · **UI defect density per release** (case: −31%) · a11y regressions per release (axe CI) · cycle time design→merged (Sparkbox/Carbon: **4.2 h → 2.0 h median**, −47%) · design-QA comments per feature · task success on flows the system standardizes · docs success (zero-result searches, unanswered Slack questions).
+5. **ROI math (honest version):** quarterly value = time saved on repeat UI work + avoided rework + avoided quality risk (blended rate × hours; example: 3 squads × 12 h/sprint × $110 = $3,960/sprint before bug/onboarding gains) − quarterly cost (team time 0.5–1.0 FTE ≈ $75–220k/yr loaded + tooling: Chromatic/registry/CDN $90–250k/yr total for larger orgs) · **model years 2–3 maintenance explicitly or the case collapses at the leadership question** · payback logic: 6-engineer team, 20% time savings ≈ $192k/yr → build pays back in <12 months if under that · adoption targets in OKRs (50% of sprint deliverables at 6 mo, 70% at 12 mo; top-20 screen coverage at 3 mo) · report quarterly: adoption, replaced-bespoke count, time-saved per engineer.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -196,6 +206,7 @@ A version number must let a consumer gauge risk **without reading the changelog*
 - Figma Dev Mode: https://help.figma.com/hc/en-us/articles/15023124644247 · Code Connect: https://help.figma.com/hc/en-us/articles/23920389749655 · Figma MCP: https://help.figma.com/hc/en-us/articles/32132100836119
 - @axe-core/playwright: https://github.com/dequelabs/axe-core-npm · axe-core rules: https://dequeuniversity.com/rules/axe
 - semver.org: https://semver.org · Changesets: https://github.com/changesets/changesets · DTCG spec: https://tr.designtokens.org/format/
+- zeroheight Design Systems Report: https://www.zeroheight.com/blog · Figma, measuring design system value: https://help.figma.com/hc/en-us
 
 ## Deep reference
 

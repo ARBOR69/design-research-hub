@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.1"
+  version: "3.2"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -160,6 +160,15 @@ Back is no longer a click — it's a **cancellable swipe whose progress drives a
 3. **What you get for free:** system back-to-home/cross-task/cross-activity animations when opted in and *not* consuming (Android 15+: on by default for supporting apps, no developer option anymore) · standard components (Fragment/NavController, Material motions ≥1.12: FadeThrough, SharedAxis, Fade) animate in step with the gesture once AndroidX fragment 1.7 + transition 1.5 are in · don't imitate the system cross-activity transition with fragment transitions — use the full-screen surface transition instead.
 4. **Testing:** Android 13/14 = developer option for back-to-home preview; 15+ = default for opted-in; drive tests with progress values (scale, previous-screen visibility, cancel reset) · three-button back still works · iOS: swipe-back remains a navigation-controller system gesture — same principle (interactive pop follows the finger), give sheets a matching drag-to-dismiss.
 
+### Drag, fling & overscroll physics (platform feel is a contract)
+
+Custom scroll/drag feels wrong the moment its decay curve mismatches the platform users' muscle memory. **Two canonical models:** iOS `UIScrollView` = **exponential decay, velocity × 0.998 per ms** (smooth, long tail) · Android `OverScroller` = **friction spline** (logarithmic decay + cubic-bezier ease-out; `ViewConfiguration.getScrollFriction()` = 0.015; density folds into the coefficient). Measured consequence: a UIKit-decay fling on Android travels **1.2–9× farther** than Android's own scroll views at the same speed (worst at slow flicks) — "too sensitive" complaints are usually *wrong curve*, not wrong sensitivity.
+
+1. **Build from real gesture velocity:** release velocity via least-squares quadratic over the **last ~100 ms** (Android's VelocityTracker LSQ2) — not per-frame averages · Android `FlingAnimation` (dynamicanimation): `setStartVelocity` from the gesture (define in dp/s, convert to px/s for density independence), `setMin/MaxValue` for bounded properties (ends at bounds automatically), `friction` (default 1; ~1.1 typical), `setMinimumVisibleChange` for custom properties (formula: property range ÷ pixel range) · velocity in **dp** keeps behavior consistent across densities.
+2. **Overscroll is the container's policy, deceleration is the physics:** edge effects (bounce/glow/stretch) belong to the scroll container — Android `EdgeEffectFactory` on RecyclerView: `onPull` translates by pull distance (e.g., 0.2× width), `onRelease` springs back (SpringAnimation, medium-bouncy/low-stiffness), `onAbsorb` receives leftover fling velocity (e.g., 0.5× velocity → bounce) · suppress the default glow by overriding `draw()` · past an edge, hand fling speed to the rubber band, don't stop dead.
+3. **Interruptibility & bounds:** cancel/replace in-flight animation on new input (never queue) · fling ends when velocity's visible change drops below threshold (or hits min/max) · gesture cancel (finger down mid-fling) must return control instantly · reduced-motion: collapse to direct manipulation with minimal inertial tail.
+4. **Cross-platform rule:** on Android, match OverScroller's spline; on iOS, UIKit's 0.998 decay — port each platform's curve (both are documented/transcribed in AOSP/UIKit) rather than inventing one; verify with a stopwatch test: same flick on your list vs a stock list should land within a row or two. Sheets/drags share the same contract: follow the finger 1:1 during drag, release into physics, cancel restores.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -224,6 +233,7 @@ Back is no longer a click — it's a **cancellable swipe whose progress drives a
 - Compose shared elements: https://developer.android.com/develop/ui/compose/animation/shared-elements · SwiftUI matchedGeometryEffect: https://developer.apple.com/documentation/swiftui/matchedgeometryeffect(id:in:properties:anchor:)
 - Bostock, Object Constancy: https://bost.ocks.org/mike/constancy/ · Lasseter, Principles of Traditional Animation Applied to 3D Computer Graphics (1987)
 - Android predictive back: https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture · Compose PredictiveBackHandler: https://developer.android.com/develop/ui/compose/predictive-back
+- FlingAnimation: https://developer.android.com/develop/ui/views/animations/fling-animation · SpringAnimation: https://developer.android.com/develop/ui/views/animations/spring-animation
 
 ## Deep reference
 

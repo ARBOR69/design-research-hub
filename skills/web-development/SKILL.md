@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.1"
+  version: "3.2"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -153,6 +153,15 @@ Both are single-write-primary SQLite with read replication. **Writes always pay 
 3. **Coverage discipline:** policy on **every page** — checkout/account/password-reset load different scripts than the landing page · quiet = quiet except extension noise (don't chase it) · keep the current enforced policy while the *next* tightening runs in Report-Only (both headers coexist, enforced applies independently) · `frame-ancestors` only overrides X-Frame-Options when **enforced** (fine — trial in Report-Only with XFO still protecting) · dev needs `'unsafe-eval'` for React stack traces — keep it out of prod policy.
 4. **Automation:** CI test asserts header presence + shape; CSP changes reviewed like code; large estates need a central policy service + per-application owner.
 
+### Responsive images (formats, srcset, LCP priority)
+
+Biggest wins per attribute: **right file size** (the 4000px photo shown at 800px is pure waste — resize to max display width before shipping) · **right format** · **right load priority**.
+
+1. **Formats (2026):** **AVIF** ≈50% smaller than JPEG, 20–30% under WebP, >95% support, but *expensive to encode* → default WebP for high-churn uploads, AVIF for high-impact pages · **WebP** 25–35% under JPEG, near-universal, 5–10× faster encode (quality 75–85 ≈ JPEG 85) · photos → AVIF/WebP, transparent graphics → WebP, logos/icons → SVG. `<picture>` order: AVIF source → WebP source → `<img>` JPEG fallback (browser takes first supported; **`fetchpriority` goes on the `<img>`, not `<source>`**). If your CDN negotiates via Accept-header, plain `srcset` suffices.
+2. **srcset/sizes mechanics:** `w` descriptors = intrinsic widths (not viewport conditions); `sizes` = your estimate of rendered CSS width per breakpoint (browser multiplies by DPR, picks smallest covering candidate) — **without `sizes` the browser assumes 100vw and over-downloads in narrow columns**; doesn't need pixel-perfect, close is enough · fixed-size (avatars) → `x` descriptors · don't mix `w` and `x` in one srcset · art direction = per-source `media` with its own width/height when aspect ratios differ.
+3. **LCP priority (the one-attribute fix):** Google's tests: `fetchpriority="high"` on the LCP image → **2.6 s → 1.9 s LCP** with no format/size change · **never `loading="lazy"` the LCP image** (lazy skips the preload-scanner's first pass — 300 ms–1.5 s delay; the "lazy everything" CMS/plugin habit is a top LCP killer) · `fetchpriority` on **one image per page** (prioritizing everything = prioritizing nothing) · hero as CSS background or script-injected → invisible to discovery: preload it (`<link rel="preload" as="image" imagesrcset/imagesizes fetchpriority="high">`) or — better — render it as `<img>` · below-fold: `loading="lazy"` + `decoding="async"` (modest, minor optimization) · **`width`/`height` attributes always** (intrinsic dims → aspect-ratio reservation → no CLS; pair with `height: auto` in CSS or it distorts).
+4. **Pipeline:** build-time generation of AVIF/WebP/JPEG at 3–4 widths wired into templates (Vite/framework image component/image CDN) — then verify per template: identify LCP (Lighthouse/DevTools), wire `<picture>`+srcset, fix priority attributes, re-test *that page*, roll the pattern to the next template.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -218,6 +227,7 @@ Both are single-write-primary SQLite with read replication. **Writes always pay 
 - MDN View Transition API: https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API · web.dev same-doc transitions: https://developer.chrome.com/docs/web-platform/view-transitions
 - Cloudflare D1 Sessions API: https://developers.cloudflare.com/d1/ · Turso: https://turso.tech · libSQL client: https://github.com/tursodatabase/libsql-client
 - MDN CSP implementation: https://developer.mozilla.org/en-US/docs/Web/Security/Practical_implementation_guides/CSP · OWASP CSP Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html
+- MDN responsive images: https://developer.mozilla.org/en-US/docs/Web/HTML/Responsive_images · web.dev priority hints: https://web.dev/articles/priority-hints
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

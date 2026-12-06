@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.1"
+  version: "3.2"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -153,6 +153,15 @@ Two halves: **search visibility** (metadata + ratings) and **conversion** (icon,
 3. **Version pinning = reliability:** floating Xcode tags → **failure rate spikes +16 pp** for weeks after each major Xcode release; pin and upgrade on your schedule. Cache hygiene: nightly cleanup of artifacts >7 days (a case study held <500 GB NFS); watch cache hit rate on a dashboard (stabilized ~68% in one program) alongside per-stage durations.
 4. **Structure the pipeline:** metrics per stage (Prometheus → Grafana: duration, cache hit, queue wait) · queue time counts (5.7 of 14.8 min iOS was macOS queue wait — plan capacity, not just compute) · AI-attributed builds: slightly *faster* and less failing in 19M-build data (10.7 vs 11.8 min) — but measured CI-side only; keep PR gates fast, expand nightly · test adoption metric: % workspaces actually executing tests (≥45% active).
 
+### Deep links (Universal Links / App Links — verified or nothing)
+
+Custom schemes (`myapp://`) are **dead for anything a user might click** (email/SMS/web): no web fallback, dead tap if uninstalled, chooser dialog without verification, scheme collisions. The verified HTTPS kind: iOS **Universal Links** (AASA file + Associated Domains entitlement) · Android **App Links** (`android:autoVerify="true"` + `assetlinks.json`) — OS-confirmed, opens silently, falls back to the browser when the app is missing.
+
+1. **The association files — where 90% of failures live:** `/.well-known/apple-app-site-association` (**no extension**), `/.well-known/assetlinks.json` — **HTTPS, 200, `Content-Type: application/json`, and NO redirects** (Apple's fetch disables redirects; your CDN's apex↔www canonicalization silently kills it; Google's verifier same rule) · **exclude `/.well-known/` from SPA fallback rewrites** (serving index.html with a 200 passes naive reachability checks while handing Apple HTML) · **every host** in entitlements/manifest needs its own file (on Android ≤11 one broken host fails *all* hosts) · list **every signing fingerprint** — debug keystore, upload key, and Play App Signing's third cert (the one users actually run — the most common "links don't verify" cause) · relation string must be exact; appID = TeamID.bundleID.
+2. **Caching reality:** iOS fetches AASA **through Apple's CDN** (within 24 h of install, ~weekly updates, **no invalidation API** — reinstall to refresh; iterate with `?mode=developer` on the entitlement, then delete+reinstall) · Android verifies at install/update (15+ re-verifies in background, edits take up to 7 days; force with `adb shell pm verify-app-links --re-verify`) · failed Android verification doesn't retry until reinstall/settings · entitlements are baked at signing — fixes need rebuild+reinstall, **ship association-file changes ≥1 week before the app update**.
+3. **Test like a user:** typing a URL into the address bar **never** triggers universal links (direct navigation) — tap a real link in Notes/Messages · `xcrun simctl openurl`/`adb shell am start` bypass association (good for route testing, useless for verification) · iOS long-press → "Open in Safari" permanently routes that domain to Safari until reset via long-press → "Open in [App]" · email clients pre-fetch links: some Android clients open embedded webviews where App Links don't fire — workaround = redirect through your own `/l/xyz` page whose **button click is a real user gesture** · in-app browsers (Instagram/Facebook/TikTok) swallow links — need smart-link wrappers · validate in CI (`rndl validate`-style fingerprint assertions) before any signing change.
+4. **Scope rules:** keep a custom scheme only for app-to-app handoffs/auth callbacks · intent URLs (Android) embed explicit web fallback for marketing links · audit legacy `Linking.openURL` calls when retrofitting; map routes (OS host/path → in-app route) and cover no-app, installed, and already-open states.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -222,6 +231,7 @@ Two halves: **search visibility** (metadata + ratings) and **conversion** (icon,
 - App Store Connect / Product Page Optimization: https://developer.apple.com/app-store/product-page-optimization/ · Play Console experiments: https://support.google.com/googleplay/android-developer/answer/6329123
 - UNUserNotificationCenter: https://developer.apple.com/documentation/usernotifications/asking-permission-to-use-notifications · POST_NOTIFICATIONS: https://developer.android.com/develop/ui/views/notifications/notification-permission
 - Gradle build cache: https://docs.gradle.org/current/userguide/build_cache.html · fastlane: https://docs.fastlane.tools · EAS build caching: https://expo.dev/changelog
+- iOS AASA: https://developer.apple.com/documentation/supporting-associated-domains-in-your-app · Android App Links: https://developer.android.com/training/app-links
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

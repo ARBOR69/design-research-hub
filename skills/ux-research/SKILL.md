@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.1"
+  version: "3.2"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -149,6 +149,15 @@ Sample-size anchors: qualitative usability **5 per user group per round** (+20% 
 3. **Weighing evidence:** **frequency ≠ severity** (five notes of complete task failure > twenty of mild friction; one enterprise champion's dealbreaker can outweigh three mild complaints) · include a **negative/contradictory case per major theme** · avoid "73% felt" quasi-quantification unless the design supports counting · saturation is the signal (new interviews stop producing new codes; ~5–8 within a segment, 12–15 across) · **single-instance observations are anecdotes, not themes**.
 4. **AI-assisted synthesis (2026 reality):** model-drafted themes look polished while **smoothing over disagreement** — treat output as a draft to interrogate: every proposed theme passes the same rubric and shows its negative cases · **human owns quote selection** (that's where bias hides — vivid over-sampled, boundary cases missed) · check prevalence claims against the actual corpus. Cost check: a 20-interview manual study ≈60–100 hours across the six phases — plan it.
 
+### Survey design (wording bias is data corruption)
+
+Gate first: **every question must map to a decision** — if no answer changes a decision, cut it (<15 questions; attention is the scarce resource). Then fix at two levels: question wording, then structure.
+
+1. **Wording failures (with the neutral rewrite):** **Leading** — evaluative language in the stem ("How much did you enjoy…?") → strip adjectives (excellent/innovative/helpful), move judgment into balanced options ("How would you rate…") · **Double-barrelled** — any "and" in the stem is a warning ("speed *and* reliability" = no valid answer for fast-but-unreliable) → split · **Assumed behavior** — filter first ("Do you use X? Yes/No/Not sure") then route · **Loaded/premise** — establish the premise as a filter before the follow-up · **Vague quantifiers** — "usually" invites guesswork → concrete recall window ("in the past 7 days…"); past behavior beats hypotheticals ("would you pay" measures optimism) · **Jargon** — respondent's language, not internal feature names.
+2. **Scale hygiene:** 5-point sufficient for most UX, 7-point when fine gradations matter (Krosnick & Fabrigar) · **bipolar & balanced** (equal positive/negative options — "Somatisfied→Extremely satisfied" with no dissatisfied end is structurally leading) · **label every point with words** (numbers mean different things to different people) · keep direction consistent through the survey (mid-survey flips manufacture autopilot noise) · neutral midpoint stays for genuine neutrality, removed only for deliberate forced choice (tell respondents) · prefer **item-specific scales** ("How easy was it to…" easy→difficult) over long agree/disagree batteries (acquiescence hits **10–40% of respondents**; reverse-coded items expose straight-liners) · matrix rows ≤5–7, randomize item order.
+3. **Order effects:** **general before specific** (satisfaction-after-five-frustration-questions sags — Pew measured a 10-pt shift from ordering alone) · sensitive + demographics last (trust/momentum) · randomize arbitrary option lists (primacy/recency — top and bottom options over-selected) · screeners must not signal the qualifying answer ("at least once a month" ≫ "regularly…to manage your budget").
+4. **Test before launch:** **cognitive interview** with 5–10 respondents thinking aloud — the single most reliable bias detector ("Did this feel like there was a right answer?" = leading) → **pilot** with 50–100 from the target population, analyzed like a real wave (watch: near-zero variance = non-discriminating, high N/A = wrong audience, odd distributions) · a single word can move distributions 20+ pts (POQ "forbid" vs "not allow") — treat wording as measurement instrument.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -214,6 +223,7 @@ Sample-size anchors: qualitative usability **5 per user group per round** (+20% 
 - NN/g recruiting: https://www.nngroup.com/articles/recruiting-test-participants/ · User Interviews benchmarks: https://www.userinterviews.com
 - Amplitude activation benchmarks: https://amplitude.com/blog/activation-rate · Lenny Rachitsky, activation: https://www.lennysnewsletter.com/p/the-ultimate-guide-to-product-activation
 - Braun & Clarke, thematic analysis: https://www.braunandclarke.com/topics/thematic-analysis · User Interviews affinity mapping: https://www.userinterviews.com/blog/affinity-mapping-ux-research-data-synthesis
+- Pew Research, survey question order: https://www.pewresearch.org · Krosnick & Fabrigar, scale design (1997)
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
