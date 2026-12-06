@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.24"
+  version: "3.25"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -340,6 +340,14 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 3. **Chart & table discipline:** **one metric per chart** — five overlaid lines → **small multiples** · time series = **line** (trend/rate; bars only if <12 points — bars emphasize magnitude, not trend) · **tables win** for exact values, multi-attribute comparison, independently actionable rows (sort/filter/click) — **underused on dashboards** (operational: call-centre, inventory-by-SKU *want* tables) · **data-ink ratio (Tufte): >0.8** — remove backgrounds, gridlines one shade lighter than data, drop top/right spines, **direct labels instead of legend boxes** · **3–5 colors max**, one accent for the key comparison · **never color-only category distinction** (add labels/patterns for colorblind) · single font family, **two sizes max**.
 4. **The enterprise overlay (from the enterprise section):** dashboards answer *what needs me now* — exceptions first · per-role views of the same metrics (exec = trend line, analyst = underlying table + drill) · every metric still must answer **what it means / why it matters / what action it prompts** · data freshness indicators + honest empty/incomplete states.
 
+### Tooltips (clarify, never carry essentials)
+
+**What it is:** short, **non-interactive** description on hover/focus of an element otherwise not visible · **good use**: technical terms ("CVV: the 3-digit code on the back"), icon labels, chart datapoints, keyboard shortcuts (Figma/Notion style), unfamiliar controls · **bad use**: hiding pricing, errors, legal disclaimers, anything task-critical — **if information is essential, it belongs in the interface, not a tooltip** · tooltips clarify, **not teach, warn, or replace proper labels** · contrast with **popover**: larger, click-triggered, **may contain interactive elements**; tooltip = hover, short, no links/buttons/inputs (it never receives focus).
+
+1. **Timing:** **first tooltip 300–500 ms** on hover (NN/g range; Windows default 500; **400 ms a good start**), **immediate on keyboard focus** · **skip-delay**: pointer reaching another trigger within ~300 ms opens instantly (Radix `delayDuration`/`skipDelayDuration`, Base UI, MUI all work this way — only window length differs: Radix 700/0, Base 600/0, MUI 100/0) · **immediate cases**: chart points (every point answers right away), slider value while dragging, video scrub preview · **hide ~100 ms after pointer leaves** (one-liner; up to 500 ms per NN/g for hover content — enough for the pointer to cross the gap, which **WCAG 1.4.13 requires**: content on hover must be **hoverable**) · **no auto-dismiss timer while trigger active** (persistence requirement) · **Escape closes without moving focus** (dismissible) · click closes too, stays closed until pointer leaves the trigger.
+2. **Placement & content:** **never covers the element it describes or what the user is reading** · default top/bottom mid-screen, **flip automatically** when cramped, arrow points clearly, **8–12 px gap**, never off-screen/under fixed headers · **1–2 short sentences, ~10 words for icon labels**, start with value ("Export as CSV"), **don't repeat the visible label**, sentence case, no terminal punctuation on short labels · shortcut sits next to the name · **nothing important lives only here** (touch can't hover — the best reason tooltips stay optional) · animation: subtle fade/scale 150–200 ms, reduced-motion-safe, **never delay so long focus feedback feels broken**.
+3. **Accessibility contract:** **focus triggers exactly like hover** · **tooltip never receives focus** (stays in no tab order) · **`role="tooltip"` on the content, `aria-describedby` on the trigger** (not the reverse; not on the trigger itself) · content should exist in the DOM before focus so the description announces · preserve existing help/error ID references when appending · trigger keeps its own complete accessible name (icon buttons need names **whether or not the tooltip shows**) · **1.4.13 (Content on Hover or Focus)**: dismissible / hoverable / persistent · contrast 4.5:1 · `title` attribute = inaccessible (no keyboard/touch) — never the only home for info · disabled controls leave tab order — **don't attach essentials only to a disabled control** · native browser tooltips can't be styled/tested — authored only when transient-supplementary is genuinely right; otherwise visible labels/help text · store open/hovered/focused/dismissed state explicitly (portals/hydration create duplicate tooltips; don't close on pointer-leave while focus still holds it) · **touch**: tap on info icon reveals (or bottom sheet); inline help under fields beats tap-icons; 44×44 trigger; dismiss on outside tap.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -431,6 +439,7 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 - Material bottom nav: https://m3.material.io/components/navigation-bar · HIG tab bars: https://developer.apple.com/design/human-interface-guidelines/tab-bars
 - manifest: https://developer.mozilla.org/en-US/docs/Web/Manifest · Workbox: https://developer.chrome.com/docs/workbox
 - Tufte data-ink: https://www.edwardtufte.com/tufte/books_vdqi · dashboard patterns: https://m3.material.io/styles/data/data-visualization/overview
+- APG tooltip: https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/ · MDN tooltip role: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/tooltip_role
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

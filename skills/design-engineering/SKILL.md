@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.24"
+  version: "3.25"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -337,6 +337,14 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 3. **The seat math (Nov 2026):** **Dev seat** = read: Dev Mode, statuses, compare, annotations, snippets, Code Connect, VS Code ext ($12/mo annual Prof, $25 Org, $35 Ent) · **Full seat** = everything Dev + edit design + **write annotations** ($16 Prof, $55 Org, $90 Ent) · MCP tool calls: **200/day** Prof/Org, **600/day** Ent (both seat types) · **give each person the right seat before kickoff**.
 4. **File hygiene (determines whether any of this works):** **library components, not detached copies** (detached instances break Code Connect and confuse devs about what's reusable) · **meaningful layer names** ("Checkout / Payment / Error" ≠ "Frame 112") · **design every state** — empty/loading/error/hover/focus/disabled/long content: **if a state is not drawn, it will be invented** · variables bound with code syntax · these rules feed humans *and* AI generation (structured files are the prompt).
 
+### Token naming (describe the decision, not the value)
+
+**A token name should describe a decision, not the value behind it** — `color.blue.500` tells a product team *nothing* about where to use it; `color.background.brand` does · the name is a language that tells your team **what a decision means, where it belongs, when to use it**.
+
+1. **The grammar:** **`[category].[element].[role].[modifier].[state]`** — category = family (color/spacing/border/shadow/motion) · element = surface (background/text/icon/border) · role = purpose (brand/neutral/info/success/warning/error) · modifier = emphasis (subtle/strong/inverted) · state = last (hover/pressed/focus/disabled) · examples: `color.background.brand`, `color.text.error`, `color.border.focus` · **don't add every segment by default** — `color.text.error` is complete without modifier/state; omit `default` when it's the understood base · simpler two-tier convention: primitives `[category]-[modifier]-[scale]` (`color-blue-500`), semantics `[category]-[context]-[property]-[state]` (`color-action-primary-hover`) — **long specific names are deliberate**: `color-surface-primary-default` is much harder to misuse as a text color than something short and ambiguous · **taxonomy cap: three levels** (category, context, property) — more means you're encoding too much in the name.
+2. **The tiers (naming follows them):** **primitive** = value-based (`color.blue.600`) — **state and purpose never enter primitives** (`color.blue.hover` is wrong; mode never enters names — `color.text.primary-dark` is a second token pretending to be a mode) · **semantic/alias** = purpose-based (`color.text.secondary`, `color.background.action.hover`) — **where modes live** (dark mode points the same name at a different primitive; the scale stays put) · **component** = scoped (`button.primary.background.hover` → aliases semantic → aliases primitive: `button.primary.background` → `{color.background.action}` → `{color.blue.600}`) — optional, each one is another name to maintain; use **only when shared semantics aren't precise enough** (component looks different per mode where no global rule exists) · Curtis's four groups: **namespace** (system/theme/domain) × **object** (component/element/group) × **base** (category/concept/property) × **modifiers** (variant/state/scale/mode) — most teams use a subset.
+3. **Governance:** **agree a short glossary before naming hundreds**: per term document concept, naming segment (which grammar slot), definition + when appropriate, scale ordering · use **groups (dots) in source**; let the build hyphenate per platform · DTCG constraints: no `{ } .` in names, no leading `$` · **primitives name for what they are; semantics name for what they're for; components name for where they're bound** — violations cascade into the theming failures from the multi-brand section (appearance names are meaningless in dark mode; you can't define `--color-light-gray: #0f172a` in a dark theme without the name becoming actively wrong).
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -423,6 +431,7 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 - contribution model: https://www.designsystems.com/contributions-to-design-systems/ · Octopus: https://www.octopus.design/latest/contribute/overview-7l7n932Y
 - jscodeshift: https://github.com/facebook/jscodeshift · codemods at scale: https://stevekinney.com/courses/enterprise-ui/codemods-at-scale
 - Dev Mode: https://help.figma.com/hc/en-us/articles/15023202277399 · Code Connect: https://help.figma.com/hc/en-us/articles/24466784755735
+- Curtis naming: https://designsystems.com/naming-tokens-in-design-systems/ · DTCG: https://tr.designtokens.org/format/
 
 ## Deep reference
 

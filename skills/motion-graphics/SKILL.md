@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.24"
+  version: "3.25"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -358,6 +358,14 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 2. **The refined bands:** **<100 ms → nothing** · **100–400 ms → subtle inline indicator** (skeleton overkill, will flash) · **400 ms–2 s** = where the skeleton/spinner question actually matters (predictable + structural + long-enough-to-matter-but-one-event) · spinner: **small, centered in the affected region, label when >~1 s** ("Processing payment…" — *the label matters more than the animation*) · **timeout discipline: ~8 s → swap spinner for error + retry** (silent infinite skeletons = one of the worst patterns on the modern web) · partial data: **show what you have, skeleton only the missing bits**.
 3. **The quick table:** submit button 200–800 ms → spinner-in-button · card grid 400 ms–2 s known shape → skeleton · unknown-shape search → spinner + result-count message · like/follow/toggle → **optimistic, no indicator** · page navigation 100–300 ms → top progress bar · long job 2 s+ → progress steps or streamed content · <100 ms → nothing · pair every skeleton with: does it match what renders next? could we have shown real content instead? (links to wait-bands and streaming sections).
 
+### Animation & INP (the interaction pipeline, long-task diet)
+
+**INP = Interaction to Next Paint** (replaced FID Mar 2024 — FID measured only the *first* interaction; INP observes **all interactions** across the visit, exposing JS problems FID hid) · final value = **longest interaction, outliers trimmed** (1 per 50 ignored) · **thresholds at field p75, segmented mobile/desktop: ≤200 ms good · 200–500 needs improvement · >500 poor** · it measures only how long the **next paint** was blocked — not eventual async fetches.
+
+1. **The three phases (where animation time goes):** **input delay** (user acts → event callbacks begin — main thread busy) · **processing** (callbacks run) · **presentation delay** (DOM update → next frame paints) · a blocked main thread queues inputs: accordion won't open → user clicks repeatedly → delayed inputs process together → **opens *and* closes** (the classic "feels broken" symptom) · lab: 98th-percentile of interaction event timings; field: RUM gives the responsible interaction, timing (during/after load), type.
+2. **The long-task diet (animation's real perf work):** **any JS task >50 ms blocks the main thread and degrades INP** — break it up (`requestIdleCallback`, `setTimeout(0)`, **`scheduler.yield()`**) · yield **only right after a callback that updated the UI** (render logic runs sooner — nuanced > indiscriminate, but indiscriminate beats nothing) · **less JS = fewer long tasks**: route code-splitting, lazy non-visible components, tree-shaking · **debounce/throttle expensive scroll/resize/input handlers** (visual update can wait one animation frame) · **web workers for heavy computation** (JSON parse, image processing) · **layout thrashing**: update styles then read them in the same task → forced synchronous layout — batch reads/writes.
+3. **The tie-backs:** animation sections already rule transform/opacity (paint-phase) — INP adds the **input-side**: a smooth compositor animation still reads terrible if event handlers run 200 ms tasks · DevTools Performance flame chart = which tasks and why (test **while the page loads** — main thread busiest then) · field RUM context (which interaction, when) beats lab guesses · micro-interaction timing table (100 ms feedback) is the *user-visible* budget INP protects — if INP is 800 ms, no easing curve saves the feel · budgets section: TBT is the lab proxy; INP is the field truth.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -445,6 +453,7 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 - Material duration/easing: https://m1.material.io/motion/duration-easing.html · Easing Graphs: https://easing.dev/
 - peak-end rule: https://en.wikipedia.org/wiki/Peak-end_rule · react-rewards: https://github.com/davidhu2000/react-rewards
 - NN/g progress indicators: https://www.nngroup.com/articles/progress-indicators/ · skeleton vs spinner: https://www.nngroup.com/articles/skeleton-screens/
+- INP: https://web.dev/articles/inp · optimize INP: https://web.dev/articles/optimize-inp
 
 ## Deep reference
 

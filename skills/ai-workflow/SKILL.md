@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.24"
+  version: "3.25"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -362,6 +362,14 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 3. **Start with memory when:** multi-turn/long-running agents · **continuity between sessions expected** (past requests, formats, open threads from last week) · personalization drives value · multi-step work over days needing recalled decisions · agent should **learn from its own mistakes** (needs more than storage — reflection over stored memories, standing answers kept current).
 4. **Invest in both (the dominant 2026 pattern for production agents):** support agent = RAG for policy **+ memory** for "this customer already tried the reset twice and is frustrated" · coding agent = RAG for the relevant file **+ memory** for "the team banned that dependency last month" · long-running analysts: memory tracks active projects/open threads; RAG does fresh document lookups · **namespaces stay separate** (the retrieval-namespace-collision rule from the memory section) · **small curated sets flip the economics**: Karpathy (Apr 2026) on ~100 articles/400K words — *"the overhead and complexity of a full RAG stack would likely introduce more latency and retrieval noise than it removes"* (summarize/memory may win) · **PoisonedRAG (USENIX Sec 2025)**: a few crafted docs in millions → **>90% false answers** — RAG's corpus needs integrity controls (and RAG at least resets each session; poisoned *memory* persists) · Zep Graphiti: temporal KG with `created_at/valid_at/expired_at` per fact = memory *and* structured retrieval index in one · cost shape: long context grows with history · RAG fixed retrieval budget · memory fixed budget **plus write cost** — all three degrade differently at scale (see memory section's quality caveats).
 
+### GenAI observability (span tree, spec churn, what NOT to span)
+
+**The span shape:** **one span per run** (first byte in → final answer out) · **child per model call**, **child per tool call** (nesting follows causality: tool span child of the model call that requested it, or of the run if your loop dispatches after return) · names `<operation> <target>` per GenAI conventions: `chat gpt-4.1-mini`, `execute_tool search_orders`, `invoke_agent support-agent`.
+
+1. **The attribute set (what dashboards are built on):** `gen_ai.operation.name` (chat/execute_tool/invoke_agent) · `gen_ai.provider.name` (openai/anthropic/aws.bedrock/gcp.vertex_ai) · `gen_ai.request.model` vs **`gen_ai.response.model`** (what you asked vs what you were *billed*) · `gen_ai.response.finish_reasons` (stop/length/tool_calls) · token counts: `gen_ai.usage.input_tokens` (+ `cache_read.input_tokens` subset), `output_tokens` (includes reasoning) · tool spans: `tool.name` required, `tool.call.id` conditional, **arguments/results opt-in** · `gen_ai.agent.name` / `conversation.id` propagated for conversation-wide queries — **set conversation.id only from a real session/thread id, never a generated UUID or trace id** · metrics: token-usage histogram, operation duration, self-hosted **TTFT + time-per-output-token**.
+2. **Spec churn (the 2026 reality):** **every gen_ai.* convention is still "Development"** — names change between releases (`gen_ai.system`→`provider.name`, per-message events→attributes) · **June 2026: conventions moved to a dedicated repo** (`semantic-conventions-genai`, first standalone release Nov 2026 with breaking changes) — **most libraries still emit older names by default** to avoid breaking dashboards (opt-in `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`) · **pin your instrumentation package version and read its changelog on upgrades** · planned: token usage → **counters per token type** (better cost totals), new agent metrics (run duration, model/tool calls per run) — build dashboards on what your libraries emit, expect updates · **content (prompts/completions/tool args/results) is opt-in** — often contains personal data, off by default.
+3. **What NOT to do:** **never one span per token or stream chunk** (900-token answer = 900 spans → exporter queue backup, backend volume charges, unreadable traces) — streaming deltas don't belong in the span tree: **record TTFT as an attribute on the model span** and stop · head sampling = one env var, drops whole traces uniformly (fine at low volume) · **attach a score to the trace** that produced the answer (evals ↔ traces join) · cost accounting: usage attributes × price table per `request.model` — the cached-token subset matters for billing math · the OTel GenAI section from earlier rounds stands; this layer adds: span discipline, the repo-move churn, and the never-span-streams rule.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -452,6 +460,7 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 - eval harness: https://github.com/dj-techs/llm-eval-harness · golden datasets: https://github.com/jt-mchorse/llm-eval-harness
 - structured outputs vs JSON mode: https://ai-tldr.dev/learn/llm-apis/streaming-structured-outputs/json-mode-vs-structured-outputs/
 - memory vs RAG: https://atlan.com/know/ai-memory-system-vs-rag/ · PoisonedRAG: https://www.usenix.org/conference/usenixsecurity25/presentation/
+- OTel GenAI: https://github.com/open-telemetry/semantic-conventions-genai · GenAI metrics: https://opentelemetry.io/docs/specs/semconv/gen-ai/
 
 ## Deep reference
 

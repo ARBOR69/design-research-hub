@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.24"
+  version: "3.25"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -352,6 +352,14 @@ Three surfaces: **in-app property animations** (Compose/Views) · **cross-fragme
 3. **Cross-activity:** **`overrideActivityTransition(OVERRIDE_TRANSITION_OPEN/CLOSE)`** replaces `overridePendingTransition` on Android 14+ so custom activity transitions **play with the swipe** — call in Activity B's onCreate; for CLOSE, enterAnim = A's enter, exitAnim = B's exit; **exitAnim 0/unset → default predictive cross-activity animation plays instead** · fragment cross-transitions follow the Views seekable pattern above.
 4. **The discipline (links to the Android 16 section):** progress callbacks **only fire on API 34+** — older devices get plain `handleOnBackPressed` (degrade to a normal collapse) · drive `isEnabled` from state so the system knows when *you'll* handle back vs when its own animation runs · keep business logic out of back callbacks (analytics → `ViewModel.onCleared()`) · test: mid-gesture cancel (reverses cleanly), rapid double-back, three-button nav (no progress — still correct), and the three intercept-heavy spots from the migration section.
 
+### SwiftUI scenePhase (three states, per-scene granularity, the adaptor gaps)
+
+**`@Environment(\.scenePhase)`** = the modern replacement for most AppDelegate lifecycle callbacks · three states: **`.active`** (foreground, receiving input) · **`.inactive`** (foreground, not receiving — system alert, or transitioning to background) · **`.background`** (not visible; system may suspend/terminate — **save state here**) · observe via `.onChange(of: scenePhase)` on the **Scene** (global) or a specific view (per-scene).
+
+1. **Where to observe (granularity trap):** at the **App level it aggregates all scenes** (`.active` if *any* is active) · per-scene granularity = observe on individual views · **`sceneWillEnterForeground` fires per scene** — iPad with three windows = three calls; code that ran once in `applicationWillEnterForeground` **needs a guard when migrated** · SwiftUI's lightest model but: **no built-in cold-launch vs return-to-foreground distinction** (manual flag needed) · views keep their own lifecycle (`onAppear` fetch/start, `onDisappear` cleanup/cancel) — **a view can appear/disappear many times while the app stays active**; scenePhase ≠ view lifecycle · global state changes → App/Scene-level onChange; view-specific → onAppear/onDisappear.
+2. **The adaptor gaps (UIApplicationDelegateAdaptor):** push notifications, background fetch, third-party SDKs still need AppDelegate · **UI-state callbacks (didBecomeActive, didEnterBackground) are NOT forwarded through the adaptor — scenePhase handles those** · **process-level callbacks still fire** (didFinishLaunching, didRegisterForRemoteNotifications, applicationWillTerminate) · first-launch detection → `scene(_:willConnectTo:)` · scenes require `UIApplicationSceneManifest` in Info.plist (else UIKit falls back to AppDelegate-only).
+3. **Where work belongs:** **launch-once-before-UI** → `init()` of the `App` struct · **UI-visible setup** → root view `.onAppear` (or `.task` for async) · complex setup needing delegate methods → embed AppDelegate · **background work**: request background modes in Info.plist + `beginBackgroundTask(expirationHandler:)` for extra time — mind system limits/battery (links to the Android WorkManager section's philosophy: constraints, quotas, honest degradation) · on `.inactive`: pause sensitive operations/animations, save transient data · on `.background`: save persistent state, release resources, stop location (**system may kill you after**) · on `.active` return: refresh, resume.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -444,6 +452,7 @@ Three surfaces: **in-app property animations** (Compose/Views) · **cross-fragme
 - Flutter animations: https://docs.flutter.dev/ui/animations · AnimationController: https://api.flutter.dev/flutter/animation/AnimationController-class.html
 - SwiftUI accessibility: https://developer.apple.com/documentation/swiftui/view/accessibilitylabel(_:)
 - Predictive back animations: https://developer.android.com/guide/navigation/custom-back/support-animations · Views version: https://developer.android.com/guide/navigation/custom-back/support-animations-views
+- scenePhase: https://developer.apple.com/documentation/swiftui/scenephase
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

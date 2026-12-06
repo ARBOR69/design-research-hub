@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.24"
+  version: "3.25"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -351,6 +351,14 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 2. **The rules:** **avoid deep nesting** — `.page:has(.section .container .row .col .card .badge)` traverses huge subtrees; prefer shallow/child relations (`.card:has(> .badge)`) · **pseudo-elements (`::before/::after`) are not valid inside `:has()`** (spec prevents styling-dependency cycles) · **progressive enhancement**: wrap enhanced styles in `@supports selector(:has(*))` and keep a JS-class fallback only where you still need one (or drop the JS classes entirely where :has suffices) · other high-value uses: content-driven layout (`.blog:has(.wide-figure)`), nav state (`.nav-item:has(.active)`), gallery selection, `:has()` + `:not()` chains for variant logic — all replacing "add a modifier class for every DOM condition" JS.
 3. **When it's the wrong tool:** high-frequency runtime toggles where a class from JS is cheaper than restyle cascades · anything needing `::before/::after` detection · deep arbitrary-depth queries (rewrite markup/state representation instead).
 
+### Dialog focus (the five-rule contract, native first)
+
+**The contract:** ① focus moves into the dialog on open · ② Tab/Shift+Tab cycle within, **never escape** · ③ **Escape always closes** (standard modal — no exceptions, no confirmation; part of 2.1.2's escape hatch) · ④ closing **returns focus to the opener** · ⑤ accessible name + dialog role so SRs announce it · everything outside must be **inert** — native `<dialog>` does this with zero JS.
+
+1. **Native first:** **`<dialog>` + `showModal()`** (makes rest of page inert, moves focus in, Escape closes; modern browsers return focus — **test in browsers you support rather than assuming**) · **`show()` is NOT modal** (aria-modal false, not top layer, no Escape — use for non-modal, or Popover API) · **don't put `tabindex` on `<dialog>` itself** (container, not a control) · custom `<div role="dialog">` fallback: **`inert` on background content** (Baseline 2026 — replaces the old `aria-hidden` + manual tabindex juggling that caused so many focus bugs) + move focus yourself + handle Escape · `closedby` for light-dismiss exists but support is still settling — test · **`aria-modal="true"` tells AT it's modal but does NOT create a trap** (common audit misconception).
+2. **Starting focus (pick on purpose):** APG default = **first focusable element** · exceptions: dialog leading with semantic content (list/table) → focus a static element at the start carrying `tabindex="-1"` · **long dialog → focus the title** (don't land halfway down a scrolled panel) · destructive confirm → the **safest** button, not the destructive one · a correct manual trap wraps last→first and first→last on Tab/Shift+Tab (code pattern in source).
+3. **The edge cases that still bite:** **dynamically injected content** changes the focusable set mid-session · **nested dialogs** — each layer traps independently; closing the top restores focus **to its opener inside the layer beneath**, not the original page trigger · trigger deleted while dialog open → return focus to the **next logical place** (list/following row) · always a **visible close button** alongside Escape · trap doesn't violate 2.1.2 (focus *can* leave via Escape — that's the point) · 2.4.3 Focus Order (A) covers the transfer; 2.4.11 Focus Not Obscured (AA, WCAG 2.2) usually passes free because modals take focus · **non-blocking UI must not trap** — use `show()`/popover for tooltips/disclosures.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -439,6 +447,7 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 - OWASP WebSocket: https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html
 - useEffect: https://react.dev/reference/react/useEffect · You Might Not Need an Effect: https://react.dev/learn/you-might-not-need-an-effect
 - MDN :has(): https://developer.mozilla.org/en-US/docs/Web/CSS/:has · web.dev :has(): https://web.dev/articles/has
+- APG dialog: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ · MDN dialog: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

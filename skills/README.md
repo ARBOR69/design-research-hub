@@ -72,6 +72,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.24 deepening (round 35):** CSS :has() (relational pseudo-class, form-validation pattern, nesting rules) · predictive back animations (progress flows, seekable Views recipe, cross-activity) · dashboard design (inverted pyramid, KPI anatomy, data-ink) · loading indicators (decision table, skeleton honesty, 8 s timeout) · workshops (stage scoping, remote discipline, convergence) · Dev Mode workflow (Ready-for-dev loop, annotations, seat math) · memory vs RAG (gut check, start-with rules, PoisonedRAG).
 
+**v3.25 deepening (round 36):** dialog focus (five-rule contract, native showModal, nested edge cases) · scenePhase (three states, per-scene granularity, adaptor gaps) · tooltips (delay/skip-delay, 1.4.13 contract, never essentials) · animation & INP (three-phase pipeline, long-task diet, yield discipline) · usability test report (six sections, three-rater severity, clips over decks) · token naming (decision grammar, tier rules, glossary governance) · GenAI observability (span tree, spec churn, never span streams).
+
 ## Index
 
 | Skill | Audience | One-line scope |

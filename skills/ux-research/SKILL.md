@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.24"
+  version: "3.25"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -353,6 +353,14 @@ Home environments bring **uncontrolled variables**: interruptions, second screen
 2. **Remote/hybrid discipline (the 2026 default):** max **3–4 h** remote (split a full-day into two half-days on consecutive days) · **breakout rooms aggressively** — pairs/trios beat full-group discussion; 10–15 min exercises then reconvene · **templates sent 24 h before** (familiarity with tool *and* structure — don't waste 20 min setting up the canvas live; pre-build the board the day before with activities and timers ready) · **time-box every activity visibly** (shared countdown; zero = ends) · **separate facilitator from participants** (facilitator contributes no ideas — runs time, prompts, manages artifacts, energy; **co-facilitator handles chat/breakouts** while lead runs the activity) · frequent 5-minute breaks (Zoom fatigue) · silent voting first — **no discussion until votes are placed** (loudest-voice anchoring) · AI assist (sticky clustering, real-time transcription, on-the-fly prototypes) now matches in-person quality on most dimensions — **exceptions: physical prototyping and social energy** (optimize for the room when the calendar allows) · one whiteboard tool — **templates and team familiarity beat feature parity**.
 3. **Convergence & close:** **dot voting** (3–5 dots each) on strategies/problem definitions → tally → discuss top-voted · **end with concrete next steps**: who refines the prototype · who runs follow-up research · timeline · **what decision, by when** · summarize insights/HMWs/ideas/prototype feedback · **check in one week later** that next steps progressed · prep checklist: research packaged · templates ready · timer visible · roles assigned (facilitator/scribe/timekeeper).
 
+### Usability test reports (three severe issues first, rated by three people)
+
+**A report that gets acted on leads with the three most severe issues** — each with finding, evidence (count out of five, **timestamped quote**, clip), a **0–4 severity agreed by three people**, and a proposed action · then what worked, a backlog table, a **two-minute executive version tying each issue to the metric it threatens**, and a **retest plan + insights log** carrying findings into the next round.
+
+1. **The six sections (template):** **① Summary** (what was tested, with whom, the decision it feeds, verdict in one sentence — 3 lines) · **② Top three issues** (finding/evidence/severity/action — half a page) · **③ What worked** (3–5 bullets — **so nobody redesigns what's already right**) · **④ Backlog** (every other issue: finding, count, severity, owner, action — one table) · **⑤ Method & limits** (participants, format, tasks, **what the study cannot tell you** — 4–6 lines) · **⑥ Next round** (retest plan, open questions) · full form adds executive summary, goals, methodology, findings by severity, recommendations, appendix (clips/transcripts) · every finding rewritten as **Behavior → Impact → Recommendation**: *"Users clicked the wrong button"* becomes *"65% clicked Cancel instead of Submit — identical visual weight — 40% checkout drop-off. Recommendation: increase primary CTA contrast/size."*
+2. **Severity discipline (Nielsen 0–4):** **0** not a problem (leave out) · **1** cosmetic (backlog, if time) · **2** minor (backlog, low) · **3** major (top issues / high-priority backlog) · **4** catastrophe (**fix before release**) · NN/g's clustering scale maps: Critical (blocks, most users) / Major (slows significantly, many users) / Minor (friction, workaround exists) / Cosmetic (polish) · **never rate alone** — *"severity ratings from a single evaluator are too unreliable to be trusted"*; the **mean of three evaluators is satisfactory** — PM + designer + an engineer who watched sessions rate **privately, then average** · where ratings differ by **≥2 points, discuss** — the disagreement usually means **the finding is written too vaguely**.
+3. **Synthesis mechanics:** **issue inventory** (every issue × participant × task × severity) → **cluster by root problem** → rate → recommend → prioritize by severity × effort · **synthesize during, not after** (patterns emerge by session 4–5) · data-availability rule: state evidence gaps explicitly · **track fixes**: every critical issue gets an **owner and date** · **re-test after fixes** (verify the fix, check nothing new broke) · distribution failure modes: **skipping severity scoring** (everything equal → no prioritization) · **reports no one reads** — **highlight clips and live walkthroughs beat 80-page decks** (pair written report with clips) · the carry-forward loop: backlog table + insights log feed the next study's brief.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -441,6 +449,7 @@ Home environments bring **uncontrolled variables**: interruptions, second screen
 - NN/g remote testing: https://www.nngroup.com/articles/remote-usability-testing/ · think-aloud: https://www.nngroup.com/articles/thinking-aloud-the-101/
 - NN/g maturity: https://www.nngroup.com/articles/ux-maturity-model/ · living system: https://www.nngroup.com/articles/ux-maturity-living-system/
 - NN/g workshop facilitation: https://www.nngroup.com/articles/facilitating-a-workshop/ · design thinking: https://www.interaction-design.org/literature/topics/design-thinking
+- severity ratings: https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/ · reporting: https://www.nngroup.com/articles/which-ux-research-methods/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
