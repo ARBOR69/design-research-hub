@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.7"
+  version: "3.8"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -207,6 +207,15 @@ E2E proves the user's path through *your* front and back end — not third parti
 3. **Backpressure (nobody plans it):** server writes faster than client reads → bounded per-connection queues; **drop stale / disconnect-on-overflow** (safe for SSE — client reconnects and replays) or **coalesce to latest snapshot** for state feeds · browser WebSocket: watch `bufferedAmount` before send (`send()` never blocks or refuses; WebSocketStream still experimental) · SSE server side: Node `write()` returning false + `'drain'` is real backpressure — a slow mobile client must not OOM you.
 4. **Migration costs:** SSE→WS loses auto-reconnect/Last-Event-ID (rebuild as sequence numbers + resume handshake) and turns POSTs into message types; WS→SSE splits into downstream events + upstream endpoints (handle POST/event ordering via returned event id; binary → base64 or separate download). **Move the whole feature, not half of it.**
 
+### Web components (framework-agnostic pieces, hybrid by default)
+
+Four W3C standards — Custom Elements, Shadow DOM, Templates, ES Modules — now fully supported everywhere (~98.7%); **Declarative Shadow DOM** (since FF 123/Feb 2024, Safari early 2025) killed the SSR gap: server emits `<template shadowrootmode="open">`, parsed and painted before any JS (no blank shells, no hydration CLS). **98.7% support + 78% of enterprise devs evaluating/deploying** — the practical answer to "UI that works across React/Vue/Angular/vanilla."
+
+1. **Where they win:** multi-framework/multi-stack design systems (Adobe Spectrum, SAP UI5, ING Lion — one button serves React + Angular + plain HTML) · **embeddable third-party widgets** (payments/chat/dashboards — Shadow DOM blocks hostile host CSS both ways, no iframes) · micro-frontends shared component layer (no Module Federation) · CMS-driven sites without bundling a framework · migration is incremental: **start with leaf components** (buttons/icons/badges), coexist with the framework, climb the complexity ladder.
+2. **Where they lose:** a whole state-heavy SPA — routing, state, mature SSR, testing ecosystem = you build it yourself (framework-as-library) · don't rebuild app shells in raw DOM APIs · hybrid mindset: **framework for the app, custom elements for cross-platform/isolated pieces.**
+3. **Interop rules:** React ≤18 passed everything as attributes (objects/listeners needed ref hacks) — **React 19+ assigns properties when the property exists on the instance, else attribute; `on*` props become listeners** (passes Custom Elements Everywhere; declare JSX tag types in TS; undefined-at-render tags still take attributes — fine for primitives, loses objects/functions) · Vue 3.4+, Angular 6+, Svelte first-class · event listeners must be native CustomEvents.
+4. **Shadow DOM pragmatics:** **custom properties pierce the boundary** (theming just works) · `::part()` for controlled external styling · constructable stylesheets for shared styles · global CSS/resets/utility classes **do not get in** — budget styling time for states (same lesson as headless) · **the converged 2026 pattern: Shadow DOM for leaf components** (buttons/inputs/cards), **light DOM for layout/composition** where inheritance helps · ElementInternals (forms participation) everywhere · scoped registries (two versions of one tag) in all engines since FF 159 (10/27/2026) · **customized built-ins (`is=`) dead** — Safari won't implement; extend via custom elements instead · RSC sharp edges: elements upgrade after streamed HTML (FOUC/unupgraded window) — no guidance yet on DSD+RSC; watch tooling (Lit SSR still experimental) · a11y keyboard patterns are still yours inside shadow roots.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -278,6 +287,7 @@ E2E proves the user's path through *your* front and back end — not third parti
 - MDN cascade layers: https://developer.mozilla.org/en-US/docs/Web/CSS/@layer · MDN @scope: https://developer.mozilla.org/en-US/docs/Web/CSS/@scope
 - Playwright best practices: https://playwright.dev/docs/best-practices · Web-first assertions: https://playwright.dev/docs/test-assertions
 - MDN EventSource: https://developer.mozilla.org/en-US/docs/Web/API/EventSource · MDN WebSocket: https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+- web.dev web components: https://web.dev/articles/web-components · Declarative Shadow DOM: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Declarative_shadow_DOM
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

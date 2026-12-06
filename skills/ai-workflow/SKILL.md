@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.7"
+  version: "3.8"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -210,6 +210,15 @@ Streaming is a **communication strategy**, not an optimization: partial output r
 3. **Barge-in (sub-200 ms):** keep listening with **echo cancellation**; on interrupt: **flush TTS buffer <60 ms** (stopping *new* generation leaves 2–3 s of buffered audio playing over the caller — the classic bug) + cancel LLM in <40 ms + **drop unspoken part from history** (the model must know what the person actually heard) · **audio ducking −24 dB, don't stop the stream** · collision: truncate to clause boundary, **never half-speak a sensitive numeral** (OTP codes) · 0–300 ms after TTS start = impatience → privilege user audio · context recovery: interrupted after email confirmation → don't re-ask · allow barge-in on confirmations/lists/help, disable only during critical compliance statements · false-barge-in/collision rate target <2%.
 4. **Confirmation & repair:** **explicit yes/no + short summary** for payments/bookings/PII; **implicit confirmation** for low-risk by embedding the slot ("Playing Lofi Focus on Spotify") · **read critical data back** (IDs, amounts, dates) before acting · repair types: ASR acoustic ("'Paris' or 'Perris'?") vs NLU semantic ("transfer funds or check balance?") vs missing slot · **one question per turn**, confirm the final composite before execution · escape hatches: "start over / help / agent" always · cues at turn boundaries <150 ms (longer masks first phonemes) · metrics: task success, turns/task, correction rate, barge-in rate, abandonment, WER, p50/p95/p99 latency · log: ASR+NLU hypotheses with confidence, policy action, barge-in events, outcome (pseudonymous ids) · test with **50 hard sentences per language** (numbers, dates, local separators, acronyms) × blind listening panel.
 
+### Sampling parameters & determinism (temperature, top-p, seed — the honest version)
+
+**Identical inputs do not guarantee identical outputs — even at temperature 0 with a fixed seed.** Four breakers: GPU floating-point non-associativity (batch-variant kernels), MoE routing depending on batch composition, dynamic batching (your result shifts with *other people's* traffic), provider-side infra changes. Anthropic's own words: temperature 0 "**never guaranteed identical outputs**"; OpenAI's spec marks seed `deprecated: true, "best effort"`.
+
+1. **The knobs:** **temperature** scales scores, never *computes* them — 0 = greedy/near-deterministic, **not a guarantee** · **top-p (nucleus)** = smallest token set covering p of the mass (0.9 = core 90%) — leave at default; lower for controlled creativity instead of cranking temperature · **top-k** = hard cap (use when the framework/model family expects it; often combined: top-k trims tail, top-p refines) · **seed** fixes the RNG — at temp 0 there's no random draw left to fix, and seed never touches kernel summation order; above 0 it repeats dice rolls on scores that may still move with the batch · **control ONE of temperature/top-p, leave the other default** (changing both = uninterpretable interactions).
+2. **Per-workload defaults:** classification/extraction **0.0–0.2, top_p 1.0, tiny max_tokens** · code **0.0–0.3** · RAG/factual **0.1–0.5** (lower randomness may reduce hallucination) · chat **0.5–0.8** · brainstorm **0.7–1.2** · creative writing **0.8–1.3** · >1.0 = experimental, never production agents · **reasoning-era exception: many new models reject the knobs** — Anthropic (Opus 4.7+/API 2026-10-21): non-default temperature/top_p/top_k → **400** (SDK may not even define the field); OpenAI reasoning models: temperature/top_p unsupported unless effort="none" (some models have no "none") · check your exact model before assuming a control exists — config can say 0, request succeeds, **setting is ignored**.
+3. **The determinism ladder (what actually works):** **hosted:** pin **model version** + reasoning effort + prompt version (the real levers) · seed where offered + record `system_fingerprint` (change = backend changed) · **self-hosted:** `VLLM_BATCH_INVARIANT=1` (beta, Ampere+, validated model list; output independent of batch size/order) or SGLang `--enable-deterministic-inference` (seed 42; +~34% latency) — **same hardware + same engine version only** (every upgrade = new baseline) · deterministic mode **repeats wrong outputs too** and one prompt line still moves the answer far · run deterministic profiles for audits/evals, accept non-determinism live — but then **the two setups can disagree**: never eval in one mode and ship the other undocumented.
+4. **Operating rules:** document temperature/top_p/seed **per workflow step** (tool calls/deterministic · analysis moderate · creative high) · pin model version alongside (version pinning > seed pinning for audited agents) · fixed test dataset + eval pipeline so sampling drift surfaces *before* clients see it · deterministic profile for everything structured (routing, extraction, tool-forcing) · treat "reproducible" claims from any provider as **best-effort with a ceiling**, and design tests for near-determinism (tolerance on output shape, not byte equality).
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -283,6 +292,7 @@ Streaming is a **communication strategy**, not an optimization: partial output r
 - Anthropic model deprecations: https://docs.anthropic.com/en/docs/about-claude/model-deprecations · OpenAI deprecations: https://platform.openai.com/docs/deprecations
 - OpenAI fine-tuning: https://platform.openai.com/docs/guides/fine-tuning · LoRA: https://arxiv.org/abs/2106.09685
 - Conversation design (Google): https://developers.google.com/assistant/conversational/design · Alexa voice design: https://developer.amazon.com/en-US/docs/alexa/alexa-design-system/voice-design.html
+- OpenAI temperature: https://platform.openai.com/docs/api-reference/chat/create#chat-create-temperature · vLLM determinism: https://docs.vllm.ai/en/latest/design/deterministic-inference.html
 
 ## Deep reference
 

@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.7"
+  version: "3.8"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -203,6 +203,15 @@ A systematic inspection — evaluators judge the interface against usability pri
 3. **Severity scale (0–4), from frequency × impact × persistence (+ market impact):** **0** not a usability problem (genuine disagreement — keep it, don't force consensus) · **1** cosmetic — fix only with spare time · **2** minor — low priority · **3** major — high priority · **4** catastrophe — **must fix before release** · frequency = how many users hit it · impact = how hard to overcome (blocked? lost data?) · persistence = one-time learning curve vs recurring obstacle · ordinal, not arithmetic: frequent+high-impact+persistent → 4; strong on one factor only (high impact, rare) → 2–3 · expectation-setting: minor items dominate (case studies: 59 major vs 152 minor) → 4s and 3s first, 1–2s to backlog.
 4. **Limits to state honestly:** evaluators are not users (they *guess* at confusion) · domain problems slip past non-experts · needs stay hidden (screens show problems, not wants) · heuristic violations can be deliberate trade-offs — test with users before keeping · **accessibility sits outside** (run WCAG checks separately) · supplement with domain-specific sets (cognitive engineering, medical-device safety) · output = prioritized defect list for user testing, not a substitute for it.
 
+### A/B testing (when it's the right tool, and when it isn't)
+
+**Analytics tells you *what*; experiments tell you *why*.** Behavioral data chooses what to test and supplies the metrics — only a randomized experiment gives the causal answer, then analytics tracks whether the effect lasts. Running A/B on everything is not rigor; it's a way to ship nothing for a quarter.
+
+1. **Use an experiment when:** you need a **causal** claim about a change you control · the change is **reversible and parallel-runnable** · you have a **pre-registered primary metric** + guardrails · traffic is large enough for the effect you care about (small effects × small n = noise you'll act on anyway) · **don't** run one when: the change is one-way (pricing, rebrands — hard to unwind), sample is tiny (ship it, measure before/after with humility), the decision is already made (test theater), or you'd need 6 months for significance (change the design, not the p-value).
+2. **Design hygiene:** define the hypothesis *before* looking ("moving X will lift Y because Z") · **randomize at the right unit** — user-level for account experiences, session-level can leak (same user in both arms) · guardrail metrics chosen up front (latency, opt-outs, revenue-per-user) so a winning primary can't hide a bleeding guardrail · **run full weeks** (day-of-week mix distorts) and to a pre-set horizon, not until p<0.05 · peeking = false positives (sequential tests or fixed horizon — decide which) · **SRM check** (sample ratio mismatch = broken randomization, discard) · CUPED for variance reduction on pre-period covariates (same traffic, tighter intervals) · segment cuts pre-registered or corrected — 50 slices × 5% = ~2 false "wins" per test.
+3. **Readout discipline:** report **effect size + CI**, not just significance ("+1.2% [−0.3, +2.7]" = no decision, whatever p says) · **absence of evidence ≠ evidence of absence** — an underpowered null is not a "no effect" conclusion · check the **pre-period trend parallel** (difference-in-differences sanity) · novelty/primacy effects: hold long enough to see the second week · **heterogeneous effects**: a flat average can hide "+8% for new users, −6% for power users" — decide whether *that* product decision changes · document what you'll do for each outcome *before* launch (ship / iterate / kill) — prevents post-hoc storytelling.
+4. **When n can't come:** quasi-experimental designs (diff-in-diff, synthetic control) for one-off changes · **benchmarking + heuristic evaluation + usability tests** answer most UX questions at n=5–40 without waiting for traffic · the honest stack: **usability test to find problems → experiment to validate the fix at scale → analytics to watch decay.**
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -274,6 +283,7 @@ A systematic inspection — evaluators judge the interface against usability pri
 - NN/g F-pattern: https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/ · NN/g eye tracking: https://www.nngroup.com/articles/eye-tracking-101/
 - Amplitude retention: https://amplitude.com/blog/retention-analysis · Mixpanel cohort reports: https://mixpanel.com/blog/cohort-analysis/
 - NN/g severity ratings: https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/ · Nielsen heuristics: https://www.nngroup.com/articles/ten-usability-heuristics/
+- Optimizely stats: https://www.optimizely.com/optimization-glossary/statistical-significance/ · CUPED: https://exp-platform.com/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

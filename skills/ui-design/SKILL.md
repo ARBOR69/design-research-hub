@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.7"
+  version: "3.8"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -195,6 +195,15 @@ One grid, four sizes, one stroke weight — consistency beats shape genius.
 3. **Zero results = recovery screen, not an apology:** repeat the query *and where it searched* ("No invoices matching INV-42 in Acme account") · active filter chips with one-click remove + **"Remove 'Linen' to see 12 results"** (single most-likely fix) · widen the search area · suggest related categories/alternative queries/personalized items + **route to a human** (spelling suggestions only when confident — a wrong "Did you mean" is worse than none) · diagnose the cause first: doesn't exist / not indexed yet ("updating…" note) / **different words** (synonyms from search logs) / filter-combination can't connect (56% of sites fail combined-filter searches per Baymard 2026) / wrong area / forgotten filter · **over-filtering vs bad-indexing are different problems** — segment zero-results by filter-active.
 4. **Metrics:** **zero-results rate >5% = problem** (target <3% on filtered pages; >10% = filter logic creating dead ends) · **null query** (typed then cleared) → autocomplete problems · **re-query within 30 s** → first search missed intent · **refinement rate >40–50%** → ranking can't do the job alone · **high-result-no-click queries are worse than zero** (400 results, no engagement = buried or absent, dashboard looks healthy) · cursor-based pagination for changing result sets; approximate counts ("10,000+") fine when expensive.
 
+### Responsive layout (content-first breakpoints, container queries)
+
+**Mobile-first:** start with single-column base styles (no media query), add complexity upward — if CSS fails, source order still reads correctly. **HTML source order = mobile priority**; desktop rearranges (sidebar promoted, secondary moved) without reordering the DOM.
+
+1. **Breakpoints where content breaks, not at device widths:** resize gradually, note where each layout feels cramped (~360/768/1024/1440 starting points — your layout defines them) · test **portrait AND landscape** as distinct contexts · fluid primitives cover most needs: `min(100% − 2rem, 72rem)` gutters, `clamp()` type/spacing (with readable minimums, check 200% zoom), **`repeat(auto-fit, minmax(min(100%, 17rem), 1fr))`** — available width picks column count, zero media queries (`min()` inside prevents overflow; `min-inline-size: 0` lets grid items shrink) · media queries only for **genuine composition changes** (sidebar beside main once both fit; nav row vs column) — never `display:none` content you couldn't justify on mobile (it still downloads).
+2. **Container queries for components:** a card in a narrow sidebar ≠ the same card in a hero — **viewport queries can't tell contexts apart** · `container-type: inline-size` + `@container` on the parent: component adapts wherever it's dropped, no JS · rule of thumb: **media = page-level (nav, grid, global spacing); container = component-level (cards, widgets, form layouts)**; both when a component needs each · single-column baseline degrades gracefully where unsupported.
+3. **Layout patterns:** CSS Grid = 2-D (named `grid-template-areas` reassigns regions across breakpoints — editorial hierarchy in CSS, not DOM moves) · Flexbox = 1-D wrapping flows (links wrap naturally before reaching for a hamburger; a disclosure needs a real button + accurate expanded state + keyboard support — **never a CSS-only hamburger that can't open by keyboard, never visually-hidden links still in tab order**) · **data tables → named scroll region** (`max-inline-size:100%; overflow:auto` + focusable region + caption/scope) only when genuinely tabular; independent features → card stacks (labelled values per row) · charts: container queries **switch chart type** (bar → number card) rather than squeeze · **e-commerce**: product image prioritized at every breakpoint, buy button **fixed to viewport bottom** on mobile, filters → full-screen overlay/bottom sheet · dashboards: sidebar ladder — 1280+ expanded (user collapsible, persists) · 1024–1279 rail/saved state, overlay when expanded · 768–1023 rail or off-canvas + top bar · **<768 hidden (drawer/tabs/sheet)** — iPad portrait ~820 with 240px sidebar leaves <600px content → rail; **Split View can shrink to ~320 = phone rules on a tablet** · dual panels: right panel 280–360px closable, content keeps ≥640px at 1280.
+4. **Verification:** gradual resize for cramped points · narrow viewport + **200% text zoom** (nothing clipped) · keyboard through links/controls/scrollable tables with visible focus · headings/form labels/table headers still meaningful after reflow · keep zoom available (no `user-scalable=no`) · fixed-width containers at arbitrary breakpoints = dead zones → fluid max-width + auto margins; vw fonts without clamp minimum = unreadable text.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -269,6 +278,7 @@ One grid, four sizes, one stroke weight — consistency beats shape genius.
 - WAI-ARIA icon naming: https://www.w3.org/WAI/ARIA/apg/patterns/ · SVG accessibility mappings: https://www.w3.org/TR/svg-aam-1.1/
 - USWDS data viz: https://designsystem.digital.gov/data-visualization/ · ColorBrewer: https://colorbrewer2.org/
 - ARIA combobox pattern: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/ · Baymard search: https://baymard.com/blog/site-search
+- MDN container queries: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries · web.dev responsive design: https://web.dev/articles/responsive-web-design-basics
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.7"
+  version: "3.8"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -214,6 +214,15 @@ Frame budget = **16.67 ms @60 fps** (keep main-thread work under ~10 ms for head
 3. **Staggered entrances:** translateY + opacity, **30–60 ms per item**, **cap at 5–6 items** (item 7+ appears with item 6 — 20 items × 50 ms = users waiting on content they can see loading), **total ≤ 500 ms** · distance→duration: <100 px 150–200 ms · 100–300 px 200–300 · 300–500 px 300–400 · full-screen 400–500 (`duration = base + distance × factor`) · **entrance = ease-out, exit = ease-in** · **one or two animated elements per page** (hero + primary content) — "everything fades and slides in" compounds: fifth element finishes at 800 ms on a page the user navigated *to* · interactions 100–300 ms, transitions 200–400, **never >500 ms for user-triggered** (under 100 = glitchy, over 400 = fighting the user).
 4. **When to snap:** tiny changes (a border, a count) · user moving fast (rapid filtering — batch to the end state) · dense lists where every element performing a journey = noise · instant = a legitimate design choice; use motion **where readers need to track where objects went**, give the layout a visible path instead of a cut · reduced-motion: entrances → instant visibility, keep *feedback* animations (press states communicate system response) · test at **1× speed with your own hands**, not DevTools slow-mo.
 
+### SVG path animation (draw, move, morph — and their traps)
+
+Three jobs, three mechanisms: **draw** (stroke dash trick) · **move along a path** (`offset-path`) · **morph** (interpolate `d`). Prefer stroke over fill animation (stroke composites; fill repaints — paint scales with surface area).
+
+1. **Draw-on:** `pathLength="1"` + `stroke-dasharray: 1 2` + animate `stroke-dashoffset` 1→0 · **why `1 2` not `1`**: dash 1/gap 1 with round caps paints a stray dot before the animation starts — gap 2 pushes the next dash past the end · `pathLength` avoids DOM measurement (`getTotalLength()` in a loop = style thrashing) · **multi-subpath `d` trap**: dash restarts at every `M` — subpaths draw *simultaneously* (short ones finish first); split into separate paths per `M` (relative `m` → absolute first) to draw in order · **filled icons**: keep `pathLength="1"`, trace outline with thin stroke, fade the fill in · staggered logo draws via per-path `--len` + `animation-delay` · wrap in `prefers-reduced-motion: no-preference`.
+2. **Move:** `offset-path: path("…")` + animate `offset-distance: 0%→100%` — compositor-only, dozens of elements fine · **`offset-rotate: auto` is the #1 forgotten property** (arrows/cars must face travel direction; `animateMotion` does the opposite by default — `rotate="auto"` opts in) · `offset-anchor` default = center rides the path (tip-piercing arrows need `50% 0%`) · **set `offset-distance: 0%` on the base element**, not only in keyframes (else the element jumps to 0,0 first) · `url(#path)` reference for old-Safari fallback · DevTools has a Motion Path inspector (Chrome 106+) · particles = same path + negative `animation-delay` + opacity ramp.
+3. **Morph:** browsers interpolate `d` by pairing numbers — **both shapes need the same commands in the same order** (same point counts) · **CSS `d: path()` = Chromium/Firefox only (Safari: shape stays put)** · **SMIL `<animate attributeName="d">` works everywhere incl. WebKit** (MDN: widely available — ignore "SMIL is deprecated" posts; but SMIL runs on the main thread → stutter when busy, vs CSS/WAAPI/Motion off-thread) · mismatched commands: CSS "jumps to the end", SMIL paints nothing, **Motion warns *nothing* and silently writes garbage shapes** (L→H/V ran "successfully" in prod) · **optimizer trap**: SVGO rewriting `L`→`H/V` breaks a matched pair at build time · genuinely different shapes → Flubber-style path mixer or Motion's native `d` (works in WebKit when written from JS) · keep morph paths **<20 nodes** (complex = slow).
+4. **Tool choice:** CSS/WAAPI/Motion for transform+opacity = S-tier GPU · GSAP (~40 KB) earns its place for multi-shape morph timelines, physics easing, ScrollTrigger choreography; anime.js ~15 KB middle ground · JS "animates on main thread even when composited" — prefer CSS when the timeline fits · Motion exposes `pathLength/pathSpacing/pathOffset` motion-values for dash control · reduced-motion: `animation: none; stroke-dashoffset: 0` (show finished state).
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -284,6 +293,7 @@ Frame budget = **16.67 ms @60 fps** (keep main-thread work under ~10 ms for head
 - web.dev compositor: https://web.dev/articles/stick-to-the-compositor-only-properties-and-manage-memory · Chrome Performance panel: https://developer.chrome.com/docs/devtools/performance
 - W3C 2.3.1 flashes: https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html
 - FLIP (Paul Lewis): https://aerotwist.com/blog/flip-your-animations/ · Motion layout animations: https://motion.dev/docs/react-layout-animations
+- CSS offset-path: https://developer.mozilla.org/en-US/docs/Web/CSS/offset-path · Motion SVG: https://motion.dev/docs/svg-animation
 
 ## Deep reference
 

@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.7"
+  version: "3.8"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -187,6 +187,15 @@ Headless = **behavior + a11y + state machine, zero CSS**. You own portals, z-ind
 3. **The failure catalog:** portal behind the page (missing z-index *inside* the portal; ancestor `transform/filter/will-change` creates stacking contexts that trap it — one z-index scale for overlay layers, applied at the portal) · no `focus-visible` ring (a11y regression nobody catches in review) · **default-on ≠ free**: you still own labels (a Dialog without `Dialog.Title` fails SR semantics even from an "accessible" primitive), keyboard affordances, interaction tests · two libraries' focus/scroll systems fight when nested (Base Dialog inside React Aria Modal = dueling focus restoration) — never mix primitive layers in one subtree.
 4. **The CI gate:** three layers per primitive — **unit ARIA assertions** + **keyboard-driven interaction tests** + **axe in a real browser** · budget real styling time for open/hover/focus/selected states, not just rest.
 
+### Adoption telemetry (measure the system, don't survey it)
+
+**Adoption can only be reliably determined by automated measurement, not team surveys.** You cannot manually count thousands of class invocations — instrument, don't ask.
+
+1. **The metric set (effort × signal):** **token usage rate** (compliant token refs ÷ all visual values in code — regex script over JSX/HTML suffices; `bg-[#ff0000]`/inline hex = deviation) — *always collect, low effort, high signal* · **component coverage** (recurring patterns using the central library vs reimplemented locally — needs a catalog; worthwhile past ~10 components) · **active exceptions** (governance-record count — manual list, always collect) · **time-to-first-use of a new token** (publish→first productive use; shrinking = teams trust you) · **design-side adoption** (Pinterest FigStats: Gestalt layers ÷ total layers per frame, nightly Figma REST API run; only files edited in last 2 weeks, only "handoff" pages — Figma files are noisy) · **Figma coverage** (patterns present in *both* design and code) · accessibility pass rate · dependency freshness/version adoption (npm).
+2. **Reading the combinations:** high token usage + low component coverage = colors/spacing consistent but **components missing or hard to find** (each built individually) · **detachment/override rate** = diagnostic, not verdict — "if someone detaches, I want to know *why*": bug? missing feature? unexpected combination? (athenahealth) — high detachment on a component *designed* for customization = working as intended · per-team segmentation is mandatory (100% in the DS repo says nothing about the checkout team under deadline — averages are noise; separate values show where training is needed) · code adoption is **web-only** and **lags** (new components take time to reach designs *and* code) · track local-component paste-spread as a **cannibalization signal** — recurring local components = candidate for the official library.
+3. **The pipeline:** audit script (regex first — value is **repeatability**, not precision) → run in **CI on every merge** → time-series/JSON history → **simple dashboard: one number per team, one trend arrow, one comment on the biggest deviation** (detail confuses) · **flag PRs that drop token usage >2 points** in a repo (threshold: catches real regressions, ignores refactor noise) · drift detection: two components with >70% identical class lists at different paths = unintentional duplication → consolidation RFC · Figma: Library Analytics (components/styles/variables insertions, 30-day trends, top teams) + API → Tableau-style monthly review · Storybook: load frequency, VRT coverage, a11y results.
+4. **Act on it:** diagnostics (obvious component issues) → **outreach** (ask teams why) → tickets · deprecation rule: **<5% adoption in 6 months** or no longer meeting design/brand/a11y standards → deprecate with documented migration paths across Figma + code + docs · compare-libraries filter to watch v1→v2 migration and confirm old versions drain · **measure early** (before launch) · tie every metric to a business goal (adoption? consistency? debt?) · share broadly — the metrics *are* the funding case (Figma's own study: designers with a DS completed tasks **34% faster**).
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -256,6 +265,7 @@ Headless = **behavior + a11y + state machine, zero CSS**. You own portals, z-ind
 - Rollup preserveModules: https://rollupjs.org/configuration-options/output-preservemodules/ · package.json sideEffects: https://webpack.js.org/guides/tree-shaking/
 - Style Dictionary: https://amzn.github.io/style-dictionary/ · DTCG format: https://tr.designtokens.org/format/
 - Radix Primitives: https://www.radix-ui.com/primitives · Base UI: https://base-ui.com/react · React Aria: https://react-spectrum.adobe.com/react-aria/
+- Figma Library Analytics: https://help.figma.com/hc/en-us/articles/16105453146391 · Pinterest adoption: https://www.designsystems.com/how-pinterests-design-systems-team-measures-adoption/
 
 ## Deep reference
 

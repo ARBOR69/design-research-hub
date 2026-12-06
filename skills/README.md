@@ -38,6 +38,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.7 deepening (round 18):** real-time transport (SSE default with replay/backpressure, WebSocket only when bidirectional, proxy-buffer traps) · offline-first sync (atomic outbox+idempotency, tombstones/cursors, per-entity conflict policy) · search interfaces (facet counts and chips, zero-results recovery, search metrics) · list/FLIP animation (invert-play recipe, stagger caps, when to snap) · heuristic evaluation (3–5 independent evaluators, severity 0–4 after sessions) · headless components (Radix/Base UI/React Aria trade-offs, portal/z-index failures, CI a11y gates) · voice AI (p95 latency budgets, semantic turn detection, barge-in flush <60 ms).
 
+**v3.8 deepening (round 19):** web components (DSD SSR, React 19 interop, shadow/light hybrid) · home-screen widgets (Glance snapshot model, three update triggers, sizing math) · responsive layout (content-first breakpoints, container queries, sidebar ladder) · A/B testing (causal claims only, SRM/CUPED, when not to test) · SVG path animation (draw dash trick, offset-path rotation, morph command-matching) · adoption telemetry (token usage rate in CI, detachment diagnosis, deprecation thresholds) · sampling determinism (temp/top-p/seed honesty, batch-invariant inference).
+
 ## Index
 
 | Skill | Audience | One-line scope |

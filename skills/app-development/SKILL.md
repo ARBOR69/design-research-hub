@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.7"
+  version: "3.8"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -207,6 +207,14 @@ Four surfaces: **device** (secure storage, biometric step-up) · **network** (TL
 3. **Conflict policy — per entity, never per app:** **LWW** (settings/preferences only — silently discards concurrent field edits, clock skew) · **field-level merge** with base_version (title edit + due-date edit both survive; handles ~90% of business-app conflicts; true conflict = same field → per-field fallback rule) · **server-decides intents** ("reserve seat 14B" validated against current state) for money/inventory/bookings/permissions · **CRDT/OT** only for collaborative text/counters (deterministic convergence, high complexity) · **manual visible conflict** for legal/financial/clinical (two medication doses ≠ silent winner) · versions+base_versions must exist **from release one** — cannot be retrofitted onto already-synced data.
 4. **Rollout & honesty:** migrate feature-by-feature: local reads → outbox push → pull with cursors+tombstones → per-field rules + tests → sync-status UI → next feature · sync triggers: launch/foreground, after local write when online, connectivity-restore while open · **show sync state truthfully** ("3 changes waiting to upload" beats pretending) · chaos test matrix: airplane-mode mid-write · kill during sync · two devices both orders · **wrong device clock** · 500s every third request · 50k-record initial sync on throttled 3G.
 
+### Home-screen widgets (Jetpack Glance, snapshot-not-surface)
+
+A widget is a **static snapshot re-rendered on update, hosted in the launcher's process** — no live state, no Canvas, no custom fonts, hard cap on view count (long lists → `TransactionTooLargeException`). Glance = Compose-*style* API compiling to **RemoteViews** (its own composables only — mixing `material3` and `glance` imports is the classic first-compile failure).
+
+1. **Sizing:** grid cells (portrait ≈ `(73n−16)×(118m−16)` dp, landscape `(142n−15)×(66m−15)`) — design for **portrait widths × landscape heights** · `targetCellWidth/Height` (API 31+, wins over `minWidth/Height` fallback) + `min/maxResize*` bounds · quality tier wants resize to 2×1 and ≥two of {1×1, 2×2, 4×2, 4×4} · **design the smallest useful size first**, then what each bigger size adds · **`SizeMode.Responsive`** = prebuilt layouts per breakpoint (launcher switches instantly) — not `Single` (awkward stretch) or `Exact` (jumps on resize) · hierarchy via type scale + one big number/headline; **system fonts only** (character from size/weight/colour) · `GlanceTheme` + test light/dark (launcher background not under your control); `cornerRadius` = 12+ only (drawable fallback below).
+2. **The three update triggers:** **① data changed in app** → `updateAll(context)` after save (main path; re-runs `provideGlance` per instance) · **② user acted on widget** → `updateAppWidgetState { }` **then** `update(context, glanceId)` — **state write alone does not redraw** (easiest bug to forget) · **③ timer only for self-changing data** (weather/prices): `updatePeriodMillis` floor is **30 min and OEM-unreliable** — Google recommends ≤1/hour; anything finer = WorkManager (enqueue in `onEnabled`, cancel in `onDisabled`) · if data can change faster than refresh, ship a small refresh button · **stale content counts as low quality** ("yesterday's tasks" widget is worse than none) — intentional stale/empty/loading states required.
+3. **Constraints & plumbing:** `provideGlance` is suspend on the main thread — Room/DataStore reads OK, **never block on network** (fetch in worker, cache, update) · receiver callbacks (`onUpdate`) get only **10 s** (WorkManager job for `provideContent` ~10 min) — long work out of callbacks, manual `onUpdate` must call `super.onUpdate` · per-instance settings keyed by **widget ID** (two weather widgets = London + New York; one global pref is wrong) · configure activity: persist under widget ID → convert to GlanceId → initial `update()` → `RESULT_OK`; **Back = cancel, launcher must not keep a half-configured widget** (initial path skips `APPWIDGET_UPDATE`) · manifest needs receiver + `APPWIDGET_UPDATE` filter + provider XML (`initialLayout`, `description`, `previewLayout`) or it never appears in the picker · read only the smallest dataset; persistent storage only (instances get recreated).
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -282,6 +290,7 @@ Four surfaces: **device** (secure storage, biometric step-up) · **network** (TL
 - Play Integrity API: https://developer.android.com/google/play/integrity · OWASP MASVS: https://owasp.org/www-project-mobile-app-security/
 - Android architecture: https://developer.android.com/topic/architecture · Clean Architecture: https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html
 - Android offline-first: https://developer.android.com/topic/architecture/data-layer/offline-first · CRDTs: https://crdt.tech/
+- Jetpack Glance: https://developer.android.com/develop/ui/compose/glance · Widget quality: https://developer.android.com/develop/ui/views/appwidgets
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
