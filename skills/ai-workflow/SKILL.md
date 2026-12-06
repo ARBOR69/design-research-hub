@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.19"
+  version: "3.20"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -318,6 +318,14 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 4. **Layer 3 — classifiers & humans (alongside, never instead):** **input screening** (classifier on prompts + *all* retrieved/fetched context — regex misses indirect injection; model-trained filters catch what pattern filters don't; screening ≠ security boundary, log/flag/rate-limit) · **output screening** (policy score before user/downstream — catches leakage/exfil markup after the fact) · **action screening** for agents (evaluate proposed tool call against original user intent *without* feeding untrusted intermediate context) · **judge hygiene**: wrap judge input in the same nonce structure, **give the judge zero tools**, strict JSON, **fail closed** (free-text "ALL CLEAR" = rejection) · **quarantined vs privileged model**: quarantined model reads raw untrusted content → structured sanitized summary; **privileged model never sees raw text** and alone holds tools · **privileged-model pattern risk triad**: simultaneous access to (A) untrusted input (B) sensitive data (C) state-change/external-comm = per-action **human approval showing the exact rendered action, not a summary**; [A,B] or [A,C] = explicit residual-risk assessment · **read-only by default** for content-triggered tools, elevate to write only on explicit user gesture.
 5. **Test the boundaries:** harmless injections + instrumented tool substitutes, **including payloads with none of the screened keywords** · place indirect payloads **in the external channel being evaluated** (submitting as a user message tests a different boundary) · multi-language coverage (studies test models not your guardrails — treat as a reason to test *yours* in every supported language) · OWASP LLM01: string checks/semantic filters are *one* mitigation among permissions, validation, least privilege.
 
+### Tool calling at scale (15–20 cap, parameter errors dominate)
+
+**Accuracy collapses with tool count:** frontier ~**95–96% single-tool** → **85–91% at 5** → **65–78% at 20+** (BFCL-style benchmarks) · catastrophic case: calendar tasks **43% → 2%** expanding 4→51 tools across domains · **failure mix at scale: parameter mismatch ~38% + type coercion ~24% + missing arg ~12% = ~74% are *argument* problems** — wrong-tool only ~18%, hallucinated tool ~5% · **multi-call chains compound**: 90% per-call → 81% (2) → 73% (3) → 59% (5) → 35% (10) · token cost: **58 tool definitions ≈ 55,000 tokens** (every turn carries a short novel before the user speaks) · failure mode is subtle: **the model rarely says "I don't know which tool"** — it picks a plausible wrong tool or mashes parameters across schemas.
+
+1. **Sizing ladder:** **<15 tools: static inclusion, invest everything in description quality** (tokens affordable, selection easy) · **15–40: single-pass semantic retrieval** with hybrid scoring · **40+: layered routing** (intent classification → hybrid retrieval → **context-conditioned re-ranking** against current execution state, not just the original query) · **200+ across agents: tool-to-agent retrieval** in a shared embedding space (router LLM picks 5–10, executor works the reduced set) · research: adaptive shorter lists beat fixed — BoR agent **93.1% vs 87.1%** always-5 (widening to **76.8% vs 60.9%** on medium queries where gold is present but unranked-first); adaptive K≈2–7 beats K=50 at 7× less depth · **hybrid dense+sparse within the category** (API docs contain exact method/param/jargon — keyword beats embeddings alone) · **semantic covering attack**: overlapping generic descriptions eat all top-k slots with variations of one capability — retrieval returns five of the same thing.
+2. **Description quality (the <15-tool investment):** **canonical use cases** (concrete when-to-call, not just what-it-does) · **anti-examples** ("use X instead when…") · **preconditions/postconditions** · **failure modes** (out-of-range inputs, partial success, service down) · **kill near-duplicates**: `send_notification` vs `push_alert` with overlapping vague descriptions = reliable confusion, especially when the right choice hinges on differences nobody wrote down · description variance across teams over time is an underappreciated failure — audit the set like copy.
+3. **The programmatic backstop:** **validate arguments in code** — type checks, ranges, schema enforcement catch **the 74%**; never rely on the model alone · **retry-with-feedback**: feed the failure message back (frontier models fix their own errors; agents without retry leave **8–15%** of completions on the table) · pre-execution planning (sketch the full call sequence first, note dependencies/irreversibility) → fewer irreversible errors than tool-by-tool select-and-run · NESTFUL: even GPT-4o only **28%** on full dependent API sequences — selection is only one part of the problem · **benchmarks go stale**: BFCL V4 frozen Apr 2026, MCP-Atlas changed judge+budget mid-2026 (old scores incomparable) — cite with dates, re-run your own eval on your own toolset · your eval set = your real tools × your failure modes (parameter-heavy cases), run on every model/description change.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -403,6 +411,7 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 - llama.cpp quantization: https://github.com/ggml-org/llama.cpp/blob/master/examples/quantize/README.md · GGUF: https://huggingface.co/docs/hub/en/gguf
 - CoT faithfulness: https://arxiv.org/abs/2603.05167 · C²-Faith: https://arxiv.org/html/2603.05167
 - OWASP LLM01: https://genai.owasp.org/llm2026/llm012026-prompt-injection/ · injection cheat sheet: https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html
+- BFCL: https://gorilla.cs.berkeley.edu/leaderboard.html · tool selection: https://arxiv.org/html/2605.24660v1
 
 ## Deep reference
 

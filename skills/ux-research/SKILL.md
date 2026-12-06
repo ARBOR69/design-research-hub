@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.19"
+  version: "3.20"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -310,6 +310,15 @@ A critique is a **structured, collaborative conversation to improve a design aga
 3. **Frameworks (pick one):** **Like/Wish/Wonder** for generative feedback (like = specific + why; wish = desire not demand) · **What/Why/Improve** for evaluative (improve must be implementable without clarification) · weight categories: **objective** (measurable criteria — "4.48:1 fails AA 4.5:1" = non-negotiable) · **subjective-informed** (applied principle — "8 px breaks Gestalt proximity, 16 px clarifies" = strong weight) · pure preference = lowest · tag every item **severity × confidence** (Critical/High blocks approval · Major/High must-fix this iteration · Minor/Medium backlog · Suggestion/Low consider) — prevents a 90-minute derail · async comment template: link → observation → assessment (principle/goal) → suggestion → severity.
 4. **Close & cadence:** facilitator **reads back decisions** (what changes, why, priority: must-fix/should-fix/explore-later) + open questions with owner/due — capture live in a template (**decisions made, assumptions validated/invalidated, action items, owners, dates**), never reconstructed later · presenter reflects back **without defensive explanations** — acknowledgment + intent only · notes within **24 h** · prioritize leftovers with impact/effort (or RICE for long backlogs) · cadence: **weekly informal 30 min** (WIP, low stakes) · **bi-weekly formal 60 min** (pre-handoff, full structure) · **post-launch retrospective** (shipped vs analytics/usability data) · pitfalls: designing by committee · preference over user needs · critiquing too early (exploring) or too late (polishing) · no next steps · **desk crit** (1:1 quick) vs **team crit** vs **cross-team fresh eyes** vs **stakeholder review** (decision-focused) — match format to purpose.
 
+### Research repository (atomic insights, tags that compound)
+
+An **intelligence system**: every finding from every study tagged, cross-referenced, searchable — "what do we know about pricing transparency?" returns every relevant finding *with links to original evidence* · the compounding comes from the **connection layer**: an onboarding-friction insight from discovery linked to an evaluative insight on the same flow three months later **reveals a trend neither study shows alone**.
+
+1. **Record types (four linked tables, stable IDs):** **Study** (question, method, participant context, dates, limitations, owner, consent boundary, access level, review date — lets readers judge relevance) · **Evidence** (quote/observation/clip/task result — *supports a claim*) · **Atomic insight** (one bounded observation; atomic ≠ context-free — links back to study + evidence) · **Decision** (what was chosen, owner, rationale, evidence considered, conflicting evidence, constraints, review trigger, outcome evidence later) · IDs (`STU-024`, `EVD-118`, `INS-047`, `DEC-031`) survive title edits · **keep participant identity separate from searchable records** (consent/reuse boundary travels with the study) · start with **one table** until a few dozen studies + one maintainer — split into four linked types when reuse demands it.
+2. **The atomic insight schema:** statement (one qualified sentence) · observed behavior (what happened, *without* interpretation) · interpretation (what it may mean) · population & context · supporting evidence links · **contradictory evidence links (or "not assessed")** · confidence (low/med/high *with reason*) · limitations · **implication = a question or option, not an order** · owner + review date · status (provisional/active/superseded/archived).
+3. **Taxonomy:** **3–4 dimensions × 5–10 values each** (product area: onboarding/core/billing… · segment: new/power/churned… · method: discovery/usability/concept… · optional urgency) — tag **at synthesis time** (seconds per finding when the taxonomy is understood) · controlled vocabulary: journey uses the **agreed journey-map term**; segment describes **participant role, not persona assumption** · tag-adoption rules: existing tag if meaning covered → **collector tag** (emerging, scope unclear) → create controlled tag (name, definition, examples, exclusions, owner, date) → else free-text context · **governance**: lightweight approval to prevent proliferation; **review quarterly** (merge duplicates, retire unused, record redirects, promote/retain collector tags); **failed search terms → improvement backlog** · in doubt, simpler classification.
+4. **Activation (the part most repos skip):** three minimum standards for every insight — **evidence linked**, **tagged on all dimensions**, **standard format** (statement → evidence basis → product implication) · link insights to **decisions** (the repo's purpose is action, not archiving) · search must answer natural-language questions product teams actually ask · reuse across studies = the ROI; if nobody queries it, the record is dead weight (same rule as event taxonomies) · start simple (one table, one maintainer), grow on demonstrated reuse — a beautiful schema nobody fills is worse than a spreadsheet everyone does.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -393,6 +402,7 @@ A critique is a **structured, collaborative conversation to improve a design aga
 - NN/g complex applications: https://www.nngroup.com/articles/complex-application-design/
 - Snowplow schemas: https://docs.snowplow.io/docs/pipeline-components-and-destinations/iglu/common-architecture/ · Amplitude taxonomy: https://amplitude.com/blog/event-taxonomy
 - NN/g critique: https://www.nngroup.com/articles/ux-critique-format/ · like/wish/wonder: https://www.nngroup.com/articles/like-wish-wonder/
+- NN/g research repository: https://www.nngroup.com/articles/research-repository/ · Dovetail schemas: https://dovetail.com/blog/research-repository/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

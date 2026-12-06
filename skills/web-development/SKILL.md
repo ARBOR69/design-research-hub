@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.19"
+  version: "3.20"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -312,6 +312,14 @@ Two budget classes: **resource budgets** (JS ≤300 KB, images ≤500 KB, reques
 3. **Shadows:** `@layer` inside a shadow root affects only that root's internal cascade · **CSS custom properties are the bridge** — defined at document scope, they pierce the shadow boundary so components inherit your tokens while internals stay isolated.
 4. **Guards:** `!important` inverts layer order too (keep important-declarations minimal, in the last layer if unavoidable) · layer position fixed at first declaration — get the order list right early · some grouping properties **force `transform-style: flat`** (overflow≠visible, opacity<1, filter, clip-path, mask, isolation, mix-blend-mode, paint containment) — the classic "my 3D/layered thing went flat" hunt (same rule family as the 3D section) · migration: wrap vendor first, then your base, then components — verify with a specificity probe before/after.
 
+### Streaming & Suspense (shell first, boundaries independent)
+
+Server renders **progressive HTML chunks**: static parts (layouts, nav, fallbacks) go immediately; when an async Server Component resolves, React streams its HTML + inline scripts (one swaps the fallback, one carries payload for hydration) · each **`<Suspense>` boundary is an independent streaming point** — resolves and streams in any order, **without blocking each other** (parallel boundaries: total wait = slowest fetch, not the sum; sequential awaits = serial even inside Suspense).
+
+1. **Where to put boundaries:** **`loading.tsx`/`loading.js`** next to the page = auto-wraps the whole page (route-level navigation loading — the right tool when nothing meaningful renders until data resolves) · **explicit `<Suspense>` per async component** for granular reveal (fast/cached stats + medium activity + slow aggregation each get their own skeleton; nested boundaries = progressive disclosure: outer product skeleton → inner reviews skeleton) · **grouping rule: if a user would be confused seeing one piece without the other, same boundary** (header/body/footer together) · **maximize the static shell**: defer `params/searchParams/cookies()/headers()` and fetches **to the component that actually needs them** — awaiting any at the top of a layout/page makes everything below dynamic and unprerenderable · Suspense doesn't parallelize sequential awaits — put independent fetches in separate boundaries (or `Promise.all`).
+2. **Skeleton craft (the CLS contract):** fallbacks sent in the initial chunk — design them to **match final content dimensions** (same height/width as the real card grid) so the swap doesn't shift · **fixed or min-height containers around boundaries reserve space before content arrives** · skeletons give a *preview of the layout* (reduces perceived wait) but a wrong-sized one converts streaming into CLS — measure in DevTools/Analytics · skeletons mirror final content exactly (see error/empty states section for the state matrix).
+3. **The interaction with the cache layers:** streaming works with the four-layer model — streamed content still honors per-fetch `revalidate`/tags; `loading.tsx` covers the navigation window while the route's dynamic parts resolve · streaming + `updateTag` revalidation = shell stays stable while invalidated regions swap · keep auth-dependent streams behind the session check (streaming a protected shell then personalizing is fine; leaking protected fragments is not).
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -395,6 +403,7 @@ Two budget classes: **resource budgets** (JS ≤300 KB, images ≤500 KB, reques
 - Lighthouse CI: https://github.com/GoogleChrome/lighthouse-ci · web.dev vitals: https://web.dev/articles/vitals
 - MDN offline/background: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation
 - MDN @layer: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer · web.dev layers: https://web.dev/articles/css-cascade-layers
+- Next.js streaming: https://nextjs.org/docs/app/guides/streaming · React Suspense: https://react.dev/reference/react/Suspense
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

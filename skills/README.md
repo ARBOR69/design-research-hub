@@ -62,6 +62,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.19 deepening (round 30):** cascade layers (order before specificity, vendor layering, unlayered override) · Android vitals (threshold table, ANR anatomy, 28-day shadow, API automation) · carousels (engagement evidence, default-no, ARIA floor) · CSS 3D transforms (perspective/preserve-3d, the flattening hunt, vestibular guards) · design critique (brief-first, silent review, levels, severity×confidence) · handoff accuracy (Code Connect mapping, MCP study numbers, drift metrics) · prompt injection (threat map, nonce channels, least-privilege tools, judge hygiene).
 
+**v3.20 deepening (round 31):** streaming & Suspense (independent boundaries, static shell, skeleton CLS contract) · Compose state & UDF (hoist rules, ViewModel pipeline, side-effect menu) · grid vs Flex (one-axis test, named areas, subgrid decks) · hover on touch (media-query gating, 1.4.13, tap-bound reveals) · research repository (four record types, atomic insights, tag governance) · multi-brand theming (semantic-only rule, locked/exposed tokens, brand×mode axes) · tool calling (15–20 cap, 74% argument failures, description quality).
+
 ## Index
 
 | Skill | Audience | One-line scope |

@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.19"
+  version: "3.20"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -298,6 +298,15 @@ Goal = **shortest credible path to the first "aha"**, not the most thorough tour
 2. **Choose one when:** truly sequential story content · severe space constraints with no alternative · **tested and confirmed engagement** · a11y + perf standards are met · **product image galleries** (users explicitly expect to browse photos of one item) are the most defensible instance · mobile swipeable with **partial next-item peek** outperforms desktop-style carousels (the scroll-snap section's peek recipe) · Spotify's pattern: horizontally *scrollable* rows, user-controlled, never auto-advancing.
 3. **If you build it (the WCAG floor):** **never auto-rotate**; if stakeholders demand it: ≥5–7 s per slide, **visible pause button**, stop on hover *and* focus, and WCAG 2.2.2 fails without a pause mechanism · keyboard: arrows/Tab through slides+controls (2.1.1), visible focus on buttons/dots (2.4.7) · **ARIA minimums**: `role="region"` + `aria-label` + `aria-roledescription="carousel"` on container · `role="group"` + `aria-label="Slide N of M"` per slide · **non-visible slides `aria-hidden="true"` + hidden from a11y tree** · accessible names on every control ("Next slide", dots jump) · **aria-live="off" during auto-rotation, "polite" on manual navigation** · pause rotation on focus/hover; reduced motion → disable auto-rotation entirely · 44×44 px targets · test NVDA/VoiceOver/JAWS (announced as carousel, position known, nav without visuals) · **performance**: transitions must use `transform` not `left/top/margin` (autoplay + layout shifts = **unbounded CLS**); avoid legacy sliders (OwlCarousel unmaintained+XSS, slick stale — evaluate Embla) · long tasks >50 ms from slider libs → replace with scroll-snap (native, per the snap section).
 
+### Grid vs Flex (one axis or two — and subgrid for card decks)
+
+**Flex = a line of items** (direction, distribute along it, shrink/grow/wrap — each line still 1-D) · **Grid = a table of cells** (rows+columns defined up front, items snap in, alignment across **both** axes simultaneously — something Flex physically can't do without hacks) · **the test: draw a single line → Flex; draw rows-and-columns → Grid; nesting Flex three deep to fake 2-D → stop, use Grid.**
+
+1. **Reach for Flex when:** single row/column (nav, toolbar, form row, button group, tag list) · **content size drives layout** · wrap with equal gap · item count dynamic/unknown at build · vertical centering one child · sticky footer (column + `flex:1` on main) · inside components (card footer: icon + link space-between).
+2. **Reach for Grid when:** rows/columns must align to each other · structural 2-D layout (holy grail, magazine, dashboard, admin scaffold, page scaffolds) · **named regions** (`grid-template-areas` ASCII art — reads like the layout itself; invaluable for team review + breakpoint edits; `.` = empty cell, shared names span) · **overlapping elements** (Flex needs `position:absolute`) · form rows where labels line up across every row · responsive **without media queries**: `repeat(auto-fit, minmax(280px, 1fr))` · card decks needing consistent row heights → **subgrid**.
+3. **Subgrid (the alignment fix):** a nested grid **inherits the parent's tracks** (`grid-template-rows: subgrid` + `grid-row: span N`) — children snap to the same column/row lines as the outer grid · solves the classic deck problem: varying title lengths push CTAs to inconsistent heights; parent defines rows (image/title/desc/cta), each card subgrids the row axis → **every CTA on the same line** · subgrid one axis, define the other locally = the common production pattern · support: all evergreen (Chrome/Edge 117+, Safari 16+, Firefox 71+); `@supports (grid-template-rows: subgrid)` fallback = independent grids with fixed row heights · performance difference vs Flex is negligible in modern browsers.
+4. **Combine them:** outer structure = Grid, inner components = Flex (grid of cards where each card is a flex column) — the layering is the point, not a compromise · grid for the page, flex for the header's space-between inside it.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -384,6 +393,7 @@ Goal = **shortest credible path to the first "aha"**, not the most thorough tour
 - Responsive images: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img#setting_width_and_height · web.dev images: https://web.dev/articles/optimize-images
 - NN/g error reporting: https://www.nngroup.com/articles/errors-forms-design-guidelines/ · GOV.UK forms: https://design-system.service.gov.uk/patterns/question-pages/
 - WAI-ARIA carousel pattern: https://www.w3.org/WAI/ARIA/apg/patterns/carousel/ · Baymard: https://baymard.com/blog/homepage-carousel
+- MDN grid: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout · subgrid: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Subgrid
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

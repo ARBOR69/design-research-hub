@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.19"
+  version: "3.20"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -316,6 +316,14 @@ Baseline in every engine for over a decade, unprefixed (Safari 9+; old `-webkit-
 3. **Recipes:** **flip card**: parent `perspective`, card `transform-style: preserve-3d`, both faces `backface-visibility: hidden`, back pre-rotated, hover/JS `rotateY(180deg)` · **parallax depth**: scene `perspective: 1200px + preserve-3d`, children at `translateZ(40/0/-40)`, optional `rotateX(2deg)` scene tilt ("tilted table" grounding) · **shine/tilt**: overlay moves opposite the mouse at low opacity · `translateZ` pops children like stickers (needs preserve-3d cascading).
 4. **Performance & a11y:** animate **transform + opacity only** (GPU, no layout) · **`will-change: transform` only on elements that will actually move** — global `will-change` on every grid card = Android sluggishness (memory pressure > CPU savings; 1–2 promoted layers fine, 50 is a problem; DevTools Rendering→Layer borders shows promotion) · **`translateZ(0)` as a perf hack is cargo cult** in 2026 (browsers promote when needed — use `will-change` explicitly) · many cards → rAF-debounced mousemove (60 fps × 20 listeners = jank); write `style.transform` on refs, no state/re-renders · keep composited face count/area modest (translucent layers = memory) · **never encode essential state solely through depth/motion** — text, focus, non-3D fallbacks required · **3D tilt/spin = vestibular motion**: wrap in `prefers-reduced-motion` (remove inertial spin, long flips → immediate state change; W3C recommends treating perspective shifts as vestibular) · CWV: composited transforms don't hurt them directly — the memory/CPU habits do.
 
+### Hover on touch (gate it, mirror it, never hide content behind it)
+
+**Touch has no hover equivalent** — a tap is a commitment (fires click), long-press is reserved by the OS for context menus/text selection, hovering a finger does nothing on 99% of devices · mobile browsers **emulate hover**: first tap applies `:hover` and *leaves it stuck* until you tap elsewhere — **and often swallows that first tap** · three symptoms at once: stuck visual state + swallowed first tap + **content reachable only by a gesture the device can't make**.
+
+1. **The media queries:** gate every hover-dependent rule in **`@media (hover: hover) and (pointer: fine)`** (a device with a real hoverable pointer) — on touch the rules never apply, so nothing sticks · `@media (hover: none)` / `pointer: coarse` = touch-primary → **render the hidden layer visible by default** (card taller and less clever; everything readable) · Tailwind: `hoverOnlyWhenSupported` (v4 default) makes `hover:` silently stop firing on touch; combine `pointer-fine:`/`pointer-coarse:` for finer splits · **the content rule: if information matters, don't hide it behind hover anywhere** — hover-only pricing/variants/stock cost real conversion in e-commerce audits; **put information in the layout, use hover to *add* detail** (chart tooltip, help popover), never to reveal primary content · essential content behind hover on a no-hover device isn't a visual regression — **it's content that doesn't exist for half the audience**.
+2. **Keyboard parity (WCAG):** anything revealed on hover must also reveal **on focus** — `:hover, :focus-visible` together, never one without the other (prefer `:focus-visible` so mouse clicks don't leave rings) · `:focus-within` on the card mirrors hover-reveals when tabbing in · **WCAG 1.4.13 (Content on Hover or Focus)**: content appearing on hover/focus must be **dismissible** (close without moving focus), **hoverable** (pointer can move onto it without vanishing), **persistent** (visible long enough to read/act) · keyboard users can't hover; SR/switch users can't hover — the media query doesn't substitute for focus support · **contrast on state change**: hover color shifts must keep 4.5:1 normal / 3:1 large (white button → mid-grey hover can silently fail 1.4.3).
+3. **Patterns that survive touch:** **show always on touch** (inside `hover:none`) · **bind reveals to real interactions** — `details/summary`, button, or checkbox toggle; then hover merely *previews* what tap/Enter does (identical behavior both input types) · flip-cards: whatever happens on hover happens on focus — back-face content is hover-hidden by definition, so `:focus-visible` outline + `:focus-within` reveal are mandatory · captions always partially visible on mobile beats hidden-until-hover · reduced-motion still applies to hover transitions (scale/color transitions are fine; big motion is not) · JS tilt/parallax effects: same gating as the custom-cursor section (`pointer:fine` + reduced-motion).
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -398,6 +406,7 @@ Baseline in every engine for over a decade, unprefixed (Safari 9+; old `-webkit-
 - autoplay policies: https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay · WCAG 2.2.2: https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
 - Motion springs: https://motion.dev/docs/react/transitions#spring · SwiftUI spring: https://developer.apple.com/documentation/swiftui/animation/spring
 - MDN transform-style: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transform-style · perspective: https://developer.mozilla.org/en-US/docs/Web/CSS/perspective
+- WCAG 1.4.13: https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html · hover media: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover
 
 ## Deep reference
 

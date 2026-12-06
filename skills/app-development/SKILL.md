@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.19"
+  version: "3.20"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -309,6 +309,15 @@ Android 15+ (targetSdk 35+) draws behind system bars by default; **16 makes the 
 2. **The operating loop:** set Play Console **email alerts** · diagnose: Android vitals → Crashes and ANRs → filter foreground → sort clusters by affected users → **per-device view for any model near 8%** → compare app versions to find the culprit release · **possibly SDK-related** flags → share the issue report with the SDK provider via SDK Console (they see stack traces you can't fix) · **write down when each fix shipped** or you'll never know which one helped · after fixes: **staged rollout, watch the new version a few days before 100%** · automate: Reporting API daily job — rates come back as fractions (×100 before comparing to 8%), `distinctUsers` is a rounded magnitude, swap `deviceModel`→`versionCode` to compare releases, **exit non-zero when any model hits 8%** → CI/cron alert · data caveats: **90 days in Console / 3 years in API** · only opt-in devices, certified models, Play-installed apps — **rates differ from your SDK's numbers by design** (Play sees pre-SDK-init crashes, ANRs your SDK misses) · data if enough volume for anonymity; updated daily.
 3. **The other core vitals:** excessive partial wake locks / memory usage (per RAM tier × app state) / bitmap memory — same threshold discipline · DEX optimization minimums for big apps (>10 MB DEX: 25% min shrink/obfuscate) · pair with the earlier Vitals thresholds note (crash 1.09/0.47 already in skills) — the new operational layer: **alerts, cluster triage, per-device watches, staged-rollout verification, API automation**.
 
+### Compose state & UDF (hoist to the lowest common ancestor)
+
+**Unidirectional data flow: state goes down, events go up.** The hoisting recipe: replace the state variable with **`value: T` + `onValueChange: (T) -> Unit`** (or more specific event lambdas: `onSaveClick`, `onRetry`) — the child becomes **stateless**: single source of truth (no duplication bugs) · encapsulated (only the owner mutates) · shareable · **interceptable** (callers can ignore/modify events before applying) · decoupled (state stored anywhere).
+
+1. **Where to hoist (the three rules):** **at least the lowest common ancestor** of every composable that reads the state (keep it close to consumers) · **at least the highest level it may be changed** · **two states changing from the same event → hoist together** · hoisting higher than required is fine; *under*-hoisting breaks UDF · when business logic enters, that ancestor moves **outside the Composition entirely — into a ViewModel** (screen-level state holder = the LCA) · **never pass the ViewModel into children** — pass plain values + lambdas (every descendant stays dumb, previewable, testable) · **property drilling beats wrapper classes** (wrappers hide each composable's actual responsibilities; lambdas keep signatures honest) · complex UI logic → **state holder classes** scoped to UI lifecycle (composable emits UI; state holder owns logic) · UI-only state (dropdown open, tab, field text) stays local via `remember`; **`rememberSaveable`** for anything surviving config/process death.
+2. **The ViewModel pipeline:** repository → cold Flow → **`stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)`** (hot StateFlow; upstream lives only while collected +5 s after) → UI **`collectAsStateWithLifecycle()`** (collects only ≥STARTED — no background burn) · one-time events (snackbar, navigation) = **event streams consumed in side-effect APIs**, never triggered from composition body (navigation from body = re-navigates on recomposition) · LaunchedEffect keys restart on change (`LaunchedEffect(userId)` vs `Unit`) — avoid unstable keys (new objects/lists/lambdas) unless restart intended · event-driven work → `rememberCoroutineScope()` inside callbacks.
+3. **Side-effect API menu:** **`DisposableEffect`** = register/unregister listeners/lifecycle · **`SideEffect`** = publish Compose state to non-Compose code after each successful recomposition · **`produceState`** = callback/suspend sources → State · **`derivedStateOf`** = recompute only on input change · **`rememberUpdatedState`** = keep latest lambda inside long effects without restarting them · never run side effects directly in the body (recomposes many times) · **never write state during composition** (backwards-write infinite loop — event handlers only).
+4. **The perf crossties (links to the Compose performance section):** stateless-when-you-can/stateful-when-you-must (stateful = thin wrapper over stateless) · defer reads low in the tree (smaller invalidation) · `remember` expensive work · stable/immutable params (`@Immutable`) so the compiler can skip · heavy rows compose lazily (`LazyColumn` + keys) · bottom-nav state: `launchSingleTop`/`restoreState`/`popUpTo(saveState)` · **pass IDs through routes, load models in the ViewModel** (fragile large objects in nav args) · suspend UI methods (`DrawerState.close()`) called from viewModelScope crash (**no MonotonicFrameClock**) — use a composition-scoped coroutine for those.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -396,6 +405,7 @@ Android 15+ (targetSdk 35+) draws behind system bars by default; **16 makes the 
 - Testing strategy: https://developer.android.com/training/testing · Compose testing: https://developer.android.com/develop/ui/compose/testing
 - Edge-to-edge: https://developer.android.com/develop/ui/compose/layouts/edge-to-edge · WindowInsets: https://developer.android.com/reference/kotlin/androidx/compose/foundation/layout/WindowInsets
 - Android vitals: https://developer.android.com/google/play/vitals · thresholds: https://support.google.com/googleplay/android-developer/answer/9844486
+- Compose state: https://developer.android.com/develop/ui/compose/state · state hoisting: https://developer.android.com/develop/ui/compose/state-hoisting
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
