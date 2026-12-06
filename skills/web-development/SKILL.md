@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "2.7"
+  version: "2.8"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -117,6 +117,15 @@ INP bands: **≤200 ms good · 200–500 needs improvement · >500 poor** (75th 
 3. **Gotchas:** anchor must be **visible** (`display: none` → panel binds nearest positioned ancestor) · shared `anchor-name` → binds the **last in source order** (a `.map()` tethers every popover to the final row — use `anchor-scope`) · `position-visibility: anchors-visible` hides the panel when you scroll the trigger away (stick to values all three engines agree on: `always`/`anchors-visible`/`no-overflow` — `anchors-valid` got renamed mid-flight in Safari 27) · `anchor()` isn't transitionable in Firefox · real ARIA menus (arrow-key navigation, `role="menu"`) still need JS — popover gives the panel, not the menu semantics.
 4. **Entry/exit pairing:** `@starting-style` + `transition-behavior: allow-discrete` (Baseline 2024, ~91%) for dialog/popover in/out — but `overlay` (keeps top-layer element alive through its exit fade) is **Chromium-only**; elsewhere exits cut short and `@supports` can't detect it — plan an `Element.animate()`-then-close fallback if the fade-out matters.
 
+### Web components for cross-framework design systems
+
+Custom elements + Shadow DOM + `<template>/<slot>` = platform primitives for reusable, framework-agnostic components. **Use when the thing must escape or outlive the framework**: a design-system primitive shared across React/Angular/plain-HTML teams (Spectrum, Carbon, Fluent, Lion, Photoshop-web all ship this way), an embeddable widget dropped into markup you don't control, output that must work as plain HTML. **Don't** stand up a parallel component system for ordinary in-app views — if the codebase has a component model, default to it; if you just need markup, a server include/`<template>` ships zero JS; taking a native element further beats a custom element (free a11y + behavior).
+
+1. **Interop baseline:** **React 19** (Dec 2024) passes the Custom Elements Everywhere suite — property exists → set as property, else attribute; `on*` → event listener (pre-19 needed ref+addEventListener for everything). **Declarative Shadow DOM** (`<template shadowrootmode="open">` — parser-only, not innerHTML; Baseline Feb 2024, ~93%, Widely ~Aug 2026) = server-rendered shadow DOM with **no hydration flicker and it's in the HTML response** — critical because an Apr–May 2026 audit of 240 enterprise sites found **47% of primary content inside shadow roots, 89% of it invisible to AI crawlers** when rendered client-side. React can't hydrate DSD (closed as not-planned) — emit it from Astro/Lit SSR, not React. **ElementInternals** = form participation (all majors; Firefox skips part of the ARIA surface — test there). **Scoped registries** = two versions of one tag (all engines since FF159, Oct 2026). Customized built-ins (`is=`) = **Safari will never ship** — avoid.
+2. **Styling across the boundary:** global CSS/Tailwind **don't cross** (the point, and the shock) → theming via **CSS custom properties** (they pierce) + `::part()` for exposed internals. **Accessibility mandatories:** semantic elements inside shadow templates (slots don't change roles) · **ARID id references (`aria-labelledby`, `<label for>`) cannot cross the shadow boundary** — Reference Target is Chromium-only for now, so keep referencing element and target in the same tree or restructure · `attachShadow({mode:'open'})` (closed hides the root from test harnesses and a11y checkers).
+3. **Content-bearing vs utility split (the AEO rule):** article bodies, pricing tables, feature lists → **Light DOM** (or slot your content into light DOM — it's in the HTML response) · modals, dropdowns, date pickers, charts → Shadow DOM where encapsulation matters (their contents aren't citation-relevant anyway). Shoelace ships exactly this split.
+4. **Authoring stack:** **Lit** (~5 KB, OpenJS Foundation Oct 2025, 10k+ elements inside Google, DSD via `@lit-labs/ssr`) · Stencil (typed + framework wrappers) · FAST (under Fluent). Adoption context: custom elements on 7.8% of desktop pages (2024 Almanac, up from 2%).
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -178,6 +187,7 @@ INP bands: **≤200 ms good · 200–500 needs improvement · >500 poor** (75th 
 - patterns.dev SSR: https://www.patterns.dev/react/server-side-rendering · React Server Components: https://react.dev/reference/rsc/server-components · Astro islands: https://docs.astro.build/en/concepts/islands/
 - web.dev INP: https://web.dev/articles/inp · LoAF: https://developer.chrome.com/docs/web-platform/long-animation-frames · Third Party Web: https://www.thirdpartyweb.today
 - CSS anchor positioning: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning · Popover API: https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/popover · entry/exit animations: https://developer.chrome.com/blog/entry-exit-animations
+- Chrome web components orientation: https://developer.chrome.com/docs/modern-web-guidance/guides/html/web-components · Lit: https://lit.dev · Declarative Shadow DOM: https://developer.mozilla.org/en-US/docs/Web/API/Element/attachShadow
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "2.7"
+  version: "2.8"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -124,6 +124,15 @@ CSS transitions don't fire on a first style update or a `display: none → visib
 3. **The top-layer gap:** `overlay` (browser-set, unstyleable) tells the engine "don't remove from top layer until the transition ends" — **Chromium-only**; elsewhere the dialog vanishes from the top layer at close: backdrop disappears, page content paints over the fading panel (one-frame flicker, near-impossible to debug if unknown). Firefox display transitions still behind a pref (a re-declared `transition-behavior` support regression was noted Oct 2026) — Firefox exits may be instant while entries animate. **`@supports` can't detect the real behavior** (it returns true even where exits fail) — if the exit fade matters, plan `Element.animate()` while still open, *then* `hidePopover()`/`close()` (a CSS-class trigger proved unreliable on Esc in WebKit).
 4. **Progressive enhancement + a11y:** the plain (no-allow-discrete) transition already gives opacity/translate everywhere — discrete properties are the bonus · `prefers-reduced-motion: reduce` → `transition: none` on popover/dialog/backdrop **and** empty the `@starting-style` overrides so elements appear in final state.
 
+### Haptics as a feedback channel (beyond the visual)
+
+Haptics are a **third feedback channel** — Apple HIG and Android's haptics principles converge on the same doctrine: they must reinforce a **causal relationship** with the action that caused them, or they read as gratuitous.
+
+1. **Platform contracts:** iOS — use **system patterns for their documented meanings** (notification/impact/selection categories via `UIFeedbackGenerator`; don't repurpose a documented pattern — make a generic/custom one instead); standard components (toggles, sliders, pickers) already play system haptics. Android — prefer **action-oriented `HapticFeedbackConstants`** over raw one-shot vibrations (`createOneShot`/`vibrate(long)` are legacy): the platform guarantees consistency across devices *and provides fallbacks* — that's an accessibility argument, not just polish. Rich haptics = sequenced clear primitives (varied amplitudes/intervals) when the plain feel gets monotone.
+2. **The design rules:** **match intensity/sharpness to the accompanying animation** (visual + tactile + audio in harmony — sync sound with haptics; an out-of-sync haptic feels like broken hardware) · **short haptics for discrete events** (long-running haptics dilute meaning and distract — long vibes also startle and buzz audibly; ease-in the amplitude ramp on any long vibration) · **frequency discipline**: the "just right" occasional haptic becomes tiresome frequent — selection `click` overused = confusing overlapping clicks; very frequent events (scrolling, text-handle drag) = **very subtle**, ramp amplitude as you approach a target (drag/snap) · **consistency**: same effect for all similar interactions (form submit = same haptic everywhere) so users learn the vocabulary · make haptics **optional/mutable** and ensure the app is fully enjoyable without them · check side effects (vibration vs camera/gyro/mic).
+3. **Custom patterns (Core Haptics / VibrationEffect.Composition):** control **sharpness** (soft/rounded/organic ↔ crisp/precise/mechanical) and **intensity**; transient + continuous events combine; audio-coupled haptics (Android `HapticGenerator`, OGG haptic channels) deliver rhythm — **without a sense of rhythm, repeated haptics read as random buzzes people learn to ignore**.
+4. **Test on hardware only** (simulators don't vibrate; check ringer/silent switch on iOS; older devices lack the Taptic Engine) · keyclick target ≈ 10–20 ms input (actuator rings on ~20–50 ms more) · co-design visual + audio + haptic effects as one pass, not three afterthoughts.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -184,6 +193,7 @@ CSS transitions don't fire on a first style update or a `display: none → visib
 - Chrome scrollytelling guide: https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/scrollytelling · MDN scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations
 - Wroblewski, Avoid The Spinner: https://www.lukew.com/ff/entry.asp?1928 · Viget skeleton experiment: https://www.viget.com/articles/a-bone-to-pick-with-skeleton-screens
 - web.dev Baseline entry animations: https://web.dev/blog/baseline-entry-animations · MDN @starting-style: https://developer.mozilla.org/en-US/docs/Web/CSS/@starting-style
+- HIG Playing haptics: https://developer.apple.com/design/human-interface-guidelines/playing-haptics · Android haptics principles: https://developer.android.com/develop/ui/views/haptics/haptics-principles
 
 ## Deep reference
 

@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "2.7"
+  version: "2.8"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -96,6 +96,16 @@ Regulators now read **interface design itself** as the evidence. California's st
 2. **The design tests to run in review:** is cancel **materially easier** than sign-up? are accept/reject **symmetrical** (size, color, clicks — one-click accept + five-click reject fails)? any **pre-ticked** boxes or defaults that are "very difficult to change"? confirmshaming ("No, I hate saving money")? fake urgency/scarcity (lawful only when genuinely true — *the interface looks identical either way*)? hidden costs until checkout? repeated re-prompting of a settled choice? — intent is "not determinative but a factor": knowing and not remedying counts; deliberate ignorance counts against you.
 3. **Wire it into the pipeline:** add these as checklist items in the contribution/design review gate (they're review criteria, not after-the-fact legal audits) · audit **consent experiences as a regulator would** quarterly (symmetry, granularity, revocability) · for subscription flows keep the paywall-disclosure rules (app-development) *and* this symmetry test — both regimes apply simultaneously · keep evidence: when scarcity is real, document the stock data; the identical UI with no backing is the violation.
 
+### Design critique as a repeatable ritual
+
+A critique is **formative feedback on work in progress — not a vote to approve**. Four phases every time: presenter states goals/constraints → focused discussion → someone captures decisions → next steps with owners. Roles: **presenter** (open, not defensive), **facilitator** (timebox, redirects solutionizing back to stated goals, draws out quiet voices), **recorder** (decisions + open questions written live, separate from chat — nothing survives on memory).
+
+1. **The brief (sent ahead, or the meeting starts cold):** 3-sentence problem summary · stage (exploration / refinement / final) · what feedback IS wanted · **what it is NOT** (locked decisions) · 1–2 specific decision questions · links with clear entry points. "Looks good" replies = the invitation was vague, not the room.
+2. **Format selection:** *Open crit* — early exploration, high energy/low structure, 30–45 min · *Structured crit* — refinement; each reviewer ranks feedback against the brief, 45–60 min · *Silent crit* — everyone writes on the canvas first (equitable: juniors and slow-thinkers get heard; kills anchoring), live session only resolves disagreements · *FYI/context-share* — async recorded walkthrough + 48-h comment window, **no live meeting** · *skip entirely* — the work only needs approval, a factual answer, or an implementation review (naming the real meeting prevents disguised sign-off).
+3. **Async-first mechanics:** three-part brief (problem / constraints / decisions wanted) → **blind first-pass comments** (hidden until timer — Figma blind feedback) to stop anchoring → 90-second voice-over walkthrough → comments anchored to specific layers with category tags `[Usability] [Consistency] [A11y] [Business]` → **cluster, don't count** (volume ≠ correctness; group by decision/task) → **48-hour shot clock**, one **named decision owner** writes the close: "Going with option B because X; here's what we're not doing and why" → pin the decision **on the canvas next to the artifact**, not in Slack.
+4. **Live 60-minute run sheet:** 5 framing → 10 silent canvas review → 25 discussion (each reviewer presents top 2; comments use *I-statement + exact element + why*; tie to the brief or it's taste) → 10 decisions/actions (change now / investigate / keep-as-is + reason / outside scope) → 5 close. **Small room**: presenter + 2–4 design peers + ≤1 cross-functional when needed; informed stakeholders get the recording. 15-min async check-in at 48 h: applied? new issues? ready to ship?
+5. **Kill the failure modes:** no follow-up (decisions evaporate in Slack — same-day send-out is non-negotiable) · contradictory comments (surface the differing *assumptions*; let objective/evidence/constraint decide) · feedback too late (smaller window, state what closes when it does) · dominant voices (rounds, written share, or direct invitation — silence ≠ agreement) · scope creep (park it with an owner).
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -155,6 +165,7 @@ Regulators now read **interface design itself** as the evidence. California's st
 - Chromatic docs: https://www.chromatic.com/docs · Storybook test runner: https://storybook.js.org/docs/weekly/test-runner · axe-core: https://github.com/dequelabs/axe-core
 - Curtis, Contributions to Design Systems: https://eightshapes.com/nathan-curtis-contributions-to-design-systems/ · zeroheight Design Systems Report: https://zeroheight.com
 - FTC dark-pattern cases: https://www.ftc.gov · DSA Art. 25: https://eur-lex.europa.eu/eli/reg/2022/2065/oj · IAPP dark patterns overview: https://iapp.org
+- NN/g critique guidance: https://www.nngroup.com/articles/ux-critique/ · GOV.UK design critique (remote): https://designnotes.service.gov.uk
 
 ## Deep reference
 

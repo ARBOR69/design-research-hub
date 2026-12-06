@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "2.7"
+  version: "2.8"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -117,6 +117,15 @@ Timeline: 0.74 bridgeless default → 0.76 stable → **0.82 (Oct 2025) runs onl
 3. **Behavior changes that bite:** `setNativeProps` **silently no-ops** (worst class — wrong, not crashing; use state-driven or Reanimated) · `onLayout` state updates are **batched** since 0.74 (unbatched code needs updater functions) · touch/gesture timing tightened (regression-test custom gesture logic) · Pressable stuck-input regressions on Android + event listeners outliving components in hidden Activities (manual cleanup) · interop layers keep old modules alive but lack custom Shadow Node/concurrent access — "for the foreseeable future," not permanent; migrate your own native code to get shared C++/sync calls/Codegen types.
 4. **Expectations discipline:** enabling New Arch may **not** immediately improve perf (your serialization may not have been the bottleneck) — the real wins are capabilities: measure in `useLayoutEffect` (measurement + state in one commit — kills tooltip jump), Suspense, Transitions, automatic batching. Hermes V1 (0.82+, opt-in flag): faster bundle load/TTI/bytecode caching — gather production signal before defaulting.
 
+### Material 3 Expressive adoption (2026 default for new Android apps)
+
+M3E (May 2025 → Android 16/Wear OS 6; **Compose APIs stable in material3 1.5.0, Nov 18 2026**) replaces easing+duration with **spring physics**: stiffness (speed) × damping (bounce decay; 1.0 = none) × initial velocity. Two schemes: **expressive** (default — damping 0.6–0.8 spatial, visible overshoot; hero moments, navigation, key interactions) vs **standard** (damping 0.9, minimal bounce; utilitarian/dense). `MaterialTheme.motionScheme` reads it; `MaterialExpressiveTheme` switches.
+
+1. **Two token families × three speeds (fast/default/slow):** **spatial** (position, size, rotation, shape — *allowed* to overshoot) vs **effects** (color, opacity, elevation — **critically damped, never bounce color/alpha**). Token values are **device-class dependent** (watch/phone/tablet) so "fast" feels right per device — reference tokens (`md.sys.motion.spring.fast.spatial`), never raw spring constants per component. Legacy easing tokens remain for platforms without springs. One scheme for the product; override per screen/element only to emphasize key moments.
+2. **Shape & emphasis:** 35 new MaterialShapes (cookie/flower/scallop) for avatars/loading/decorative emphasis — **never for tap targets whose bounds users must predict** · shape morphing rides spatial springs (square→circle selection) · **emphasis maps to importance**: one hero button per screen (two 96 dp buttons compete), expressive treatment = the most important action only. Pair morphs with a **color change or check icon** — a corner change alone is invisible to low-vision users.
+3. **When to use which:** Expressive fully for consumer/media/social/Wear OS · **standard scheme + restrained shapes** for productivity, enterprise, finance, dense data UI (components still apply, dial emphasis down).
+4. **Adoption checklist:** docked toolbars over bottom app bars; FAB menu over speed-dial · adopt spring tokens, **delete hardcoded durations/easings** · remap corner radii to the new scale · dynamic color with brand-seeded fallback, test all three contrast levels (e.g. expressive tone-30-on-tone-90 drops 13:1→7.2:1) · loading indicator for waits <5s (wavy progress on 300 ms reads as glitch) · **a11y:** `Role.RadioButton` + `Modifier.selectableGroup()` on custom radio groups (role without group = "radio button in a set that doesn't exist") · reduced motion = **no separate Android API** (only animation scale 0 / `areAnimatorsEnabled()`) — offer an in-app "Calmer motion" toggle that swaps to `MotionScheme.standard()`; audit springs→fades, morphs→crossfades. Watch the Reduce Blur accessibility setting (Color and Motion) — glass-heavy M3E UIs must survive it.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -182,6 +191,7 @@ Timeline: 0.74 bridgeless default → 0.76 stable → **0.82 (Oct 2025) runs onl
 - App Intents: https://developer.apple.com/documentation/appintents · WWDC26 App Schemas: https://developer.apple.com/videos/play/wwdc2026/240/
 - Flutter performance: https://docs.flutter.dev/perf/ui · DevTools: https://docs.flutter.dev/tools/devtools · Impeller: https://docs.flutter.dev/perf/impeller
 - React Native New Architecture: https://reactnative.dev/architecture/overview · Library compatibility: https://reactnative.directory · Expo New Arch: https://docs.expo.dev/versions/latest/expo/next/
+- Material 3 Expressive motion: https://m3.material.io/styles/motion/overview/how-it-works · M3 in Compose: https://developer.android.com/develop/ui/compose/designsystems/material3 · Android haptics: https://developer.android.com/develop/ui/views/haptics/haptics-principles
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

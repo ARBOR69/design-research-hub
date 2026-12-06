@@ -18,6 +18,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v2.7 deepening (round 8):** CSS anchor positioning + Popover API (Baseline 2026, library-replacement rules) · RN New Architecture migration (mandatory since 0.82, bridge gone at 0.85) · HIG 2026 Liquid Glass practice (worst-background contrast matrix, user controls as overrides) · entry/exit animations from display:none · research repositories (9% mature — owner, tags, one-click evidence) · dark-pattern compliance review gate (void consent, DSA/FTC/ACCC map) · LLM cost optimization (routing, caching ratios, distillation with evals).
 
+**v2.8 deepening (round 9):** web components for cross-framework design systems (React 19 interop, DSD + crawler visibility, shadow a11y mandatories) · Material 3 Expressive adoption (spring token families, emphasis rules, reduce-motion) · container queries (media=environment, container=component, tight scoping) · haptics as feedback channel (platform contracts, intensity matching) · design critique rituals (formats, blind async, 48-h decision owner) · SUS/UMUX-Lite benchmarks (retired regression, severity pairing) · production RAG (hybrid+RRF k=60, rerank-wide-truncate-shallow, when not to RAG).
+
 ## Index
 
 | Skill | Audience | One-line scope |

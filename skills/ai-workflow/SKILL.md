@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "2.7"
+  version: "2.8"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -120,6 +120,15 @@ Reference ladder (mid-2026 pricing): routing 40–70% · caching 15–40% · com
 4. **Distill when narrow + high-volume:** accumulate reviewed (input, output) pairs → fine-tune small model → eval on held-out golden set → route with frontier as OOD fallback. Pays for intent/entity/structured-output/style tasks; doesn't for open-ended reasoning. You now own retraining cadence — justify only if savings cover ops overhead. (OpenAI winding down self-serve fine-tuning as of Sep 2026 — check current options.)
 5. **Instrument:** cost-per-call, cached-input-ratio, task-success **per system**; cost-per-outcome budgeting at team level. Compression invalidates prior model-choice measurements — re-run substitution on post-compression traces; compaction/clearing breaks cache prefixes (clear_at_least so each clear is worth the broken cache).
 
+### RAG that survives contact with production (hybrid + rerank + eval)
+
+The stack the 2026 evidence supports in one line: **hybrid BM25 + dense retrieval → RRF fusion → small cross-encoder rerank over 50–100 → top 5–10 chunks to the LLM**, on ~200–512-token chunks (10–20% overlap, structural splits) with contextual prefixes. Numbers (23k queries, 7.3k docs, arXiv Apr 2026): BM25 R@5 0.644 · dense 0.587 · **hybrid RRF 0.695 · +rerank 0.816**.
+
+1. **Why hybrid:** dense misses exact identifiers (SKUs, error codes, citations); BM25 misses vocabulary gaps ("attrition" vs "employee departures") — route by query type (identifier-heavy → weight BM25/skip vector; exploratory → dense; static 50/50 loses 5–15 pts vs routed). **RRF** (`Σ 1/(k+rank)`, **k=60** from the SIGIR 2009 paper, not critical) fuses by *rank* — no score calibration (cosine ∈[−1,1] vs unbounded BM25 can't be added); keep agreement counts (both retrievers = strong prior). Weighted score fusion edges it out **once you have labeled data** to tune α.
+2. **Rerank discipline:** cross-encoder reads query+passage *jointly* (nDCG@10 +15–30%) — one forward pass per pair, so **retrieve-wide (100–1000), rerank-narrow (50–100), truncate shallow (5–10)**; the classic bug is reranking *after* truncation (you've already discarded what it could rescue). Budget 150–250 ms self-hosted (bge-reranker-v2-m3 ≈ Cohere quality, ~8 ms/pair CPU). **Cut it if** it flips <5% of top-10 orderings or you're CPU-latency-bound; **fix ingestion first** if the right chunk isn't retrieved at all (no reranker compensates for bad parsing/tables). Relevance threshold on the top score = the system may say "I couldn't find this" instead of answering from weak context. Access control filters **at/before retrieval** — never after generation (retrieved-then-cleaned text already left the building, maybe to a third-party reranker).
+3. **When NOT to RAG:** corpus small enough for 128k context (full manual often beats chunked RAG on coherence/multi-hop) · corpus changes faster than ingestion can keep up (hourly data = real search integration, not batch vector store) · <~10k well-curated chunks (dense + modest reranker hits near-ceiling; dual indexes buy little) · overwhelmingly exact-lookup workloads (BM25 + filters wins).
+4. **Eval before and after every change** (chunking, embeddings, corpus, analyser, k): build 50–100 labeled query→chunk pairs; track **recall@k + MRR per retrieval stage** (end-to-end answer quality can't separate retriever from generator failures), plus Ragas-style **context precision (<0.6 = retrieval broken), context recall, faithfulness (<0.7 = hallucinating past context), answer relevancy**. Run ablations — one change at a time against the same set. Rerankers evaluated on MS MARCO alone underperform on domain text — **your labels are the only trustworthy test**. Default boring config first (recursive ~200-token chunks); revisit chunking only when evals say something specific.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -183,6 +192,7 @@ Reference ladder (mid-2026 pricing): routing 40–70% · caching 15–40% · com
 - AGENTS.md spec: https://agents.md · Claude Code memory docs: https://code.claude.com/docs/en/memory · Cursor rules: https://cursor.com/docs/context/rules
 - Anthropic multi-agent research system: https://www.anthropic.com/engineering/built-multi-agent-research-system · Why do multi-agent LLM systems fail?: https://arxiv.org/abs/2503.13657 · Cognition, Don't Build Multi-Agents: https://cognition.ai/blog/dont-build-multi-agents
 - Anthropic prompt caching: https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching · RouteLLM: https://github.com/lmsys/routerllm · FrugalGPT: https://arxiv.org/abs/2305.05176
+- RRF (Cormack et al., SIGIR 2009): https://trec.nist.gov/pubs/trec18/papers/WM.WEB.QUERY.1.pdf · Ragas: https://docs.ragas.io · LangChain RAG eval: https://python.langchain.com/docs/guides/rag-evaluation/
 
 ## Deep reference
 

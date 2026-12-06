@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "2.7"
+  version: "2.8"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -108,6 +108,15 @@ Apple's 2026 guidance hardens what WWDC25 introduced. Core stance: Liquid Glass 
 4. **User controls are overrides, not suggestions:** iOS 27's system transparency slider (ultraclear→fully tinted, Settings > Appearance), **Reduce Transparency** (backgrounds should be *opaque* — `accessibilityReduceTransparency` env), **Increase Contrast** (black/white elements + contrasting border), **Reduce Motion** (less intensity, no elastic) — treat these as states that *win* over your slider-position design. Standard system components adapt automatically; custom glass must handle all five+ states itself.
 5. **2026 platform additions:** better diffusion of busy content + darker edge + brighter speculars (existing apps get it without recompiling) · uniform toolbar when content scrolls under (scroll-edge effect APIs) · iPhone Duo foldable: size classes, safe areas, flexible layouts — no fixed widths/orientation assumptions · layered Icon Composer icons (let the system mask/blur/reflection — don't bake gloss) · generative-AI guidance: let users refine results, give feedback during creation, choose model type.
 
+### Container queries (components that adapt to their slot, not the viewport)
+
+A media query only knows the viewport — the same card looks broken in a 300 px sidebar and a 1200 px grid unless you write `.sidebar .card` overrides that kill reuse. `@container` resolves against the element's **actual available space**: correct through every refactor, CMS slot, and design-system reuse. Baseline since 2023 (Chrome/Edge 105+, FF 110+, Safari 16; **style queries now in all engines** — FF 130+ closed the gap, Jun 2026).
+
+1. **The division of labor (both, permanently):** **@media** = page-level skeleton (grid columns, sidebar show/hide), user/device conditions (dark mode, reduced motion, hover/pointer, print) — things *not knowable from a box* · **@container** = everything inside components (cards, widgets, nav within a panel, resizable dashboard tiles) · **JS ResizeObserver** = legitimate niche (reads layout + writes styles = one-frame cost + teardown; but it's the only option when the *container itself* is what changes, e.g. 3D viewers reacting to drawer width).
+2. **Setup rules:** `container-type: inline-size` is the default for ~95% of cases (width only, height flows from content) · `container-type: size` needs an **explicit height** or the box collapses to zero (fixed-dimension panels only) · **always `container-name`** — unnamed nested queries resolve against the *nearest ancestor container*, which may not be the one you meant · cqi units outside any container fall back to the small viewport (audit page shells — a top-level `main { container-type: inline-size }` saves you).
+3. **Scope tightly or pay:** each container forces layout resolution before its queries evaluate — `container-type` on large page regions creates recalculation cascades on resize. **Container per component, not per page region**; don't wrap every element (a few nesting levels fine, 5+ = overhead). Pair long grids with `content-visibility: auto`. Container query units (`cqi/cqw/...`) are cheap (style-computation time, no extra layout pass) — use freely for fluid type inside components (`font-size: 3cqi` kills typography breakpoints in cards/testimonials).
+4. **The layered pattern:** unconditional narrow layout as the baseline (an engine with no @container support renders it correctly — correct result, not broken) → `@container` refines per instance → `@media` refines per environment. Adopt **range syntax** (`width < 48rem` — no off-by-one seam; note: bare `width`, not `min-width`, inside @container). "Switching to a container query changed nothing" = no ancestor declared `container-type` — **the viewport is not a fallback container**. Email: neither (patchy support — stick to hybrid tables).
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -172,6 +181,7 @@ Apple's 2026 guidance hardens what WWDC25 introduced. Core stance: Liquid Glass 
 - Figma tokens guide: https://www.figma.com/resource-library/how-to-use-design-tokens-in-figma/ · DTCG spec: https://www.designtokens.org · Tokens Studio: https://tokens.studio
 - GOV.UK error message pattern: https://design-system.service.gov.uk/patterns/validation-errors/ · NN/g form design: https://www.nngroup.com/articles/forms-design-guidelines/
 - HIG Materials: https://developer.apple.com/design/human-interface-guidelines/materials · Adopting Liquid Glass: https://developer.apple.com/videos/play/wwdc2025/219/
+- MDN container queries: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries · web.dev container queries: https://web.dev/learn/design/container-queries
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

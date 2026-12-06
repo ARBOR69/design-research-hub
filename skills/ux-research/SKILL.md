@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "2.7"
+  version: "2.8"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -113,6 +113,16 @@ One place to store, tag, search, share research so the org reuses it instead of 
 4. **Operating rules:** give it a **named owner** · templates (research brief, interview notes, insight report with confidence level) · weekly digest in Slack (visibility without proactive checking) · make reading free and link findings where people already work · tag stakeholders directly on relevant insights · **quarterly review** · democratization reality check: 71% of non-researchers already do research — enable with guardrails, not prohibition.
 5. **Staleness defense:** import-only repos rot when the feeder gets busy — pair with capture (auto-import from calls, connectors from Intercom/Zendesk/app-store reviews) or accept the decay explicitly.
 
+### Usability benchmarks: SUS vs UMUX-Lite (+ when a number lies)
+
+**SUS** (10 items, 5-point, even items reverse-scored): the industry standard — average **~68**, scores are *not* percentages, adjective bands run Poor (25–39) → Best imaginable (85+). Treat it as **unidimensional** — drop the old "learnability subscale" (items 4/10): factor analyses showed the splits tracked item *tone*, not constructs (Sauro/Lewis). Dropping any single item changes the mean by <1 point if you adjust the multiplier to 100/36.
+
+**UMUX-Lite** (2 items, 7-point): *"capabilities meet my requirements"* + *"easy to use"* — reliability .82–.83, r≈.81–.83 with SUS, mean gap **−0.4 points across 16 comparisons** (Lah/Lewis/Šumak 2020). Score: `((item1 + item2 − 2) × 100)/12`. **Use when:** intercepts, tracking studies, embedding a usability check in another survey (length is the cost), or when you want usefulness and ease as *separate* item signals (report both item means — high ease/low capability tells a product story the composite hides). **Use SUS when:** existing org history, formal summative eval, need the precision. **Use SEQ** (single post-task item) for *task-level*, not product-level, measures.
+
+1. **The traps:** the original **UMUX-Lite→SUS regression is retired** — its own authors found it "seriously underestimates SUS at higher usability" — use plain interpolation and report it *as* "UMUX-Lite score", never as a SUS number · UMUX-Lite measures **perceived** usability — ask after real use (post-session, post-onboarding), not from five-minute signups · 2 items **cannot diagnose** anything — the score says "how usable it feels"; qualitative/task testing says why.
+2. **Pair numbers with severity:** benchmark (SUS/UMUX-Lite trend) → task metrics (SEQ per task, success rate) → **problem severity** for prioritization: frequency × impact × persistence (how many hit it, how hard it blocks, does it recur) — a 100% × blocks-everyone × recurring issue outranks a 10% annoyance regardless of SUS delta. Report **n, method, and who** with every score (a bare "SUS 74" in a deck is unauditable).
+3. **Cadence:** same instrument + same recruit profile quarter over quarter (scores are only comparable under stable conditions); benchmark against the ~68 SUS norm *loosely* — internal trends beat external absolutes.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -174,6 +184,7 @@ One place to store, tag, search, share research so the org reuses it instead of 
 - Diary study method (HCI): https://www.interaction-design.org/literature/article/diary-studies-quick-mix · NN/g longitudinal methods overview: https://www.nngroup.com/articles/
 - NN/g AI research tools review: https://www.nngroup.com/articles/ai-user-research-tools/ · Baymard Institute: https://baymard.com
 - NN/g research repositories: https://www.nngroup.com/articles/research-repositories/ · Dovetail: https://dovetail.com
+- MeasuringU SUS/UMUX-Lite: https://measuringu.com/umux-lite/ · Sauro, SUS benchmarks: https://measuringu.com/sus/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
