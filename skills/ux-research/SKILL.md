@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.23"
+  version: "3.24"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -345,6 +345,14 @@ Home environments bring **uncontrolled variables**: interruptions, second screen
 2. **Common traps:** **visibility ≠ integration** (UX "present" but un-influential — stage 3 classic) · **tooling ≠ maturity** (design systems/repositories/libraries don't substitute for strategy/culture — stages 3–4 classic) · **UX theatre without follow-through** (workshops, empathy maps, personas disconnected from delivery) · **the vanity-score trap**: leadership ordering "move up a stage in 12 months" → surface rituals and deck-revamps that *look* mature · **drift is normal** (leadership turnover, reorgs erode gains — regression isn't failure; tend it like a living system, not a ladder) · symptoms checklist: UX absent from strategy · single designer/no budget · reactive-only (looped in after build, cosmetic) · **HiPPO decisions** · inconsistent experiences across teams · no usability/satisfaction/task-success KPIs.
 3. **The play (lightweight to structural):** use the four factors as **retro/reflection prompts** (spot signals, create conversation space, monitor change over time, watch environmental shifts) — the logistics-company case: one lead running lightweight factor-based reflections in retros → shared playbook → non-UX roles raising user concerns unprompted · structural moves: metrics executives care about (**retention, time-to-value, support cost, feature adoption, NPS by persona**) · designers/researchers **embedded in squads**, not project queues · shared design system as vocabulary · cross-functional UX training (engineers/PMs/marketers in research) · **research cadence as ongoing input**, not one-off events · playbooks/repositories/templates + DesignOps at scale · **rhythms not milestones** (regular check-ins beat one-off assessments) · **use the model to reflect, not just to rank**.
 
+### Workshops (research transferred in 45 minutes, silent votes, signals)
+
+**The best workshops start with research already done** — interviews run, support tickets analyzed, competitive work complete — packaged into digestible form: one-page empathy profiles, **key quotes large enough to read across the room**, journey maps with emotional highlights · the goal: **transfer months of accumulated user understanding into participants' heads within 30–45 minutes**.
+
+1. **Scoping:** full-day (6–7 h) covers all design-thinking stages; shorter → **focus on 2–3 stages** · common halves: **Empathize+Define (3 h)** when research exists and you need problem alignment · **Ideate+Prototype (3.5 h)** when the problem's defined · **Define+Ideate (3 h)** when you have raw research and need to reach ideas · **stakeholder session target: 90 min–2 h max** — *if they won't commit 90 minutes, that's a signal about the project's priority* (use it as feedback, rethink or escalate) · **recruit with leverage**: start with your most sympathetic stakeholder, then *"Stakeholder 1 has confirmed — can I count you in?"* accumulating yeses.
+2. **Remote/hybrid discipline (the 2026 default):** max **3–4 h** remote (split a full-day into two half-days on consecutive days) · **breakout rooms aggressively** — pairs/trios beat full-group discussion; 10–15 min exercises then reconvene · **templates sent 24 h before** (familiarity with tool *and* structure — don't waste 20 min setting up the canvas live; pre-build the board the day before with activities and timers ready) · **time-box every activity visibly** (shared countdown; zero = ends) · **separate facilitator from participants** (facilitator contributes no ideas — runs time, prompts, manages artifacts, energy; **co-facilitator handles chat/breakouts** while lead runs the activity) · frequent 5-minute breaks (Zoom fatigue) · silent voting first — **no discussion until votes are placed** (loudest-voice anchoring) · AI assist (sticky clustering, real-time transcription, on-the-fly prototypes) now matches in-person quality on most dimensions — **exceptions: physical prototyping and social energy** (optimize for the room when the calendar allows) · one whiteboard tool — **templates and team familiarity beat feature parity**.
+3. **Convergence & close:** **dot voting** (3–5 dots each) on strategies/problem definitions → tally → discuss top-voted · **end with concrete next steps**: who refines the prototype · who runs follow-up research · timeline · **what decision, by when** · summarize insights/HMWs/ideas/prototype feedback · **check in one week later** that next steps progressed · prep checklist: research packaged · templates ready · timer visible · roles assigned (facilitator/scribe/timekeeper).
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -432,6 +440,7 @@ Home environments bring **uncontrolled variables**: interruptions, second screen
 - NN/g methods: https://www.nngroup.com/articles/which-ux-research-methods/ · mixed methods: https://www.nngroup.com/articles/mixed-methods/
 - NN/g remote testing: https://www.nngroup.com/articles/remote-usability-testing/ · think-aloud: https://www.nngroup.com/articles/thinking-aloud-the-101/
 - NN/g maturity: https://www.nngroup.com/articles/ux-maturity-model/ · living system: https://www.nngroup.com/articles/ux-maturity-living-system/
+- NN/g workshop facilitation: https://www.nngroup.com/articles/facilitating-a-workshop/ · design thinking: https://www.interaction-design.org/literature/topics/design-thinking
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

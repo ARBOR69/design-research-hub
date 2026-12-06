@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.23"
+  version: "3.24"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -350,6 +350,14 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 3. **Tooling choices:** **element-anchored ephemeral bursts** (react-rewards ~3.6 kB, `useReward` — confetti/balloons/emoji rain at a point; right for repeated small rewards, 300 ms burst) vs **page-anchored continuous** (react-confetti — major milestones: annual recap, signup completion) · RN: **Reanimated drives timing on the UI thread** (smooth even when JS busy) + a particle emitter helper (confetti-cannon) for the particles themselves · single-purpose libraries over omnibus gamification kits (achievements ≠ animation ≠ unlock moment — combine structurally, don't bloat) · perf rules from the micro-interaction section still apply: transform/opacity, bounded DOM (<20 particles), pause on reduced-motion.
 4. **The review questions:** does this reward a *meaningful* action? is it rare enough to still surprise in week 4? does it respect reduced-motion with a substitute (not a broken state)? is it token-driven? does anything block interaction while it plays (never)?
 
+### Loading indicator selection (the decision table)
+
+**Wait-length spine (Nielsen):** **<1 s (0.1 s feels instantaneous) → show nothing** (any indicator at this duration adds flicker and makes it feel *slower*) · **~1–2 s** → nothing, or skeleton *if reliably this long* · **<10 s → skeleton** matched to real layout (content-shape known) · **2–10 s single module → spinner** · **>10 s → progress bar with a duration estimate** · upload/download/conversion → **progress bar or wizard** (process, not page load — **skeletons make no sense for non-page-load actions**: nobody benefits from a wireframe of a file conversion).
+
+1. **Skeleton vs spinner (the two questions):** **① is the layout shape known and predictable?** (feed of cards, profile, product grid ✓ · conditional dashboard widgets, search that might return 0/1/200 ✗) **② is it a structural content page or a user-initiated action?** (content-heavy page → skeleton; **action waits** — submit/pay/delete — want a focused attention-pulling indicator, not a structural preview) · **skeletons make an explicit layout promise** — if geometry can't be guaranteed, a spinner is the *more honest* UI · wrong sizing **trades perceived wait for severe CLS** · the optimal loading state is **none at all** (content in server-rendered HTML — link back to streaming).
+2. **The refined bands:** **<100 ms → nothing** · **100–400 ms → subtle inline indicator** (skeleton overkill, will flash) · **400 ms–2 s** = where the skeleton/spinner question actually matters (predictable + structural + long-enough-to-matter-but-one-event) · spinner: **small, centered in the affected region, label when >~1 s** ("Processing payment…" — *the label matters more than the animation*) · **timeout discipline: ~8 s → swap spinner for error + retry** (silent infinite skeletons = one of the worst patterns on the modern web) · partial data: **show what you have, skeleton only the missing bits**.
+3. **The quick table:** submit button 200–800 ms → spinner-in-button · card grid 400 ms–2 s known shape → skeleton · unknown-shape search → spinner + result-count message · like/follow/toggle → **optimistic, no indicator** · page navigation 100–300 ms → top progress bar · long job 2 s+ → progress steps or streamed content · <100 ms → nothing · pair every skeleton with: does it match what renders next? could we have shown real content instead? (links to wait-bands and streaming sections).
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -436,6 +444,7 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 - scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations · animation-timeline: https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline
 - Material duration/easing: https://m1.material.io/motion/duration-easing.html · Easing Graphs: https://easing.dev/
 - peak-end rule: https://en.wikipedia.org/wiki/Peak-end_rule · react-rewards: https://github.com/davidhu2000/react-rewards
+- NN/g progress indicators: https://www.nngroup.com/articles/progress-indicators/ · skeleton vs spinner: https://www.nngroup.com/articles/skeleton-screens/
 
 ## Deep reference
 

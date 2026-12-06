@@ -70,6 +70,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.23 deepening (round 34):** useEffect races (ignore flag, AbortController, fetch-in-effect waterfalls) · SwiftUI VoiceOver (label/value/hint, combine, doubling bugs) · PWA install (iOS Add-to-Home-Screen reality, per-class cache strategies) · celebration moments (peak-end rule, restraint law, DS primitive spec) · UX maturity (six stages, four factors, anti-ladder) · codemods (producer-ships-migration rule, 80/20 contract) · constraint modes (JSON vs strict vs function calling, valid-but-wrong residual).
 
+**v3.24 deepening (round 35):** CSS :has() (relational pseudo-class, form-validation pattern, nesting rules) · predictive back animations (progress flows, seekable Views recipe, cross-activity) · dashboard design (inverted pyramid, KPI anatomy, data-ink) · loading indicators (decision table, skeleton honesty, 8 s timeout) · workshops (stage scoping, remote discipline, convergence) · Dev Mode workflow (Ready-for-dev loop, annotations, seat math) · memory vs RAG (gut check, start-with rules, PoisonedRAG).
+
 ## Index
 
 | Skill | Audience | One-line scope |

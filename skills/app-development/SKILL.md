@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.23"
+  version: "3.24"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -343,6 +343,15 @@ Android 15+ (targetSdk 35+) draws behind system bars by default; **16 makes the 
 2. **Compound controls:** treat a control as **one unit**: `.accessibilityElement(children: .combine)` + label/value/traits on the **container** (icon+title+chevron+badge as separate elements = noisy, brittle) · expose separately only when a subview is independently actionable or needs its own rotor target · `accessibilityAdjustableAction` for increment/decrement; keep `accessibilityValue` in sync with visible state · **don't cap body/small text** (Dynamic Type) · lists updating frequently: **isolated models per cell** — capturing one observable model across distant ancestors broadens invalidation → stutter when VoiceOver sweeps focus · **profile on device with VoiceOver on** (Time Profiler: one control's state change must not re-render unrelated siblings).
 3. **Testing:** **Accessibility Inspector** (Xcode → Open Developer Tool) against Simulator: labels/values/traits/hierarchy, audit flags missing labels/low contrast — step through without learning VoiceOver gestures · **XCUITest**: query by `accessibilityIdentifier`, assert label/value; `isHittable` after scroll-into-view; async expectations for value changes after adjustable/activation actions · **narration checks on physical devices** representative of users (OS updates change narration) · the manual swipe-through from the native-a11y section applies: every control named, order logical, states announced.
 
+### Predictive back animations (progress flows, seekable transitions)
+
+Three surfaces: **in-app property animations** (Compose/Views) · **cross-fragment** · **cross-activity** — all driven by the gesture's **progress 0→1** (Activity 1.8.0-alpha01+ Progress APIs).
+
+1. **Compose (`PredictiveBackHandler`):** lambda receives a **`Flow<BackEventCompat>`** (touch position, swipe edge, **progress**) — `progressFlow.collectLatest { … }` to animate (e.g., `scale = 1f - progress`, `xOffset = progress * 100f`) · **completion = flow completes normally → `onBack()`** · **cancellation = `CancellationException`** → animate back to rest (that's the contract — try/catch around collect) · use `collectLatest` so rapid progress updates supersede cleanly · `BackHandler(enabled=…)` when you only need intercept-without-progress (innermost enabled wins).
+2. **Views recipe (the five steps):** ① **`TransitionManager.controlDelayedTransition`** (not `beginDelayedTransition`) so the transition plays *as the user swipes* ② create the transition in **`handleOnBackStarted`** ③ **`handleOnBackProgressed`: `controller.currentFraction = backEvent.progress`** (seek — requires `isSeekingSupported = true` on the transition; one controller per animation) ④ **`handleOnBackPressed`: `animateToEnd()` + `isEnabled = false`** ⑤ **`handleOnBackCancelled`: reset state** · supported with **AndroidX transitions, not framework transitions** (migrate to Animator/AndroidX) · API 34+ (`@RequiresApi`).
+3. **Cross-activity:** **`overrideActivityTransition(OVERRIDE_TRANSITION_OPEN/CLOSE)`** replaces `overridePendingTransition` on Android 14+ so custom activity transitions **play with the swipe** — call in Activity B's onCreate; for CLOSE, enterAnim = A's enter, exitAnim = B's exit; **exitAnim 0/unset → default predictive cross-activity animation plays instead** · fragment cross-transitions follow the Views seekable pattern above.
+4. **The discipline (links to the Android 16 section):** progress callbacks **only fire on API 34+** — older devices get plain `handleOnBackPressed` (degrade to a normal collapse) · drive `isEnabled` from state so the system knows when *you'll* handle back vs when its own animation runs · keep business logic out of back callbacks (analytics → `ViewModel.onCleared()`) · test: mid-gesture cancel (reverses cleanly), rapid double-back, three-button nav (no progress — still correct), and the three intercept-heavy spots from the migration section.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -434,6 +443,7 @@ Android 15+ (targetSdk 35+) draws behind system bars by default; **16 makes the 
 - Observation: https://developer.apple.com/documentation/observation · Swift Testing: https://developer.apple.com/documentation/testing
 - Flutter animations: https://docs.flutter.dev/ui/animations · AnimationController: https://api.flutter.dev/flutter/animation/AnimationController-class.html
 - SwiftUI accessibility: https://developer.apple.com/documentation/swiftui/view/accessibilitylabel(_:)
+- Predictive back animations: https://developer.android.com/guide/navigation/custom-back/support-animations · Views version: https://developer.android.com/guide/navigation/custom-back/support-animations-views
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

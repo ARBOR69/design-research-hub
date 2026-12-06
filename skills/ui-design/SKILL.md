@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.23"
+  version: "3.24"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -331,6 +331,15 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 2. **Caching strategies per request class (never one global rule):** **cache-first / precache** — fingerprinted JS/CSS/fonts (URL changes with content) + app shell + offline fallback · **network-first with timeout** — HTML navigations (fresh but offline-capable) · **stale-while-revalidate** — avatars, tolerant API reads (instant response, refreshed next time) · **cache-first + expiration** — images (else unbounded) · **network-only** — POST/PUT/DELETE, auth, payments (**never cache mutations or credentials**) · **version every cache** (name suffix) and **delete stale caches in `activate`** (old assets must not leak) · precache the app shell so navigations resolve offline · structured data (documents, outbox) → **IndexedDB**, not Cache Storage · **Workbox over hand-rolled** fetch handlers unless trivial (range requests/opaque responses are the edge cases) · quota: per-origin (≈60% device storage) — set explicit **max entries + age** (practical: 50 API entries, 200 images, 7-day max age) or the browser evicts unpredictably.
 3. **Register after load**, choose strategy per class, precache on install with `skipWaiting`, clean on activate · the offline-first reconciliation rules (outbox etc.) live in the sync sections — PWA layer only decides *what serves from where*.
 
+### Dashboard design (one screen, one decision, inverted pyramid)
+
+**Start from the question, not the chart:** write one sentence — *"this dashboard is for [role] who checks it [frequency] to answer [question]"* · **one screen, one decision** — each view serves a single primary action · chart type from the **analytical question, not aesthetics**.
+
+1. **Hierarchy (inverted pyramid):** **top-left = lead KPI** (F/Z scan patterns — first row read fully, then left-edge scans) · top strip: **4–6 KPI tiles, max 8** (beyond, working memory can't hold them — split into tabs) · middle: trend charts + breakdowns · bottom: **drill-down tables** · **12-column grid** for predictable alignment · hierarchy via **size, position, contrast — not color alone** (48 px lead number vs 14 px buried) · density ratio **~3:1 primary vs secondary zones** (lead strip: 8–12 px gutters, dense; filters/footers: 24–32 px padding, max two elements) · consistent margins **12–16 px** minimum · one idea per section (structure should be readable from layout alone).
+2. **KPI tile anatomy (three slots):** **headline number** (round aggressively — 1.2M not 1,234,567) · **delta vs prior/target** (color only by direction — green up/red down; *don't* color the headline itself) · **comparison label** ("vs last 7 days") · optional sparkline if trend > point estimate · **always pair absolute with delta + time window** · every KPI answers: current value, delta, indicator.
+3. **Chart & table discipline:** **one metric per chart** — five overlaid lines → **small multiples** · time series = **line** (trend/rate; bars only if <12 points — bars emphasize magnitude, not trend) · **tables win** for exact values, multi-attribute comparison, independently actionable rows (sort/filter/click) — **underused on dashboards** (operational: call-centre, inventory-by-SKU *want* tables) · **data-ink ratio (Tufte): >0.8** — remove backgrounds, gridlines one shade lighter than data, drop top/right spines, **direct labels instead of legend boxes** · **3–5 colors max**, one accent for the key comparison · **never color-only category distinction** (add labels/patterns for colorblind) · single font family, **two sizes max**.
+4. **The enterprise overlay (from the enterprise section):** dashboards answer *what needs me now* — exceptions first · per-role views of the same metrics (exec = trend line, analyst = underlying table + drill) · every metric still must answer **what it means / why it matters / what action it prompts** · data freshness indicators + honest empty/incomplete states.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -421,6 +430,7 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 - Utopia fluid type: https://utopia.fyi/type/calculator · WCAG text spacing: https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html
 - Material bottom nav: https://m3.material.io/components/navigation-bar · HIG tab bars: https://developer.apple.com/design/human-interface-guidelines/tab-bars
 - manifest: https://developer.mozilla.org/en-US/docs/Web/Manifest · Workbox: https://developer.chrome.com/docs/workbox
+- Tufte data-ink: https://www.edwardtufte.com/tufte/books_vdqi · dashboard patterns: https://m3.material.io/styles/data/data-visualization/overview
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.23"
+  version: "3.24"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -343,6 +343,14 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 3. **Why not fetch-in-Effects at all (React's own position):** **effects don't run on server** → initial HTML = loading state only, then client re-renders to fetch (double work; breaks streaming SSR story) · **network waterfalls** (parent fetches → renders children → they fetch — serial where parallel was possible) · **no cache/preload** (remount = refetch everything) · **boilerplate** (loading/error/race guard repeated per component) · the prescription: **framework's built-in fetching** (Next/RSC — see streaming section) or a **client cache** (TanStack Query, SWR, React Router) — Effects under the hood but with dedup, caching, waterfall avoidance (preload/hoist requirements to routes) · custom hook for the loading/error/race pattern when you must.
 4. **The pattern to keep:** loading + error + race guard are identical in every fetching component → **one custom hook**, components ask for data in one line · timers/listeners/observers follow the same mirror rule (cleanup clears what setup created — the StrictMode double-run catches violations immediately).
 
+### CSS :has() (the relational pseudo-class, done carefully)
+
+**No parent combinator exists — `:has()` is the relational pseudo-class**: subject before it is *selected*, argument inside is the condition (descendants, direct children, next sibling, any later sibling) · support: **Safari 15.4 (2022), Chrome 105, Firefox 121** — >90% global, production-ready without polyfill; graceful degradation = base styling only, nothing breaks · specificity = **the argument list contributes** (same approach as `:is()`/`:not()` — rewrite the condition rather than stacking relational functions expecting arbitrary depth).
+
+1. **The killer pattern — CSS-only form validation:** `.form-group:has(input:invalid:not(:placeholder-shown))` → red border/bg on the *group*, label emphasis, error message `display:block` · **`not(:placeholder-shown)` is what prevents the jarring flash of red on a fresh untouched form** (placeholder disappears only once the user typed) · `:has(input:valid:not(:placeholder-shown))` for the green state · **this communicates state — it is not a validation system**: still need associated labels, useful error text, constraint attributes, **server-side validation** (CSS explains nothing; see the error-messages section) · section-level: `.form-section:has(.error-message)` → left border tint; `form:has(input:invalid)` → form-level hint.
+2. **The rules:** **avoid deep nesting** — `.page:has(.section .container .row .col .card .badge)` traverses huge subtrees; prefer shallow/child relations (`.card:has(> .badge)`) · **pseudo-elements (`::before/::after`) are not valid inside `:has()`** (spec prevents styling-dependency cycles) · **progressive enhancement**: wrap enhanced styles in `@supports selector(:has(*))` and keep a JS-class fallback only where you still need one (or drop the JS classes entirely where :has suffices) · other high-value uses: content-driven layout (`.blog:has(.wide-figure)`), nav state (`.nav-item:has(.active)`), gallery selection, `:has()` + `:not()` chains for variant logic — all replacing "add a modifier class for every DOM condition" JS.
+3. **When it's the wrong tool:** high-frequency runtime toggles where a class from JS is cheaper than restyle cascades · anything needing `::before/::after` detection · deep arbitrary-depth queries (rewrite markup/state representation instead).
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -430,6 +438,7 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 - hstspreload: https://hstspreload.org/ · report-to: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Reporting-Endpoints
 - OWASP WebSocket: https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html
 - useEffect: https://react.dev/reference/react/useEffect · You Might Not Need an Effect: https://react.dev/learn/you-might-not-need-an-effect
+- MDN :has(): https://developer.mozilla.org/en-US/docs/Web/CSS/:has · web.dev :has(): https://web.dev/articles/has
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

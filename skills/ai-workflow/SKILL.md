@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.23"
+  version: "3.24"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -353,6 +353,15 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 3. **When function calling is the wrong tool:** you wanted data, not an action (use structured outputs — fewer turns) · multi-turn cost: every tool call = an extra round trip (execute → append → re-ask) · when no tool applies the model must **correctly call nothing** (BFCL checks this — evaluate it) · for agents, the tool-count/parameter-failure dynamics from the tool-calling section apply *on top of* the constraint mode: grammar fixes well-formedness, not wrong-tool selection (~18%) or hallucinated-but-valid argument values.
 4. **Cross-provider reality:** dialects differ (OpenAI strict subsets, Anthropic tool-use as its structured path, Gemini `response_schema`, self-hosted XGrammar/Outlines) — keyword support varies and violations are usually rejected not ignored (from the extraction section) · **the mode names change; the layering doesn't**: enforce structure at generation, validate semantics at the boundary, eval the values.
 
+### Memory vs RAG (the gut check, and why production runs both)
+
+**The definitions:** **RAG** = reads a knowledge base *you curated ahead of time* — ingest (chunk→embed→store), retrieve (similarity + rerank), augment, generate · **agent memory** = state **the agent writes about its own experience** — read-write, per-user, evolving (facts, past events, lessons) with a write path (what to keep) and an update path (change) · RAG is mostly **read-only and shared**; memory is **per-user and changing**.
+
+1. **The gut check:** *could a brand-new agent instance, with no history, answer correctly given only your documents?* **Yes → RAG problem** · *does the right answer depend on what this specific agent has done or been told before?* → **memory problem** · "if you'd store it in a CRM or user profile, it belongs in memory."
+2. **Start with RAG when:** knowledge-intensive Q&A over a large corpus · single-turn sessions · **no personalization** (same answer for everyone) · users don't return/expect recognition · mature document pipelines already exist · support bots that must **quote current, correct information** with a source of truth.
+3. **Start with memory when:** multi-turn/long-running agents · **continuity between sessions expected** (past requests, formats, open threads from last week) · personalization drives value · multi-step work over days needing recalled decisions · agent should **learn from its own mistakes** (needs more than storage — reflection over stored memories, standing answers kept current).
+4. **Invest in both (the dominant 2026 pattern for production agents):** support agent = RAG for policy **+ memory** for "this customer already tried the reset twice and is frustrated" · coding agent = RAG for the relevant file **+ memory** for "the team banned that dependency last month" · long-running analysts: memory tracks active projects/open threads; RAG does fresh document lookups · **namespaces stay separate** (the retrieval-namespace-collision rule from the memory section) · **small curated sets flip the economics**: Karpathy (Apr 2026) on ~100 articles/400K words — *"the overhead and complexity of a full RAG stack would likely introduce more latency and retrieval noise than it removes"* (summarize/memory may win) · **PoisonedRAG (USENIX Sec 2025)**: a few crafted docs in millions → **>90% false answers** — RAG's corpus needs integrity controls (and RAG at least resets each session; poisoned *memory* persists) · Zep Graphiti: temporal KG with `created_at/valid_at/expired_at` per fact = memory *and* structured retrieval index in one · cost shape: long context grows with history · RAG fixed retrieval budget · memory fixed budget **plus write cost** — all three degrade differently at scale (see memory section's quality caveats).
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -442,6 +451,7 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 - Spec Kit: https://github.com/github/spec-kit · Vercel SDD: https://vercel.com/i/spec-driven-development
 - eval harness: https://github.com/dj-techs/llm-eval-harness · golden datasets: https://github.com/jt-mchorse/llm-eval-harness
 - structured outputs vs JSON mode: https://ai-tldr.dev/learn/llm-apis/streaming-structured-outputs/json-mode-vs-structured-outputs/
+- memory vs RAG: https://atlan.com/know/ai-memory-system-vs-rag/ · PoisonedRAG: https://www.usenix.org/conference/usenixsecurity25/presentation/
 
 ## Deep reference
 

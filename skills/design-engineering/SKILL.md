@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.23"
+  version: "3.24"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -328,6 +328,15 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 2. **What's a codemod vs guidance:** **codemod** = behavior-preserving structural rewrites (import renames, `href` prop moves, `as`→`render` tag transfers, size-token swaps) · **guidance** = things needing types/context a codemod can't see — a component passed *in* `as` (`as={Link}`) moving to `render` may break required props; `intent` on form controls maps semantically to `Field invalid` (an error concept, not a rename) · **every codemod changes only what keeps behavior and reports every use it leaves as `line N: why:`** · that report IS the migration guide's appendix.
 3. **The DS integration (links to deprecation lifecycle):** codemod ships **with the deprecation, same release** (never later) · mechanical changes (prop rename, value change, removal of deprecated API) = high priority · behavior changes = human judgment (guidance, not codemod) · test codemods as rigorously as components (before/after snapshots) · the roadie pattern: a migrate skill that prints deprecations from manifests → finds each use → runs codemod where mechanical → **guides the rest from the reason in the deprecation note** → typechecks and builds · consumer-side: integrate into the upgrade PR (`npx … --dry` first, review, run, typecheck) — migrations consumers *can* run themselves are the ones that happen.
 
+### Dev Mode workflow (Ready-for-dev, annotations, seat reality)
+
+**The status loop:** designers mark sections/frames **"Ready for dev"** when approved for build → if a marked design is edited, Figma applies **"Changed" automatically** and notifies developers who viewed the file → (Org/Enterprise) developers mark **"Completed"** → a **Ready-for-dev view** lists every marked design with status filters · **annotate one section at a time**, run **Compare changes** on anything marked Changed · **PR check: the pull request's preview against the Ready-for-dev frame** — that comparison *is* design QA on the PR.
+
+1. **Annotations & measurements:** `Shift+T` annotations, `Shift+M` persistent measurements · annotation content = free text + pinned properties, **four preset categories: Development, Interaction, Accessibility, Content** (+ team customs) · **use them for what a static frame cannot show**: truncation, focus order, hover/error states, breakpoints · **writing requires Full seat with edit access; reading needs Full or Dev seat — View seats don't display them** (states you pinned never reach the other nine engineers) · code snippets: language/unit pickers (CSS/SwiftUI/UIKit/Compose/XML) in Inspect; **bind variables with code syntax** so devs see token names, not hex.
+2. **Code Connect in Dev Mode:** selecting a connected Button shows **your actual `<Button variant="primary" size="sm">`** instead of generated CSS · **feeds the MCP server** so AI agents reference real components (the +19.6%/-29.5% numbers from the handoff section) · needs **Professional+ with one active library and one active framework** (Professional) · **only mappings published via CLI show real code** — UI-connected components currently show file/component name + AI-snippet previews, not Inspect snippets.
+3. **The seat math (Nov 2026):** **Dev seat** = read: Dev Mode, statuses, compare, annotations, snippets, Code Connect, VS Code ext ($12/mo annual Prof, $25 Org, $35 Ent) · **Full seat** = everything Dev + edit design + **write annotations** ($16 Prof, $55 Org, $90 Ent) · MCP tool calls: **200/day** Prof/Org, **600/day** Ent (both seat types) · **give each person the right seat before kickoff**.
+4. **File hygiene (determines whether any of this works):** **library components, not detached copies** (detached instances break Code Connect and confuse devs about what's reusable) · **meaningful layer names** ("Checkout / Payment / Error" ≠ "Frame 112") · **design every state** — empty/loading/error/hover/focus/disabled/long content: **if a state is not drawn, it will be invented** · variables bound with code syntax · these rules feed humans *and* AI generation (structured files are the prompt).
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -413,6 +422,7 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 - DS metrics: https://sealab.design/blog/design-system-governance/ · Nielsen Norman ROI: https://www.nngroup.com/articles/design-systems-roi/
 - contribution model: https://www.designsystems.com/contributions-to-design-systems/ · Octopus: https://www.octopus.design/latest/contribute/overview-7l7n932Y
 - jscodeshift: https://github.com/facebook/jscodeshift · codemods at scale: https://stevekinney.com/courses/enterprise-ui/codemods-at-scale
+- Dev Mode: https://help.figma.com/hc/en-us/articles/15023202277399 · Code Connect: https://help.figma.com/hc/en-us/articles/24466784755735
 
 ## Deep reference
 
