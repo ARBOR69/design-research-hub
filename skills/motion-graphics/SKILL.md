@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.22"
+  version: "3.23"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -341,6 +341,15 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 2. **Platform split (when one design ships both):** **iOS/HIG**: standard transition **350 ms ease-out**, modal **500 ms with rubber-band**, springs with slight overshoot · **Material**: standard **200 ms** with `(0.4,0,0.2,1)`, modal 300 ms accelerated — **faster, more functional, sharper curves, less overshoot** · **cross-platform compromise default: 220–280 ms with `cubic-bezier(0.4,0,0.2,1)` ease-out** · iOS `CAMediaTimingFunction(controlPoints:)` ↔ CSS `cubic-bezier` ↔ AE velocity percentages all describe the same curves — export across (see motion tokens for the tokenized form).
 3. **Tooling:** **easing.dev (Easing Graphs)** — interactive editor: cubic + spring families, In/Out/In-Out filters (Quad→Expo, Anticipate, Snappy Out…), draggable control points, duration + live preview, **one-click export to CSS/Motion/SwiftUI/UIKit/Core Animation/Raw**, shareable permalinks for design specs/PRs (link the curve, don't prose it) · complement Animations.dev for vocabulary · authoring habit: **custom cubic-bezier over named easings** (`ease-out` builtin is weak — strong default `cubic-bezier(0.23,1,0.32,1)`), springs for interactive/gesture-driven motion (see spring section for ζ) · sample spring → `linear()` easing when CSS must hold the shape without JS.
 
+### Celebration moments (peak-end, restraint, the DS primitive)
+
+**Why they exist:** Kahneman's **peak-end rule** — we judge experiences largely by the *most intense moment* and the *ending*; one delightful micro-interaction colors perception of the whole product · surprise elements (confetti after a task, cart-icon jump) are **peak moments** · effective micro-interactions share three qualities: **immediate, contextually appropriate, used with restraint** · under 100 ms feels instantaneous · state-change animation reduces **perceived wait time** (skeleton filling feels faster than a blank page at identical duration — the brain tracks movement).
+
+1. **The restraint law:** **surprise only works when it's surprising** — every action celebrating = nothing feels special, interface starts to feel like a **slot machine** · reward **meaningful** actions (workout streak finished, savings goal hit, long form completed), never routine ones · **rare, contextually appropriate, quick** · whispers not shouts (slight send-button shift, self-drawing checkmark, gentle pulse).
+2. **The design-system shape (a real Celebration primitive spec):** **caller state triggers the effect; no domain rule embedded in the primitive** · **one restrained milestone effect** via the agreed presentation API — scale/bounce/glow, optional particles — **driven by shared motion tokens** (duration/easing from the token file, not magic numbers) · **reduced-motion disables or substitutes high-motion/decorative effects without blocking content or interaction** · Storybook shows **normal + reduced-motion variants**, with a focused test asserting suppression/substitution · **no persistent ambient animation, no unbounded particle effects** · **no particle/confetti runtime dependency without separate approval** (CSS/shared motion for the initial effect).
+3. **Tooling choices:** **element-anchored ephemeral bursts** (react-rewards ~3.6 kB, `useReward` — confetti/balloons/emoji rain at a point; right for repeated small rewards, 300 ms burst) vs **page-anchored continuous** (react-confetti — major milestones: annual recap, signup completion) · RN: **Reanimated drives timing on the UI thread** (smooth even when JS busy) + a particle emitter helper (confetti-cannon) for the particles themselves · single-purpose libraries over omnibus gamification kits (achievements ≠ animation ≠ unlock moment — combine structurally, don't bloat) · perf rules from the micro-interaction section still apply: transform/opacity, bounded DOM (<20 particles), pause on reduced-motion.
+4. **The review questions:** does this reward a *meaningful* action? is it rare enough to still surprise in week 4? does it respect reduced-motion with a substitute (not a broken state)? is it token-driven? does anything block interaction while it plays (never)?
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -426,6 +435,7 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 - WCAG 1.4.13: https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html · hover media: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover
 - scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations · animation-timeline: https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline
 - Material duration/easing: https://m1.material.io/motion/duration-easing.html · Easing Graphs: https://easing.dev/
+- peak-end rule: https://en.wikipedia.org/wiki/Peak-end_rule · react-rewards: https://github.com/davidhu2000/react-rewards
 
 ## Deep reference
 

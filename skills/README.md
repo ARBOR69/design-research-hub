@@ -68,6 +68,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.22 deepening (round 33):** WebSocket security (CSWSH, handshake auth, per-connection limits) · Flutter animation (implicit vs explicit, rebuild rules, paint-phase discipline) · mobile navigation (thumb zones, tab-bar semantics, drawer decision) · easing catalog (velocity roles, iOS/Material split, cross-platform default) · remote facilitation (silence calibration, 3-submission gate) · contribution evaluation (five criteria, review SLAs, parallel reviews) · eval harness (golden sets, κ calibration, regression gates).
 
+**v3.23 deepening (round 34):** useEffect races (ignore flag, AbortController, fetch-in-effect waterfalls) · SwiftUI VoiceOver (label/value/hint, combine, doubling bugs) · PWA install (iOS Add-to-Home-Screen reality, per-class cache strategies) · celebration moments (peak-end rule, restraint law, DS primitive spec) · UX maturity (six stages, four factors, anti-ladder) · codemods (producer-ships-migration rule, 80/20 contract) · constraint modes (JSON vs strict vs function calling, valid-but-wrong residual).
+
 ## Index
 
 | Skill | Audience | One-line scope |

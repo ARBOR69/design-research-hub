@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.22"
+  version: "3.23"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -344,6 +344,15 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 3. **The adoption ladder (don't wait for perfect):** **① capture 50 golden cases** from real traffic + known pain (start small, grow) · **② runner + trace capture** with pinned model/prompt versions · **③ deterministic scorers first**, calibrated judge after · **④ CI gates** with explicit per-environment thresholds + trend tracking · **⑤ close the loop** — pipe production traces back into the dataset weekly so the suite reflects reality · stage vs production thresholds differ deliberately · every eval row failure surfaces: row id, expected, actual, judge score, **judge's reasoning**.
 4. **Failure modes:** uncalibrated judge (agreement never checked — κ drifts) · judge prompt edited casually (trend lines silently invalidate) · golden set that never grows (suite stops reflecting reality) · thresholds uniform across environments (production stricter) · judge as only gate on high-risk paths · calibration set unrepresentative of the score axis (κ looks fine on easy rows, fails on subtle ones).
 
+### Constraint modes compared (JSON mode vs strict vs function calling)
+
+**The decision rule:** **extracting/generating data for your own code → structured outputs** · **model decides which action to take with typed arguments → function calling** · **fall back to JSON mode only on older models lacking structured outputs.**
+
+1. **What each guarantees (and where it still breaks):** **JSON mode** (`response_format: json_object`) — *syntax only*: parseable JSON, **any** structure; still omits keys, hallucinates fields, wrong types · **structured outputs / constrained decoding** (`json_schema` + `strict: true`, or XGrammar/Outlines/vLLM) — schema compiled to a **finite-state machine**: at each token, violating logits set to −∞ (invalid tokens have zero probability); **structural conformance only** — *valid-but-wrong values* are the residual (wrong vendor, misparsed date, zeroed field from ambiguous source — **schema conformance and factual accuracy are independent properties**) · **function calling** — guarantee is *action selection + argument shape*, not the final answer; model returns `finish_reason: "tool_calls"` + name + args, **your code executes and returns the result for a second pass**; `strict: true` inside the tool definition = same grammar enforcement on arguments · **post-hoc validation** (Pydantic/Zod) — business rules grammars can't express; cheap + retry cost, needs fail-closed.
+2. **The shippable stack (order matters):** schema → **provider enforcement** (strict/constrained — kills the "unexecutable because JSON broke" class; a small constrained model can beat a large unconstrained one on argument validity) → **runtime validation** for business rules → **retry-with-error** (1–3, from the extraction section) → fail typed · grammar constraints **move the failure from "crashes the parser" to "passes the parser carrying a wrong value"** — harder because nothing throws → validation + evals remain mandatory · strict-mode constraints recap: `additionalProperties: false` everywhere, all keys in `required`, optionals as `T|null` unions · **constrained decoding can dent answer quality** (masking interacts with sampling — measure, don't assume) · schema-compile cost/warmup on first call.
+3. **When function calling is the wrong tool:** you wanted data, not an action (use structured outputs — fewer turns) · multi-turn cost: every tool call = an extra round trip (execute → append → re-ask) · when no tool applies the model must **correctly call nothing** (BFCL checks this — evaluate it) · for agents, the tool-count/parameter-failure dynamics from the tool-calling section apply *on top of* the constraint mode: grammar fixes well-formedness, not wrong-tool selection (~18%) or hallucinated-but-valid argument values.
+4. **Cross-provider reality:** dialects differ (OpenAI strict subsets, Anthropic tool-use as its structured path, Gemini `response_schema`, self-hosted XGrammar/Outlines) — keyword support varies and violations are usually rejected not ignored (from the extraction section) · **the mode names change; the layering doesn't**: enforce structure at generation, validate semantics at the boundary, eval the values.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -432,6 +441,7 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 - BFCL: https://gorilla.cs.berkeley.edu/leaderboard.html · tool selection: https://arxiv.org/html/2605.24660v1
 - Spec Kit: https://github.com/github/spec-kit · Vercel SDD: https://vercel.com/i/spec-driven-development
 - eval harness: https://github.com/dj-techs/llm-eval-harness · golden datasets: https://github.com/jt-mchorse/llm-eval-harness
+- structured outputs vs JSON mode: https://ai-tldr.dev/learn/llm-apis/streaming-structured-outputs/json-mode-vs-structured-outputs/
 
 ## Deep reference
 

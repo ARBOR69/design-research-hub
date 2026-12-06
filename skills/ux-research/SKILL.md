@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.22"
+  version: "3.23"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -337,6 +337,14 @@ Home environments bring **uncontrolled variables**: interruptions, second screen
 3. **Role discipline:** **one facilitator, one note-taker** — doing both degrades both (unmoderated: the "observer" becomes whoever reviews AI summaries + flagged moments) · **AI-flagged frustration moments are triage, not verdicts** — automation bias makes you blame the design when the *task scenario* caused the breakdown; watch the flagged moment yourself before attributing · watch fatigue — cut a task rather than push through with degraded data · moderate vs unmoderated choice (from the method section): probing-required questions need moderation; **hybrid**: async screen-recording task + **15-minute debrief call** recovers probing while keeping scale.
 4. **Think-aloud honesty (recap of the limits):** concurrent = in-the-moment reasoning incl. wrong guesses, but **~20% slower and unreliable for timing** · retrospective = natural times, but tidy-up narration · **strong at finding why people get stuck; weak at measuring** — never report task times or compare designs on speed from think-aloud sessions · 5–8 participants per distinct user group for problem-finding (Nielsen's five assumes one homogeneous group — add per segment).
 
+### UX maturity (six stages, four factors, the anti-ladder)
+
+**NN/g's six stages:** **1 Absent** (ignored/misunderstood) · **2 Limited** (rare, haphazard) · **3 Emergent** (functional but inconsistent) · **4 Structured** (semisystematic, widespread, mixed effectiveness) · **5 Integrated** (comprehensive, pervasive) · **6 User-driven** (insight drives strategy at all levels) · **the distribution: ~49% of orgs sit at Stage 3, only ~4% reach 5, <0.1% reach 6** (5,371 professionals) · **four factors**: **Strategy** (UX voice in roadmap) · **Culture** (non-designers know what UX is) · **Process** (systematic vs ad hoc methods) · **Outcomes** (impact measured with revenue-level rigor) · UXinsight's research-maturity variant: six areas (buy-in, strategy, methods, standards, capacity, impact) × four levels (emerging→pioneering).
+
+1. **The growth rules:** **the realistic goal is the next level, never N→N+2** — the org must *inhabit* N+1 until its practices permeate and create readiness · **a single team cannot reach stages 5–6 while other teams lag** — maturity is organizational consistency, not a squad's virtue (evaluate the whole org; share tools/knowledge across teams) · **up to ~20 years** for orgs to traverse all stages (clarifying insight, not a verdict) · sponsorship: leaders must treat UX metrics **with financial-KPI rigor** — funding research, attending usability reviews, **delaying roadmap decisions when evidence isn't there** · literacy symptoms of low maturity: sales dismissing research, engineers pushing back on a11y, PMs equating delivery speed with quality · documentation over institutional memory (higher stages document process rather than one senior designer's head).
+2. **Common traps:** **visibility ≠ integration** (UX "present" but un-influential — stage 3 classic) · **tooling ≠ maturity** (design systems/repositories/libraries don't substitute for strategy/culture — stages 3–4 classic) · **UX theatre without follow-through** (workshops, empathy maps, personas disconnected from delivery) · **the vanity-score trap**: leadership ordering "move up a stage in 12 months" → surface rituals and deck-revamps that *look* mature · **drift is normal** (leadership turnover, reorgs erode gains — regression isn't failure; tend it like a living system, not a ladder) · symptoms checklist: UX absent from strategy · single designer/no budget · reactive-only (looped in after build, cosmetic) · **HiPPO decisions** · inconsistent experiences across teams · no usability/satisfaction/task-success KPIs.
+3. **The play (lightweight to structural):** use the four factors as **retro/reflection prompts** (spot signals, create conversation space, monitor change over time, watch environmental shifts) — the logistics-company case: one lead running lightweight factor-based reflections in retros → shared playbook → non-UX roles raising user concerns unprompted · structural moves: metrics executives care about (**retention, time-to-value, support cost, feature adoption, NPS by persona**) · designers/researchers **embedded in squads**, not project queues · shared design system as vocabulary · cross-functional UX training (engineers/PMs/marketers in research) · **research cadence as ongoing input**, not one-off events · playbooks/repositories/templates + DesignOps at scale · **rhythms not milestones** (regular check-ins beat one-off assessments) · **use the model to reflect, not just to rank**.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -423,6 +431,7 @@ Home environments bring **uncontrolled variables**: interruptions, second screen
 - NN/g research repository: https://www.nngroup.com/articles/research-repository/ · Dovetail schemas: https://dovetail.com/blog/research-repository/
 - NN/g methods: https://www.nngroup.com/articles/which-ux-research-methods/ · mixed methods: https://www.nngroup.com/articles/mixed-methods/
 - NN/g remote testing: https://www.nngroup.com/articles/remote-usability-testing/ · think-aloud: https://www.nngroup.com/articles/thinking-aloud-the-101/
+- NN/g maturity: https://www.nngroup.com/articles/ux-maturity-model/ · living system: https://www.nngroup.com/articles/ux-maturity-living-system/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

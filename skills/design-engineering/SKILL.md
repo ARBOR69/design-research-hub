@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.22"
+  version: "3.23"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -320,6 +320,14 @@ The core argument: a library consumed by React + Vue + stuck-on-Angular teams **
 3. **The Octopus model (no-central-team variant):** system is part of everyday shipping work — everyone contributes as normal work, **async channel (`#topic-design-system`)** for questions, **start a conversation before starting work** (avoids doubling up) · **three parallel reviews, not sequential**: **design review** (quality/correctness/conventions) · **engineering review** (team's standard process) · **`#topic-design-system` = system-level fit only** (where it belongs, naming, overlap — *not* feasibility, which is the team's call, *not* design quality) · components/new-and-major-rework require a **proposal first** · **"generated code still needs someone who understands it" — if you can't explain the front-end change in review, it isn't ready** (ask large-PR authors what they were thinking) · RFC template: thorough description + rationale + **list of other product teams with established need**.
 4. **Governance hygiene:** segment owners + key collaborators (**≥2 reviewers incl. one senior**, from teams that feel the need) · reviews in parallel with discovery/design phases · community focus stays on **system-level fit** (naming, placement, overlap) · the criteria table is also the *pre-submit* checklist for contributors (self-reject before wasting review time).
 
+### Codemods (migrations the producer ships, not the consumer)
+
+A codemod transforms **structure, not text**: parse to AST → find matching nodes → replace → print with format preservation (jscodeshift = Meta's toolkit over recast; `npx jscodeshift --parser tsx --transform rename.ts src/`) · **the organizational rule (Fowler): the library author takes responsibility for migrating consumers** — codemods shift the cost of API evolution **from consumers to producers** (the team making the breaking change has the most context about what changed and why) · the same applies to design system migrations: prop renames, API changes, deprecated patterns → auto-update every consumer · Hypermod = platform for distributing DS codemods into upgrade workflows.
+
+1. **The realistic contract:** **80% mechanical + 20% flagged for manual review is already days saved** · write the transform for the common pattern, **`console.warn` the patterns you can't handle**, review the diff · **when output is wrong on a real file: copy the snippet into a test case, fix, verify** — the suite accumulates an edge-case catalog that prevents regressions as you extend · ship **`--dry` and `--list`** modes (TypeORM's v1 migration: 28 transforms, **17 fully automated, 11 leaving TODO comments**, files-with-TODOs reported via `api.stats()`) · codemods live **in the plugin/package next to the skill** (npx runs them; no new published package, no bin to version) · pin the jscodeshift version (`npx --yes jscodeshift@17.3.0`).
+2. **What's a codemod vs guidance:** **codemod** = behavior-preserving structural rewrites (import renames, `href` prop moves, `as`→`render` tag transfers, size-token swaps) · **guidance** = things needing types/context a codemod can't see — a component passed *in* `as` (`as={Link}`) moving to `render` may break required props; `intent` on form controls maps semantically to `Field invalid` (an error concept, not a rename) · **every codemod changes only what keeps behavior and reports every use it leaves as `line N: why:`** · that report IS the migration guide's appendix.
+3. **The DS integration (links to deprecation lifecycle):** codemod ships **with the deprecation, same release** (never later) · mechanical changes (prop rename, value change, removal of deprecated API) = high priority · behavior changes = human judgment (guidance, not codemod) · test codemods as rigorously as components (before/after snapshots) · the roadie pattern: a migrate skill that prints deprecations from manifests → finds each use → runs codemod where mechanical → **guides the rest from the reason in the deprecation note** → typechecks and builds · consumer-side: integrate into the upgrade PR (`npx … --dry` first, review, run, typecheck) — migrations consumers *can* run themselves are the ones that happen.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -404,6 +412,7 @@ The core argument: a library consumed by React + Vue + stuck-on-Angular teams **
 - multi-brand tokens: https://zeroheight.com/learn/multi-brand-multi-product-and-white-label-token-architecture/ · DTCG: https://tr.designtokens.org/format/
 - DS metrics: https://sealab.design/blog/design-system-governance/ · Nielsen Norman ROI: https://www.nngroup.com/articles/design-systems-roi/
 - contribution model: https://www.designsystems.com/contributions-to-design-systems/ · Octopus: https://www.octopus.design/latest/contribute/overview-7l7n932Y
+- jscodeshift: https://github.com/facebook/jscodeshift · codemods at scale: https://stevekinney.com/courses/enterprise-ui/codemods-at-scale
 
 ## Deep reference
 

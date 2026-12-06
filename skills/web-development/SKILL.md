@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.22"
+  version: "3.23"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -334,6 +334,15 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 2. **Per-connection resource controls:** **rate limiting** (messages/sec per connection — ~100/min a starting point; disconnect offenders) · **message size caps** (protocol-level, ~64 KB) · **idle timeouts** (zombie connections consume server resources) · **per-user connection limits** preferred over per-IP · total connection caps · binary: verify file types by **magic numbers**, not content-type headers; safe deserialization (protobuf/MessagePack).
 3. **Authorization after connect (the trust trap):** **an authenticated connection ≠ an authorized action** — every inbound message is untrusted input exactly like an HTTP request body · `{"action":"deleteInvoice","id":1043}` still needs the object-level check that *this* user owns 1043 · **schema-validate every message** (JSON schema + allowlists), authorize every action, messages can carry SQLi/XSS/command-injection payloads · rotate tokens on long-lived connections (a hijacked session shouldn't persist) · exclude tokens from message logs too · bind authenticated identity to the connection object and re-check per action.
 
+### useEffect & fetch races (ignore flags, AbortController, the waterfalls)
+
+**The mental model:** setup runs on mount, cleanup on unmount, and on every dependency change React runs **cleanup of the previous render's effect before the next setup** — setup acquires resources, cleanup's return releases them · **StrictMode dev-runs effects twice** (setup→cleanup→setup) as a stress test: your cleanup must *mirror* setup (that's the point — if it breaks, cleanup was wrong).
+
+1. **The race:** type fast → "rea" fetch (300 ms) sent before "react" (50 ms) → "react" resolves first (correct) → **"rea" resolves later and overwrites with stale results** — *the slower response wins not because it's more recent but because it resolves later* · **ignore flag** (per-effect-run boolean, set true in cleanup) drops stale responses — but the request still runs to completion.
+2. **AbortController (the real fix):** create the controller in the effect, pass `signal` to fetch, **`controller.abort()` in cleanup** (covers both dep-change and unmount) · aborted fetch rejects with `AbortError` — **the catch must distinguish it**: `if (err.name === 'AbortError') return;` — without the guard, every intentional cancellation flashes an error or trips error-logging · **the effect itself is never async** — declare an inner async fn and call it immediately (React ignores returned promises and never registers cleanup from one).
+3. **Why not fetch-in-Effects at all (React's own position):** **effects don't run on server** → initial HTML = loading state only, then client re-renders to fetch (double work; breaks streaming SSR story) · **network waterfalls** (parent fetches → renders children → they fetch — serial where parallel was possible) · **no cache/preload** (remount = refetch everything) · **boilerplate** (loading/error/race guard repeated per component) · the prescription: **framework's built-in fetching** (Next/RSC — see streaming section) or a **client cache** (TanStack Query, SWR, React Router) — Effects under the hood but with dedup, caching, waterfall avoidance (preload/hoist requirements to routes) · custom hook for the loading/error/race pattern when you must.
+4. **The pattern to keep:** loading + error + race guard are identical in every fetching component → **one custom hook**, components ask for data in one line · timers/listeners/observers follow the same mirror rule (cleanup clears what setup created — the StrictMode double-run catches violations immediately).
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -420,6 +429,7 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 - Next.js streaming: https://nextjs.org/docs/app/guides/streaming · React Suspense: https://react.dev/reference/react/Suspense
 - hstspreload: https://hstspreload.org/ · report-to: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Reporting-Endpoints
 - OWASP WebSocket: https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html
+- useEffect: https://react.dev/reference/react/useEffect · You Might Not Need an Effect: https://react.dev/learn/you-might-not-need-an-effect
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

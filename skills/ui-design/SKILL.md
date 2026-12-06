@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.22"
+  version: "3.23"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -323,6 +323,14 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 2. **When the drawer is right:** **>5 primary destinations** · **secondary/infrequent** navigation (settings, legal, account) · **as a container alongside a tab bar** (drawer holds what doesn't fit the hierarchy) · **wrong as**: primary mechanism for frequently-accessed sections · when discoverability *is* the adoption metric · competing against rivals with visible navigation · content off-screen conserves space but **costs discoverability** — that's the trade you're making consciously.
 3. **Supporting rules:** prioritize by **observed usage data**, not assumptions about what's frequent · innovation in navigation is risky — **reserve creativity for content, not wayfinding** · **tabs** (coplanar, swipeable, in an identifiable bar) = sibling views inside one parent for filtering/segmenting/depth — *unrelated* content or deep hierarchies want other patterns · combine patterns deliberately (Spotify/Gmail: bottom nav + menu for secondary) · everything inherits the platform matrix from the cross-platform section (iOS edge-swipe reserve, Android back, labels required on Material bottom nav).
 
+### PWA install & offline UX (the iOS reality, per-class strategies)
+
+**Installability:** HTTPS + valid **Web App Manifest** (min: name, icons, start_url, display; set `id` explicitly) · since Chrome 108/112 **a service worker is no longer required for the browser-menu install** (and current Chromium's promotion doesn't check one) — but you **MUST register one if offline behavior or push is in scope**; Safari never required it · **validate with Lighthouse/DevTools Application panel, don't hand-assert** · YAGNI: no service worker "for its own sake" if installability isn't a requirement.
+
+1. **The iOS reality (design for it):** **no `beforeinstallprompt`, no automatic banner, no programmatic install API** — user opens **Share → Add to Home Screen** themselves → **your install UX is in-app guidance**, not a button that calls an API · **iOS 26: any site can be added as a web app** · **Web Push works only for Home-Screen-installed apps, iOS 16.4+**, and permission must be requested **from a user gesture after install** — never on first page load.
+2. **Caching strategies per request class (never one global rule):** **cache-first / precache** — fingerprinted JS/CSS/fonts (URL changes with content) + app shell + offline fallback · **network-first with timeout** — HTML navigations (fresh but offline-capable) · **stale-while-revalidate** — avatars, tolerant API reads (instant response, refreshed next time) · **cache-first + expiration** — images (else unbounded) · **network-only** — POST/PUT/DELETE, auth, payments (**never cache mutations or credentials**) · **version every cache** (name suffix) and **delete stale caches in `activate`** (old assets must not leak) · precache the app shell so navigations resolve offline · structured data (documents, outbox) → **IndexedDB**, not Cache Storage · **Workbox over hand-rolled** fetch handlers unless trivial (range requests/opaque responses are the edge cases) · quota: per-origin (≈60% device storage) — set explicit **max entries + age** (practical: 50 API entries, 200 images, 7-day max age) or the browser evicts unpredictably.
+3. **Register after load**, choose strategy per class, precache on install with `skipWaiting`, clean on activate · the offline-first reconciliation rules (outbox etc.) live in the sync sections — PWA layer only decides *what serves from where*.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -412,6 +420,7 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 - MDN grid: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout · subgrid: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Subgrid
 - Utopia fluid type: https://utopia.fyi/type/calculator · WCAG text spacing: https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html
 - Material bottom nav: https://m3.material.io/components/navigation-bar · HIG tab bars: https://developer.apple.com/design/human-interface-guidelines/tab-bars
+- manifest: https://developer.mozilla.org/en-US/docs/Web/Manifest · Workbox: https://developer.chrome.com/docs/workbox
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
