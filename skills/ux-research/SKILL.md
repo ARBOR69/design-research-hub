@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.9"
+  version: "3.10"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -221,6 +221,15 @@ A systematic inspection — evaluators judge the interface against usability pri
 3. **Signal quality rules from the paper:** signals must be **sensitive to the UX and specific to the goal** — move only when the experience changes, not for unrelated reasons · **failure signals often clearer than success** (abandons, undos) · raw counts rise with traffic and say nothing about experience → **ratios/percentages/averages per user** (report Engagement per-user) · define metrics so two analysts compute the same number; filter bot traffic · keep the list short, secondary metrics on another view.
 4. **Common failure modes:** **skipping Goals** (teams start from available data → measure what's easy, not what matters) · **"Task Success = clicked the button"** (the underlying job must complete — pair behavioral completion with SEQ + open probe) · **NPS as feature-level Happiness** (it's brand loyalty — use post-task SEQ/1–7 instead) · **no baseline, no target** (vanity number — always show current vs prior vs target) · **HEART vs AARRR**: different jobs — pirate metrics map the business funnel, HEART measures *quality inside* a stage (AARRR says people drop at checkout; HEART says whether it's Task-Success or Happiness) · PULSE (page views, uptime, latency, 7-day actives, earnings) = business metrics, "low-level or indirect" for judging interface changes · Engagement high + Happiness low = sticky but annoying; Happiness high + Engagement low = used less often by nature (banking app) — read categories *together*, one rise can hide another fall.
 
+### Unmoderated remote testing (async sessions at scale)
+
+Participants complete tasks alone on their own schedule; the platform records screen + think-aloud audio + time-on-task + follow-ups. **20–50 completed sessions in 24–48 h** for mainstream consumer criteria — no scheduling friction, cheap per insight. Use for **task-based** studies (completion, time, where they misnavigate); **not** for deep "why" (no moderator to probe the unexpected moment), not for tasks needing clarification, not for designs too early to navigate without guidance.
+
+1. **Task design (no moderator = the tasks carry everything):** **scenarios, not instructions** — "You want to change your billing address before your next renewal — do that now", never "Click Account Settings" · **no interface labels in the task** ("Find your account settings" tests recognition; "Go to My Account" tells them where to look — different study) · **self-explanatory**: no live clarification; pilot the wording on a colleague to catch ambiguity before it contaminates results · 3–6 realistic tasks, completable in 5–15 min each · configure follow-ups **after each task** (fresh reactions): MCQ/rating/open text.
+2. **Think-aloud, honestly:** concurrent TAP while doing = raw in-the-moment data but **~20% slower tasks and ~2× dropout** in remote unmoderated (MeasuringU) · participants narrate inconsistently — some near-silent (visual processors) → recordings are **supplementary context, not primary evidence** for deep qualitative work · **retrospective** (review recording, speak after) = no time effect, lower dropout, richer explanation — a 2024 ACM meta-review: both detect comparable problem sets through *different* channels (behavior vs verbal elaboration) · AI async interviews are **retrospective in character**, not true concurrent think-aloud — screen recording + concurrent narration stays gold for navigation testing · **non-verbal data counts** (hesitation, re-reading, backtracking) — with no moderator watching, timestamp notable events and mind the reactivity risk (say upfront: testing the product, not you; no wrong answers).
+3. **Sample guidance:** task studies 20–50 for directional completion/time · **preference A/B: 30–50 per option** · qualitative open-text themes: 10–20 · (quant CIs still want ~40 — see benchmarking).
+4. **Tooling & analysis:** platforms — Maze (unmoderated + task metrics + think-aloud audio), UserTesting (panel at scale), Lookback (moderated+unmoderated, timestamped reels), Lyssna (guides/async), Loop11/Useberry (first-click, five-second, card sort, tree + randomize task order), Userbrain/Userfeel (pay-go), Trymata/Userlytics (SUS/NPS alongside) · AI transcription → searchable timestamps → **highlight reels for stakeholders** (the format that actually moves rooms) · **verify AI-generated interpretations against original data** (they make analysis mistakes) · AI browser-agent first passes can pre-screen prototypes · session caps/panel quotas/expiring credits = real budget constraints (price the study in sessions, not seats) · combine with first-click/SEQ per task for the triangulation stack.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -294,6 +303,7 @@ A systematic inspection — evaluators judge the interface against usability pri
 - NN/g severity ratings: https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/ · Nielsen heuristics: https://www.nngroup.com/articles/ten-usability-heuristics/
 - Optimizely stats: https://www.optimizely.com/optimization-glossary/statistical-significance/ · CUPED: https://exp-platform.com/
 - HEART paper (CHI 2010): https://research.google/pubs/pub36299/ · GSM: https://research.google/pubs/pub36299/
+- NN/g usability testing 101: https://www.nngroup.com/articles/usability-testing-101/ · MeasuringU think-aloud: https://measuringu.com/blog/think-aloud-remote/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

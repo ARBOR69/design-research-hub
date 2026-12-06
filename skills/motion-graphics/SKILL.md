@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.9"
+  version: "3.10"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -232,6 +232,15 @@ Automated tools (axe/Lighthouse/VRT) catch *some* of it; the rest needs scripted
 3. **The scenario scripts:** keyboard-only flow *through* a transition · screen-reader walkthrough of an animated widget · **tap mid-animation / press Back mid-transition / double-tap fast** — physics retargets, springs arrest and re-simulate; failures = teleporting drawers, swallowed taps, crashes · **background the app mid-animation, foreground** — resumes cleanly? · weak device + FrameTimingMetric/Profile GPU Rendering · **repeat-visit test** (delight #1, torture #20) · scenario time with vs without animation (Android: animation duration scale to 0).
 4. **Defect taxonomy:** **frame drops** (cluster around inflation/image-decode/recomposition) · **mis-positioned end states** (tab indicator between tabs, sheet snap points off by 4–8 px — selector tests miss these; assert *final position*, framework test clocks help: Compose `mainClock.autoAdvance=false`, Flutter `pumpAndSettle`) · **interruption bugs** (OS-level — only real-device E2E catches; emulators over-report GPU smoothness) · **CPU/battery tax** (smooth animation starving the network stack; 3–4× battery drain on persistent loops) · **blocking animations** (button dead until transition ends = "taps into the void"), 2–3 s logo splash when the app is ready, shimmer over 100 ms data (flicker, not wait) · alert on **3+ consecutive dropped frames in a critical animation**, not average fps · cross-device matrix (120 Hz-tuned motion feels sluggish at 60 Hz; physics tuned for one density misbehaves on a 3-year-old tablet) · human review on real devices for perceived quality — charts can't score it; 2–3 motion-sensitive participants surface priorities technical checks miss.
 
+### Parallax & depth (subtle by rule, disable-able by design)
+
+Layers moving at different scroll speeds = depth. Done wrong it's the web's most famous vestibular trigger (**~35% of adults over 40 have experienced vestibular dysfunction**) and a jank factory. **Not for content-heavy/ecommerce pages** (visitors scan and compare), speed-dependent pages, or motion-sensitive audiences.
+
+1. **Technique ladder:** **CSS scroll-driven animations first** — `animation-timeline: view()/scroll()` runs on the compositor, zero JS (Baseline Oct 27 2026: Chrome/Edge 115+, Safari 26+, Firefox 159+; feature-detect with `@supports ((animation-timeline: view()) and (animation-range: entry))` — the `animation-range` check filters partial-support browsers; **don't use scroll-timeline-polyfill** (incomplete); decorative-only effects can skip fallback entirely — progressive enhancement) · JS fallback: **rAF-batched scroll listener, `{passive: true}`**, transform only — never unthrottled listeners (scroll fires far more often than frames), never `offsetTop` read→write in the loop (layout thrash), IntersectionObserver + section-relative progress for multiple sections · `background-attachment: fixed` = zero-JS but **broken on iOS Safari** (renders as ordinary scroll) and inconsistent on Android — needs a fallback anyway · rAF-lerp easing = buttery but CPU/input-lag — overkill for most.
+2. **The numeric rules:** **speed deltas 0.2–0.5** feel natural; **>0.7 risks motion sickness** · **≤3 moving layers** first fix when frame rate drops (each layer = per-frame recalculation; layer count breaks things before method choice does) · `transform`/`opacity` only, `will-change: transform` sparingly (memory!) · WebP/AVIF + explicit width/height (big unoptimized parallax backgrounds **delay LCP**) · lazy-load below-fold parallax sections · **don't size moving layers in `dvh`** (it reflows live as the URL bar slides → reads as jitter, not motion) — px/% for the scene, dvh outside it · clamp/min/max via CSS vars for ultra-wide/tiny viewports · test on a **real mid-range phone**, not desktop devtools · `@media (prefers-reduced-motion: reduce)`: `transform: none`, `background-attachment: scroll`, skip the scroll listener entirely (**matchMedia check in JS too** — inline styles ignore the media query) — flatten to static layout, never leave motion as the only route to content.
+3. **Never:** hide critical content behind scroll-dependent triggers · let parallax interfere with keyboard nav (all interactive elements tabbable) · ship without contrast checks against moving backgrounds (content lives in the DOM regardless of scroll position) · animate layout properties even with native timelines · forget `animation-timeline`/`animation-range` declared **after** the `animation` shorthand (shorthand resets them).
+4. **Review order when it misbehaves:** layer count down → replace fixed-attachment/unthrottled listeners with transform/scroll-timeline → optimize images → reduced-motion fallback last (once whatever motion is left is worth keeping).
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -304,6 +313,7 @@ Automated tools (axe/Lighthouse/VRT) catch *some* of it; the rest needs scripted
 - FLIP (Paul Lewis): https://aerotwist.com/blog/flip-your-animations/ · Motion layout animations: https://motion.dev/docs/react-layout-animations
 - CSS offset-path: https://developer.mozilla.org/en-US/docs/Web/CSS/offset-path · Motion SVG: https://motion.dev/docs/svg-animation
 - Material motion durations: https://m3.material.io/styles/motion/easing-and-duration · WCAG 2.2.2: https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
+- Scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations · web.dev parallax: https://web.dev/articles/website-with-parallax
 
 ## Deep reference
 

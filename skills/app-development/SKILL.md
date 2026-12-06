@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.9"
+  version: "3.10"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -224,6 +224,15 @@ A widget is a **static snapshot re-rendered on update, hosted in the launcher's 
 3. **Frame health:** budget 16.67 ms @60 Hz / 8.33 ms @120 Hz · Android classes **slow frames (16–700 ms), frozen (700 ms–5 s), ANR (>5 s input timeout)** — a heavy animation on a weak device crosses all three · diagnose with Perfetto FrameTimeline / Profile GPU Rendering (Compose: recomposition storms; RN: re-render churn) · jank clusters: layout inflation, image decode on UI thread, big recompositions.
 4. **Size & distribution:** R8 minify+shrink+resources on release · AAB (Play serves per-device APKs) · Profile rules ship **inside the AAB** (`assets/dexopt/baseline.prof`), Play aggregates Cloud Profiles (API 28+; still ship Baseline Profiles for API 24–26 and no-GMS devices) · AGP 8.2+ R8 rewrites profile rules from unminified→minified builds (+~30% method coverage, +~15% perf) · benchmarks: wait for async content (first-frame-only waits lie), separate startup benchmark from other CUJs.
 
+### Native accessibility (TalkBack/VoiceOver semantics — the only real check)
+
+Each platform has its own a11y API — fixes must use **platform properties**, and **the only reliable check is a real screen-reader run**. Automated scanners (Accessibility Inspector, Android Accessibility Scanner) catch small targets/missing labels/contrast — they cannot prove compliance.
+
+1. **The semantic contract every control exposes:** **role/trait** (button, header, link, field) · **name/label** (what it *is/does* — never repeats the role, never "tap the red icon") · **value** (slider %, "3 out of 5 stars") · **state** (selected/checked/expanded/disabled — announced *when it changes*) · **label-in-name**: accessible name must **contain the visible text** (case found: screen "Pay", label "Submit" — voice-control "Tap Pay" fails, SR users hear a different word) · icon buttons: system symbol default names are generic — `Image(systemName:).accessibilityLabel("Search tickets")` / `Icon(contentDescription = "Search tickets")` (icon+text children merging badly: "Pay, $, 25.00" read in fragments → one whole name via `.accessibilityElement(children: .combine)` or `clearAndSetSemantics { }` on the **content**, not the button's own modifier — or you delete the click action).
+2. **Platform APIs:** **iOS** — `.accessibilityLabel/Hint/Value`, traits (`.isHeader`, `.isSelected`, `.updatesFrequently` for live), `children: .combine` vs `.ignore`, custom `.accessibilityAction(named:)` for swipe/drag alternatives, `accessibilityViewIsModal = true` on modal containers (or Compose-equivalent invisibleToUser on background) · UIKit dynamic type = `preferredFont(forTextStyle:)` + `adjustsFontForContentSizeCategory` (custom fonts: `UIFontMetrics.scaledFont`) — SwiftUI text styles scale automatically · rotor for heading/link navigation · **Android** — `Modifier.semantics { contentDescription/role/stateDescription/heading() }`, `mergeDescendants`, `importantForAccessibility`, `liveRegion`, `onClickLabel/onLongClickLabel` (TalkBack's generic "double tap and hold to long press" tells the user nothing — label what the long-press *does*), `customActions` for non-standard gestures, `minimumInteractiveComponentSize`, **sp units** (never dp for text) · Material/Compose defaults cover most — verify custom composables set `Role.Button/Checkbox` · **labels in collections must be unique** (services must map announcement→one element) · Android deprecated direct announcement events (interrupt TalkBack) — live regions first.
+3. **The audit script (per screen, per platform reader):** swipe through sequentially → **logical focus order matches visual/logical order** · every control's name matches on-screen words · screens announce a title (pane titles are unreliable — don't depend on them) · **turn text size to max while app is open** — grows? clipped? out of reach? (Dynamic Type / font+display size sliders) · dialogs/sheets move focus in and return it on close · decorative images `accessibilityHidden(true)` · dark mode + high contrast pass · external keyboard/switch: focus indicators visible, all actions reachable · **every gesture has a button alternative** (swipe actions, long-press, drag-reorder → custom accessibility actions) · errors/loading/toasts announced without stealing focus (live regions; `UIAccessibility.post` only when a live region can't work) · touch targets 44×44 pt iOS / 48×48 dp Android (WCAG floor 24 px) · font scaling left **enabled** in RN/Flutter.
+4. **Honesty rule:** mark device-only verifications "verify on device" in the test script; **an audit from code or screenshots cannot claim the screen is compliant** — only the reader run can.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -301,6 +310,7 @@ A widget is a **static snapshot re-rendered on update, hosted in the launcher's 
 - Android offline-first: https://developer.android.com/topic/architecture/data-layer/offline-first · CRDTs: https://crdt.tech/
 - Jetpack Glance: https://developer.android.com/develop/ui/compose/glance · Widget quality: https://developer.android.com/develop/ui/views/appwidgets
 - Baseline Profiles: https://developer.android.com/topic/performance/baselineprofiles/overview · App startup: https://developer.android.com/topic/performance/appstartup
+- Android a11y principles: https://developer.android.com/guide/topics/ui/accessibility/principles · Accessibility Inspector: https://developer.apple.com/documentation/xcode/accessibility-inspector
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

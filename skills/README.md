@@ -42,6 +42,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.9 deepening (round 20):** GraphQL vs REST (N+1/DataLoader, persisted queries, cost budgets) · app startup (Baseline+Startup Profiles, TTID/TTFD, 20 ms trace rule) · settings screens (grouping rules, save semantics, defaults, danger zone) · animation QA (review card, interruption scripts, defect taxonomy) · HEART+GSM (2–3 categories, signal quality, baseline-before-change) · styling architecture (zero-runtime lanes, Tailwind v4 @theme, token guardrails) · text-to-SQL (pipeline stages, deterministic guards, semantic layer over raw SQL).
 
+**v3.10 deepening (round 21):** XSS defense (encode-by-sink, DOMPurify rules, Trusted Types Baseline 2026, strict CSP) · native accessibility (TalkBack/VoiceOver semantics, label-in-name, the audit script) · bulk actions (select/see/confirm/run/recover, scope-named confirms) · parallax (0.2–0.5 speed deltas, ≤3 layers, scroll-driven first) · unmoderated testing (scenario tasks, think-aloud costs, sample bands) · system migration (strangler-fig slices, shadow traffic, decommission discipline) · bias evaluation (fairness definition first, benchmark limits, counterfactual gates).
+
 ## Index
 
 | Skill | Audience | One-line scope |

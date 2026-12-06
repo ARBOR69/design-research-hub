@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.9"
+  version: "3.10"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -213,6 +213,15 @@ One grid, four sizes, one stroke weight — consistency beats shape genius.
 3. **Defaults (the quiet design work):** what most users would choose · **neutral, low-risk** · less battery/data · only interrupts when important · card-sort the grouping/naming when unsure — research-backed, never team habit.
 4. **Danger zone:** destructive actions (delete account, reset, sign out) **bottom, visually separated** (red, icon, extra space — reduces accidental taps) · explicit confirmation (Notion: type the workspace name) · **cooling-off** ("deleted in 30 days, cancel anytime") · multi-step flows for account deletion · a11y: labels associated, help/error text via `aria-describedby`, keyboard order, focus management across sections · settings reachable even signed-out where combining sections · **visual setting → preview the change before commit** (cuts undo + support tickets).
 
+### Bulk actions (select → see → confirm → run → recover)
+
+Treat it as **five separate design problems**, each with its own acceptance criteria: **Select** (choosing items) · **See** (selection stays visible) · **Confirm** (moment of consequence) · **Run** (while work executes) · **Recover** (when — not if — part of it fails). Teams that jump to the toolbar build interfaces that can select but not report, or run but not undo.
+
+1. **Select:** checkbox per row (the universal "pick as many" meaning — radios=exclusive, toggles=on/off) · header **select-all with indeterminate half-state** covering **only the current page** + a separate explicit link for the wider intent — Gmail's canonical fix: *"Select all 12,430 conversations that match this search"* · shift-click range, Escape clears, count in words next to the action ("48 of 1,240 selected" — a highlight row of off-screen selections is not a count) · **selection vs filter**: survive sensibly or clear **loudly** — silently keeping 300 hidden items selected after a filter change is how users delete records they can't see · mobile: long-press/Select mode, 44 pt targets, sticky bottom bar, no hover dependency.
+2. **See & confirm:** contextual bar appears on selection, **visually tied to the rows** (disconnected floating bar = hesitation), persistent on scroll, count re-read before the trigger, actions = the 2–3 valid for the current mix + obvious Clear · actions invalid for some rows → **disable with a reason** (tooltip/"i"), never ambiguous outcomes · **undo beats a confirm dialog only when every affected record can actually return** — reversible + clear undo (10 s toast, "Moved 4 notebooks — Undo") needs no dialog; irreversible/high-blast-radius → confirm that **names the scope and consequence** ("Permanently delete 412 invoices" / "Delete 48 invoices" vs "Keep them" — never Yes/No; NN/g: confirming *everything* trains users to click through, destroying the protection exactly when it matters).
+3. **Run & recover:** immediate feedback (row-level loading), then **background the job** with durable status — text: how many done, remaining, cancellable? (if not, say so *before* starting) · **"41 of 50 moved, 9 failed"** with **Retry failed only** (rerunning 400 to fix 12 is a new risk) · failures grouped by cause, downloadable/copyable ("12 failed: permission issue" vs "some items could not be updated" = guessing) · **a 4-second toast is not a report** — keep results somewhere durable (20-minute jobs finish when nobody's watching) · partial-failure explanation inline per item.
+4. **Accessibility & scale:** WCAG 4.1.3 Status Messages (AA) — selection count and partial-failure report announced programmatically · checkboxes keyboard-reachable and labelled with the row name · ARIA roles/selection states announced on change · focus management through bars/modals/toasts · very large selections → confirm the scope step · operation logged with **counts only, never content titles** where logs are shared.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -289,6 +298,7 @@ One grid, four sizes, one stroke weight — consistency beats shape genius.
 - ARIA combobox pattern: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/ · Baymard search: https://baymard.com/blog/site-search
 - MDN container queries: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries · web.dev responsive design: https://web.dev/articles/responsive-web-design-basics
 - Material settings: https://m2.material.io/design/components/lists.html · Android settings pattern: https://developer.android.com/design/ui/mobile/guides/patterns/settings
+- NN/g confirmation dialogs: https://www.nngroup.com/articles/confirmation-dialog/ · WCAG 4.1.3: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

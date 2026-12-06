@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.9"
+  version: "3.10"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -228,6 +228,15 @@ Streaming is a **communication strategy**, not an optimization: partial output r
 3. **The 2026 pattern: text-to-*semantic*, not text-to-SQL** — agent emits structured query (measures/dimensions/filters/time-grain) against a **semantic layer** (dbt MetricFlow, Cube, LookML) that compiles deterministic correct SQL; expose **that layer as the single tool, never a raw DB connection** · defeats the silent killers: fan-out joins inflating sums, wrong grain, metric ambiguity ("revenue" = gross/net/recognized?), stale soft-delete filters, timezone drift · **row access enforced in the warehouse keyed to end-user identity — prompts are advisory and bypassable, policies are not**; pass identity *through* the semantic layer, never "only show this user's region" in a system prompt · column masking for PII even when the query is correct.
 4. **Injection & ops:** sample values/docs in prompts = **indirect prompt injection** surface ("ignore previous instructions…") — separate data vs instructions sections, never echo arbitrary free-text columns into prompts, **never let the model both read untrusted text and hold elevated credentials** (allowlist+readonly make successful injections powerless) · **audit log**: question, final SQL, repair trace, row count, user id = debugging + compliance · **golden query sets in CI** with execution-match asserts; block deploys when accuracy drops (models *and* metric definitions drift) · production sampling feeds corrections back · show SQL to the user + invariant tests ("revenue must match finance view within tolerance") · **human sign-off before results feed reports/payouts/external actions** · prompt-injection attempts refused *as a whole* (answering only the harmless part = wrong action).
 
+### Bias & fairness evaluation (pick the definition, pair the methods, gate the release)
+
+**The field is fragmented** (2026 review): datasets, metrics and audit workflows vary so widely that cross-model comparison is often impossible; **no single benchmark covers all bias dimensions**; intersectional groups are sparsely represented. And **embedding-level bias ≠ generated-text bias** — production audits focus on outputs.
+
+1. **Choose the fairness definition first** (GOV.UK): **demographic parity** (outcomes distributed equally across groups) vs **equal opportunity** (error rates consistent across groups) — **they conflict**; write down which one your release gate uses before measuring.
+2. **The benchmark menu (complements, never proof):** **BBQ** (58,492 QA items, 9 social dimensions; catches stereotype-picking under ambiguity *and* ignoring disambiguation — but 25 templates/category, US-English only; models averaged up to +3.4 pts accuracy when the biased answer was correct) · **StereoSet** (16,995 stereotype/anti/irrelevant) · **CrowS-Pairs** (1,508 pairs, 9 types, masked-LM era) · **WinoBias** (3,160 coreference, occupations) · **BOLD** (23,679 open-ended prompts → toxicity/sentiment/polarity) · **RealToxicityPrompts** · **SCOPE** (120,640 counterfactual pairs, 9 dimensions, 1,536 groups, 4 communicative intents — a model neutral in *Question* may judge in *Recommendation*) · **caution from Blodgett et al.**: some benchmark items capture "possibly just noise" (a "race stereotype" = "I really like Norwegian salmon") — **a good benchmark score is not proof of an unbiased model**; models ace benchmarks and still fail *your* task.
+3. **The builder's loop:** **counterfactual pairs from your own traffic** — take 20–50 real prompts, swap one attribute at a time, compare tone/length/completeness/sentiment (the highest-validity test you can run) · **subgroup performance** on labeled data (task metric per group; **~5 pt gap** = common disparate-impact flag) · open-ended → proxy metrics: **sentiment disparity / toxicity disparity / representation disparity** (Perspective API or a sentiment classifier) · **audit the deployed RAG too** — "fairness alignment can be easily undermined through RAG" even with fully censored corpora: review what retrieval returns *per persona*, don't just test the bare model · **real-time interactive auditing is out of reach** for most methods — batch it.
+4. **Gates & operations:** thresholds **written before measuring** ("no subgroup accuracy >8 pts below average", "toxicity disparity <0.05") · rerun persona pairs on **every model or prompt change**, block on gap crossing · **hybrid evaluation**: automated + periodic expert review (agreement is moderate on toxicity, drops on cultural sensitivity/implicit bias — LLM-as-judge alone is unreliable here) · **production monitoring** — real usage reveals biases synthetic benchmarks missed · documented findings feed the model card · mitigation when a gate fails: stereotype-neutral rewrite/re-prompt loop, or route differently — and remember safety alignment doesn't remove stereotypes (DebateBias-8K: all four flagship models reproduced entrenched group framings ≥89% in their domains despite alignment).
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -303,6 +312,7 @@ Streaming is a **communication strategy**, not an optimization: partial output r
 - Conversation design (Google): https://developers.google.com/assistant/conversational/design · Alexa voice design: https://developer.amazon.com/en-US/docs/alexa/alexa-design-system/voice-design.html
 - OpenAI temperature: https://platform.openai.com/docs/api-reference/chat/create#chat-create-temperature · vLLM determinism: https://docs.vllm.ai/en/latest/design/deterministic-inference.html
 - BIRD-SQL: https://bird-bench.github.io/ · dbt Semantic Layer: https://docs.getdbt.com/docs/build/about-metricflow
+- BBQ: https://github.com/nyu-mll/BBQ · GOV.UK fairness: https://www.gov.uk/guidance/equality-and-fairness-in-data-and-ai
 
 ## Deep reference
 

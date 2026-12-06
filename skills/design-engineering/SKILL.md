@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.9"
+  version: "3.10"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -205,6 +205,15 @@ The React team recommends **against runtime CSS-in-JS for new projects**; styled
 3. **Tailwind-as-DS guardrails:** utilities are **not** a design system — no semantic naming, no contracts, no governance; teams ship `bg-[#3D5AFE]`/`p-[17px]` within months → **lint forbids arbitrary values**, every value declared in `@theme`, theme block = the token registry · DTCG `$value/$type` files stay portable (Style Dictionary → CSS/Swift/Kotlin) · **CSS custom properties are the runtime** — the sane way to ship dark/density/brand/tenant skins without rebuilds (C++-engine optimized; the old perf fears are dead — real cost is CSS *file size*, not variable resolution).
 4. **Common failure modes per lane:** runtime → render tax invisible until profiled, SSR/hydration mismatch, `use client` creep · zero-runtime/atomic → **atomic class explosion when token discipline slips**, type-system overhead, build-time slowdown (CI budget on emitted CSS size) · Tailwind → hardcoded arbitrary values, lock-in fear (v4 `@theme` bridge lets non-Tailwind CSS read your tokens) · governance lever always the same: **token contracts + CI size budgets**, whichever lane you ship.
 
+### System migration (strangler-fig adoption for design systems)
+
+Replacing an established component library never gets a clean full cutover — the old system must keep serving while the new one earns traffic. **Transform → Coexist → Eliminate** (AWS's three verbs).
+
+1. **The pattern:** put a **facade/router in front and change nothing else** (every route still points at legacy) · pick the **first slice deliberately**: *not* the hardest, *not* the most valuable — **clean boundaries, low write volume, small blast radius** (read-only/reporting first: getting it wrong shows as a wrong number, not a lost order) · build the replacement, run it in **shadow** (real traffic to both, **legacy response served to users**, compare offline — this is where undocumented behavior surfaces with zero customer impact) · **shift gradually** 1%→10%→50%→100% watching errors/latency, routed by %/cohort/tenant/internal-first · **delete the old path** once traffic held 100% through a **full business cycle** (month-end, worst day) — *the step teams skip; skipping it = permanently maintaining both systems* · repeat until the host is gone · **new features go into the new system** — if work keeps flowing into legacy you're not strangling it, you're feeding it vitamins (bug fixes may continue there for stability).
+2. **Data & boundaries:** decide **who owns each entity** in writing before code (ambiguous ownership = six-month migration becomes two-year) · sync options: **① single owner + read-through API** (coupled, legacy stays on critical path) · **② CDC/outbox into the new store** (real decoupling, explicit eventual consistency — the usual right answer) · **③ dual-write** (usually a mistake — partial failures without distributed transactions; if unavoidable, brief + reconciliation job alerting on drift) · **anti-corruption layer** between new code and legacy model — without it the replacement inherits the old shape (cryptic columns, overloaded status codes) and you've spent a year rebuilding what you'll want to strangle next · in-process cousin = **branch by abstraction** (interface + both impls + feature flag) when the seam is a module, not a network boundary.
+3. **Validation & rollback:** shadow reads → parallel-run with **response diff** (Scientist-style; correctness, not just status codes) → canary writes → read cutover → write cutover (CDC reverses/stops, dual-writes off) — **every step has a rollback path** · rollback is a first-class feature until proven over a full business cycle; data written only to the new system needs **reverse sync designed before you need it** · facade becomes critical infrastructure (HA, routing/policy only, versioned config, identity solved at the facade — one token both worlds trust).
+4. **Failure modes:** **stalls at 80%** (easy modules go, hairy core deferred → monolith + services forever, worse than either) — track % traffic on new code, **legacy code deleted**, legacy infra cost; set a decommission date; unremoved legacy = unfinished work · **distributed monolith** (split along technical layers → services that must deploy together — extract along *business capabilities*, ask "can it change and deploy independently?"; a well-structured **modular monolith** is a valid outcome — strangling doesn't require 50 microservices) · **no seams** → spend a quarter refactoring *inside* legacy first · small two-week rewrite? facade machinery costs more than it saves · pick **strangler** when the system is poorly understood + business-critical + low risk tolerance; **parallel run** when an undetected discrepancy is severe (financial/safety) and worth the double-run overhead; **big-bang** only when behavior is fully understood *and* cutover risk is tolerable.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -276,6 +285,7 @@ The React team recommends **against runtime CSS-in-JS for new projects**; styled
 - Radix Primitives: https://www.radix-ui.com/primitives · Base UI: https://base-ui.com/react · React Aria: https://react-spectrum.adobe.com/react-aria/
 - Figma Library Analytics: https://help.figma.com/hc/en-us/articles/16105453146391 · Pinterest adoption: https://www.designsystems.com/how-pinterests-design-systems-team-measures-adoption/
 - Tailwind v4: https://tailwindcss.com/docs/theme · vanilla-extract: https://vanilla-extract.style/
+- Strangler fig (Fowler): https://martinfowler.com/bliki/StranglerFig.html · Branch by abstraction: https://martinfowler.com/bliki/BranchByAbstraction.html
 
 ## Deep reference
 

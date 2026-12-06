@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.9"
+  version: "3.10"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -225,6 +225,15 @@ Four W3C standards — Custom Elements, Shadow DOM, Templates, ES Modules — no
 3. **Abuse controls (required for public endpoints):** **depth limiting + complexity/cost scoring** — assign cost per field, reject over budget (production servers typically 1,000–5,000 points) · introspection exposure policy · **object- and function-level authorization** (broken authz = the GraphQL-specific OWASP failure) · rate limiting per-route isn't enough — cost-aware quotas · a single deep `friends.friends.friends…` query can mean billions of DB queries.
 4. **Team checklist before choosing:** schema design discipline · DataLoader across *every* relational list field + resolver-level perf monitoring · authorization model reviewed · CDN strategy for persisted queries · budget a **6–12 month learning curve** (schema, resolvers, complexity tooling) — productivity cost is real and shouldn't be dismissed · coexistence is fine: public REST + internal GraphQL over the same data layer.
 
+### XSS defense (encode the sink, sanitize only HTML, then enforce)
+
+**No single control closes XSS** — encode for the sink, refuse raw strings at the platform, constrain which scripts run, and sanitize *only* when the product must accept HTML. Input validation (type/length/allowlist) belongs on the way in and **does not replace** any of this.
+
+1. **Encode by context:** prefer sinks that never execute — `textContent`, `insertAdjacentText`, `setAttribute` on a hardcoded name (`id`/`class`), form `value` · HTML body → HTML-encode · inside `<script>`/event handlers/comments/**unquoted attributes** → these are dangerous *even after encoding* (don't put variables there at all) · **always quote attributes** (`"` or `'`) with the framework's attribute encoder — HTML-attribute encoding alone does **not** make event-handler JS safe (the parser decodes character references before JS runs — a second context encoding can't fix) · `addEventListener` with trusted handlers + data, never string-built handlers · JSX text/attributes escape by default — **`dangerouslySetInnerHTML` is a documented XSS hole**: build `{__html}` next to the trusted generator, never inline in JSX · **storage is not a context**: sanitizing on save doesn't remove the need to encode on render (the same column later lands in an attribute/JSON/markdown round-trip) — encode for the sink you're writing *now*, do both for rich-text.
+2. **Sanitize when the sink must interpret HTML:** **DOMPurify** (OWASP-recommended) for user-authored HTML/WYSIWYG/markdown · call `sanitize` **in the same function that writes the sink** — a helper that returns "clean" HTML dies the moment a caller concatenates a title or class (the sanitizer never saw the final string) · never mutate the result afterward, and check libraries you hand it to for rewriting · **patch regularly** (bypasses track browser parser changes; on the server feed it current **jsdom** — the project says happy-dom is unsafe and will likely produce XSS) · don't reach for it on names/emails/search terms — those are text.
+3. **Trusted Types (Baseline 2026 — Chrome 83/Edge 83/Safari 26/Firefox 148):** CSP `require-trusted-types-for 'script'; trusted-types <names>` makes covered sinks (`innerHTML`, `outerHTML`, `document.write`, `eval`, script src, `setHTMLUnsafe`…) **reject plain strings** — `el.innerHTML = userHtml` throws TypeError; only `TrustedHTML/Script/ScriptURL` from your policies pass · the browser does **not** sanitize — your policy does (`createHTML: DOMPurify.sanitize`, script sinks throw) · **named policy** for new code, **default policy = temporary migration aid** (logs+sanitizes unmigrated sinks — drive invocations to zero, then remove; a permissive `createHTML: x => x` is security theater) · tinyfill only after testing the same path under enforcement; unsupported browsers ignore the directive (safe failure) · Angular's docs still say "may not be available" while MDN says Baseline — **test enforcement yourself**, keep contextual encoding for everyone.
+4. **CSP as backstop, not primary defense:** `'unsafe-inline'` in script-src = **theatre** (get a nonce-compatible vendor version or self-host) · **per-response nonce** (never baked into a CDN-cached shell — that's a static allow) · hash the few inline boot scripts; anything changing per deploy goes on the nonce · `strict-dynamic` (trusted script loads children — and a compromised one can too) · start **Report-Only → catalog violations → enforce** (same rollout shape as Trusted Types) · WAFs miss DOM-XSS entirely · JSON endpoints: `Content-Type: application/json`, never text/html · pair with passkeys/WebAuthn (shrinks what a successful XSS could steal).
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -298,6 +307,7 @@ Four W3C standards — Custom Elements, Shadow DOM, Templates, ES Modules — no
 - MDN EventSource: https://developer.mozilla.org/en-US/docs/Web/API/EventSource · MDN WebSocket: https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
 - web.dev web components: https://web.dev/articles/web-components · Declarative Shadow DOM: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Declarative_shadow_DOM
 - GraphQL best practices: https://graphql.github.io/learn/best-practices/ · DataLoader: https://github.com/graphql/dataloader
+- OWASP XSS prevention: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html · Trusted Types: https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
