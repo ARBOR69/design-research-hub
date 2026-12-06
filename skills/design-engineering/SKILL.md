@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.26"
+  version: "3.27"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -353,6 +353,14 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 2. **The mechanism stack:** **self-service onboarding tied to real delivery tasks** (not generic docs) · **domain stewards** (peer-to-peer, close to the work) · **templates, starter repos, CLI scaffolding that creates compliant implementations by default** · **automated checks** in CI/CD (tokens, a11y, component usage, VRT, unsupported overrides) · **contribution workflows embedded in PRs and delivery tooling** · before first sprint: external teams already have repos, libraries, contribution rules, docs, automated checks.
 3. **The white-glove channels (real case: Amazon Ads Storm):** **office hours** (twice weekly — technical topics, contribution process, design review; lowers first-contributor barrier) · **weekly DS crit** (open sessions, feedback *before* formal submissions — refine early, shared learning) · **dedicated Slack channel** · **intake form → tracked board** (standardized intake captures what reviewers need upfront: description, use case, team context, backend deps, documentation status; auto-creates tasks so nothing falls through) · contribution tiers light/medium/heavy (Nord/Zalando model) with **conversation-first intake** (refine before work begins → kick-off for medium/heavy → pairing → review → publish) · **the numbers a support model should move**: component usage 704→2,314 weekly insertions (+328%) after framework + office hours + crit + channel · library 6→22 components (267% of goal) · satisfaction 79→82% · **zeroheight 2026: only 7% of systems fully adopted across all teams; buy-in satisfaction 32%; adoption/awareness the leading challenge for the fifth consecutive year** — the support model is the response to that gap, and federation (stewards + self-service) is how it stops being a bottleneck.
 
+### Contrast gate (WCAG pairs checked from CSS, in CI, fail-closed)
+
+**The engineering shape (a real implementation):** a script that reads the stylesheets, **cascades `:root[data-theme][data-mode]` rules, resolves `var()`/`calc()`, converts OKLCH→sRGB clipped like Chromium** (within 1/255 of canvas output incl. out-of-gamut) and computes the **WCAG 2 contrast ratio** for every declared **foreground/background pair in every theme × color mode** — 4.5:1 text, 3:1 focus-ring/non-text (**APCA not used while it's only a WCAG 3 draft — record the choice**) · runs as `check:contrast` inside lint → **CI fails when any pair falls under its minimum**.
+
+1. **The fail-closed rules (why it can't pass by measuring wrong values):** **refuse tokens it cannot place in the cascade** — throws when a token is set outside a top-level `:root[data-…]` rule (other selectors, nesting, `@layer/@media`), on un-followable `@import`, on a theme with no rules of its own · **pair list is explicit data** (`contrast-pairs.ts`) — not "scan everything", but every pair that matters, enumerated · tests cover the arithmetic itself (known vectors: black/white = 21:1, `#777777` on white just under 4.5:1) · **first run found 14 failing pairs that axe had missed** (all light mode) — browser-axe alone was insufficient *and* the CSS-level check caught what layout-based scans skipped.
+2. **The complementary layers (from the a11y sections):** **jsdom/headless-axe skips color-contrast entirely** (no layout/CSSOM cascade) — token-level CI is the *only* thing catching token-pair failures pre-browser · axe in real Chromium (story tests/Lighthouse) validates rendered instances · **scans flag ~25% of issues** — they're regression tripwires, never the conformance claim (manual AT testing is) · dark-mode asymmetry (from the dark section): **ratios flip between themes** — checking both directions in CI is the whole point · pair with the accessibility-gates and definition-of-done sections: contrast gate = one row of the evidence table.
+3. **Operating:** register in the workspace lint so nobody runs it ad hoc · output **names the failing pair** on non-zero exit · token changes and theme additions automatically enter the gate (new theme without rules = throw) · deterministic (stdlib, no network/clock) so CI flakes never come from here.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -441,6 +449,7 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 - Dev Mode: https://help.figma.com/hc/en-us/articles/15023202277399 · Code Connect: https://help.figma.com/hc/en-us/articles/24466784755735
 - Curtis naming: https://designsystems.com/naming-tokens-in-design-systems/ · DTCG: https://tr.designtokens.org/format/
 - Nord contributing: https://nordhealth.design/resources/contributing · Storm case: https://www.craigharkness.com/storm-design-system-contribution
+- WCAG contrast: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html · axe-core: https://github.com/dequelabs/axe-core
 
 ## Deep reference
 

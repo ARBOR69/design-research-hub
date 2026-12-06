@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.26"
+  version: "3.27"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -367,6 +367,14 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 2. **Parser realities:** on upgrade, **attributes may already be present** — read them in connectedCallback to sync initial state, never assume the element started empty · **children may still be missing** — the parser can yield mid-parse of long child lists; connectedCallback sometimes runs before all children attach → **one-shot init in connectedCallback, `slotchange` for direct children, attributeChangedCallback for attributes — and don't ignore subsequent slotchange/attributeChangedCallback calls**.
 3. **Discipline:** **observe only attributes whose change must re-render or side-effect** (observing everything = a callback on every mutation for nothing) · **reflection loops**: a setter that writes the attribute re-enters attributeChangedCallback — guard with `oldVal !== newVal` · reflection patterns: string attr = getter/setter over get/setAttribute; **boolean attr = `hasAttribute`/`toggleAttribute(…, !!on)` — present=true, absent=false, never the string "false"** · keep attributeChangedCallback cheap for no-output attributes · autonomous elements only for cross-browser reality (**Safari has no plans for `is`/customized built-ins**) · register with `customElements.define()`.
 
+### React Compiler (automatic memoization, the rules contract)
+
+**What it is:** a build-time transform (Babel plugin; lowers AST→own HIR) that statically analyzes components/hooks, decides what can be cached between renders, and **inserts `useMemo`/`useCallback` equivalents automatically** — **expression-level granularity** (individual JSX subtrees, computed values, callbacks; caches *conditionally*, which manual memoization can't) via a pre-allocated flat cache array + slot-based invalidation (semantically = useMemo, granularity chosen for you).
+
+1. **The contract:** analysis is only sound if components follow the **Rules of React** — code that "worked anyway" while breaking them (direct mutation, unstable refs) **manifests as real bugs after enabling** (compiler assumes purity; exposes violations or opts out) · **`"use no memo"`** opt-out for: intentional re-render-every-cycle components, mutable third-party wrappers, anything you can't immediately diagnose · **`"use memo"`** annotation mode = opt *in* per component — **recommended start for large codebases**: annotate a stable-pure subset, verify, expand · compatible with **React 17+** (set minimum target + `react-compiler-runtime`); React 19+ uses the internal `useMemoCache` natively.
+2. **Rollout discipline:** upgrade **eslint-plugin-react-hooks to v7+ recommended first** (lower risk, most visible cleanup) · **enable on a feature branch, not main** · **pin the exact compiler version** (`--save-exact`) unless test coverage is good — patch upgrades can change behavior mid-migration · follow Rules + **continuous E2E** to catch violations · install across Babel/Vite/Rsbuild · **the Memo ✨ badge is a wiring check, not correctness** — verify with the Profiler.
+3. **Coexistence & cost:** existing `useMemo`/`useCallback` are **not deleted** — they coexist (leaving them = performance left on the table; compiler memoization is more granular) · keep manual memo when profiled-expensive (hundreds of ms) and intent is clearer, or for out-of-render-model work (direct DOM/SDK listeners) · **memoization has cost**: cache alloc + slot compare per render — for rare/cheap renders overhead can exceed benefit (rare, real for trivial leaves) · production numbers (one dashboard): **re-renders/interaction −40–60%** on nested data grids, **total render time −25–30%**, no measurable initial-render increase · conditional caching after early returns = a case manual useMemo literally cannot express.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -457,6 +465,7 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 - MDN :has(): https://developer.mozilla.org/en-US/docs/Web/CSS/:has · web.dev :has(): https://web.dev/articles/has
 - APG dialog: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ · MDN dialog: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
 - MDN custom elements: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements · modern-web-guidance: https://developer.chrome.com/docs/modern-web-guidance/guides/html/custom-elements
+- React Compiler: https://react.dev/blog/2025/10/07/react-compiler-1 · rules: https://react.dev/reference/rules
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

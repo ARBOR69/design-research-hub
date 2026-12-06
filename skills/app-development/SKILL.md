@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.26"
+  version: "3.27"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -368,6 +368,13 @@ Three surfaces: **in-app property animations** (Compose/Views) · **cross-fragme
 2. **The flags:** **`mergeIntoMain = true`** merges all variants into one profile (single `generateBaselineProfile` task, output `src/main/generated/…`) — **per-variant profiles impossible while true**; false = one profile per variant · **`automaticGenerationDuringBuild = true`**: every `assembleRelease` also triggers `generateReleaseBaselineProfile` + instrumentation tests + profile build — **always ships the freshest profile, but double-builds** (the deliberate time trade) · `disabledVariants` warnings for disabled benchmark/profile variants · profile generation includes the **verification benchmarks** too (gains measured in the same module).
 3. **The loop (ties to the startup section):** generate → profile lands in release build → **AOT ships with the AAB** → measure with Macrobenchmark on a physical device (emulator numbers lie for perf) → regenerate when CUJs change (new entry points → new startup profile rules) · remember the earlier numbers to defend the build time: TTFD −28%, P99 frame −43.5 ms — automation's extra build minutes buy that on every install.
 
+### Subscription review (3.1.2 screen-by-screen)
+
+**The paywall checklist (reviewers check screen by screen):** **subscription name + what each period includes** (features/content/storage — "how many issues per month" in 3.1.2(c)'s words) · **full renewal price, clear, prominent, localized** · **sign-in / Restore Purchases** path for current subscribers · **billed amount as the most prominent price** · app + metadata link **Terms of Use and Privacy Policy** (Apple's standard license or your own) · subscriptions ≥7 days, ongoing value, **work on all the user's devices** (3.1.2(a)) · digital features → **IAP required (3.1.1)**.
+
+1. **Submission mechanics:** first auto-renewable subscription **must ship with a new app version** + its group; every subscription in the group added to the same draft before Submit · after first approval, later subs in the group go without a version · items only added to **drafts**; one app version per submission; each product/group appears once · **StoreKit Testing in Xcode** (.storekit file, local or synced) → test purchases/trials/renewals/refunds/failures in Simulator **before anything exists in ASC** · empty product list must show **visible error + retry** (a blank screen = "in-app purchases not found" rejection) · offer **`showManageSubscriptions(in:)`** in settings (cancel/change without leaving the app) · external-purchase-link litigation ongoing (Apple to Supreme Court) — **IAP still required in every storefront; an external link is an addition, not a replacement**.
+2. **ASO + review hygiene (the surrounding checklist):** name/subtitle ≤30 chars accurate+distinctive · keyword field free of repeats/trademarks/competitor names · screenshots show the **real app** (first 1–3 can appear in search) · previews ≤30 s, up to 3 · ratings influence search; **StoreKit review-request API** (SKStoreReviewController deprecated), **max 3 prompts/365 days**, ask after success not at launch/mid-task, not tied to a button tap · support URL works · privacy policy linked in ASC **and** in-app · demo account with sample data · reply to reviews in ASC · App Review screen tracks statuses (Ready/Accepted/Approved/Rejected/Removed) — metadata rejections need no new binary (from the App Review readiness section).
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -462,6 +469,7 @@ Three surfaces: **in-app property animations** (Compose/Views) · **cross-fragme
 - Predictive back animations: https://developer.android.com/guide/navigation/custom-back/support-animations · Views version: https://developer.android.com/guide/navigation/custom-back/support-animations-views
 - scenePhase: https://developer.apple.com/documentation/swiftui/scenephase
 - create Baseline Profile: https://developer.android.com/topic/performance/baselineprofiles/create-baselineprofile · configure: https://developer.android.com/topic/performance/baselineprofiles/configure-baselineprofiles
+- subscription guidance: https://developer.apple.com/app-store/subscriptions/ · review requests: https://developer.apple.com/documentation/storekit/in-app-purchase/requesting-app-store-reviews
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

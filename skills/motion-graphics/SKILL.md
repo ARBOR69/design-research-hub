@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.26"
+  version: "3.27"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -374,6 +374,14 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 2. **The performance floor (restated as chooser consequence):** animate **transform + opacity only** — GPU-composited, no layout/paint; everything else (`width/height/top/left/margin/padding/border-width/font-size`) forces **reflow every frame — 60 fps drops to 15** · move = `translate()` not `left`; resize = `scale()` not `width`; fade = `opacity` not `visibility/display` · **`transition: all` is a bad default** (catches unexpected properties, makes future changes accidentally animated — list properties explicitly) · layout-ish properties (e.g. `grid-template-rows: 0fr→1fr`) — test on a mid-tier phone before shipping (some now compositor-friendly, many not) · **`height: auto` can't interpolate** — use `grid-template-rows 0fr/1fr`, known max-height, or measure via ResizeObserver · **`display:none` blocks transitions** → `@starting-style` + `allow-discrete`, or toggle a state class · **`will-change` just before, remove after** (permanent = GPU memory + blurry subpixel text; never blanket-apply; profile first — if it already runs smoothly, will-change harms).
 3. **The guardrails:** reduced-motion global guard (durations→0.01ms, iteration 1, `scroll-behavior: auto`) **keeps completion events firing** (JS waiting on `transitionend` doesn't break) — vs targeted fades which stay (WCAG 2.3.3 baseline; large translations/parallax/scaling are the problematic kinds) · CSS custom properties make motion themeable — **register with `@property` to interpolate the property itself** · scroll-driven (`animation-timeline`) = separate recipe section · JS libraries only for what CSS can't express (complex sequencing, scrubbing, physics) — **CSS for micro animations is almost always better** (off main thread, no library) · each animation serves exactly one purpose: confirm, indicate state, or guide attention.
 
+### Animating intrinsic size (grid-template-rows 0fr→1fr)
+
+**The problem:** you **cannot transition to `height: auto`** (browser can't compute intrinsic size mid-transition) — the classic workarounds both fail: **`max-height` guessing** (too high = animates empty space, panel snaps then hangs; too low = silent clipping, nothing in the inspector points at it) and **JS measurement** (ResizeObserver pixel-setting — works, but now you own it).
+
+1. **The grid technique (the browser-safe CSS-only answer):** container `display: grid; grid-template-rows: 0fr; transition-property: grid-template-rows` · **inner element `overflow: hidden` — load-bearing**: a grid item's `min-height` defaults to `auto` (refuses to shrink below content) — **an item with overflow ≠ visible gets automatic minimum size 0**, so `0fr` actually collapses; swap to `overflow: visible` and the panel sits permanently open · open state → `grid-template-rows: 1fr` (resolves to content's own height — **ends at the right height whether one line or twenty**) · both are computed lengths → interpolatable.
+2. **The known glitches:** **padding can't go on the grid content element** (collapsed, it still expands the box — pad an inner child instead) · **container/child can animate out of sync** — transitioning 0↔1fr briefly creates a second row = slight stutter → `grid-row: 1 / span 2` on the container resolves it · **support: Chrome/Edge 107+, Safari 16+** for *grid row animation itself* (much newer than grid layout) — older browsers **degrade to instant open/close, not break** (acceptable progressive enhancement) · `calc-size(auto, size)` (height-based) is the newer alternative — same intrinsic-size idea.
+3. **The accordion family (context):** checkbox/:target toggles for no-JS accordions (`:target` pollutes history, one-open-at-a-time; checkbox = flexible) · rotate the icon with `transform` (not layout) · 50+ items → virtualize/lazy-load · test on real devices (emulators lie about animation perf — the standing rule) · links: transitions-vs-keyframes chooser, INP long-task diet, and the loading/height rules from earlier sections.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -463,6 +471,7 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 - NN/g progress indicators: https://www.nngroup.com/articles/progress-indicators/ · skeleton vs spinner: https://www.nngroup.com/articles/skeleton-screens/
 - INP: https://web.dev/articles/inp · optimize INP: https://web.dev/articles/optimize-inp
 - MDN transitions: https://developer.mozilla.org/en-US/docs/Web/CSS/transition · keyframes: https://developer.mozilla.org/en-US/docs/Web/CSS/@keyframes
+- calc-size: https://developer.mozilla.org/en-US/docs/Web/CSS/calc-size · DockYard intrinsic: https://dockyard.com/blog/10/18/2024/animate-intrinsic-size-css
 
 ## Deep reference
 

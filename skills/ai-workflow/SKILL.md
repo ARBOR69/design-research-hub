@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.26"
+  version: "3.27"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -379,6 +379,13 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 3. **Schema-compile economics:** first request per schema adds grammar-compile latency; **compiled grammars cached ~24 h; changing schema structure invalidates** — a schema varying per request pays repeatedly → **prefer a small set of stable schemas** · 5,000-value enums → multi-MB regex, seconds of latency (from the extraction section — two-step or fuzzy post-processor).
 4. **The three dashboards (firefighting mode):** **per-endpoint validation-failure rate** · **retry-count distribution** · **schema-version distribution** — plus the transport-layer observability from the GenAI section · a rising failure rate after a model/backend change is visible here **before** users report it.
 
+### Hallucination monitoring (layered judges, sliced rates)
+
+**Layered detection (cost-aware):** small fast **NLI model on a large share of traffic** → **LLM judge on a random sample + all thumbs-down** → **humans review a small weekly sample to keep the judge honest** · claim-level: split answer → each claim judged supported/contradicted/not-found (8/10 = 0.8 faithfulness) · citation check (cited chunk actually supports; quotes word-for-word) · retrieval check (was the answer even in the chunks — **separates retrieval failure (fix retriever) from faithfulness failure (fix prompt/model)**).
+
+1. **The metric set:** **hallucination rate** (% answers with ≥1 unsupported claim) · **unsupported claim rate** · **correct abstention** (on unanswerable docs, how often it says "I don't know") · **slice everything** by topic, retrieval score, source, prompt version — **an average hides the one slice that's failing** · targets: **<5% high-stakes** (finance/medicine), **10–15% general chat** (Microsoft: dissatisfaction spikes >15%) · offline **golden set incl. unanswerables, run before every change**; high-stakes → same grounding check **inline, blocking/regenerating** unsupported answers.
+2. **The complementary metrics:** **RAGAS faithfulness** (claims supported, 0–1) — AUROC 0.78–0.82, **domain-dependent (−18% medical vs financial — one size doesn't fit all)** · **semantic entropy** (Nature 2024: sample answers, entropy over *meaning* — five ways to say one fact = low; contradictions = high; **no ground-truth key needed**, AUROC 0.790 across 7B–70B) — **filter the top-20% highest-entropy answers → >80% accuracy on the rest** as a cheap production prefilter · **never ROUGE for factuality** (paraphrased lies score high — overlap ≠ correctness) · ties to the citation-ladder section: span attribution + entailment + pinned judge are the underlying mechanics this dashboard operationalizes.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -471,6 +478,7 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 - memory vs RAG: https://atlan.com/know/ai-memory-system-vs-rag/ · PoisonedRAG: https://www.usenix.org/conference/usenixsecurity25/presentation/
 - OTel GenAI: https://github.com/open-telemetry/semantic-conventions-genai · GenAI metrics: https://opentelemetry.io/docs/specs/semconv/gen-ai/
 - structured outputs production: https://cadence.withremote.ai/blog/structured-outputs-llm-production · repair loop: https://levystreet.com/engineering/structured-outputs-and-validation/
+- RAGAS: https://docs.ragas.io/ · semantic entropy: https://www.nature.com/articles/s41586-024-07421-0
 
 ## Deep reference
 

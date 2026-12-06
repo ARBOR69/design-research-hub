@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.26"
+  version: "3.27"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -355,6 +355,13 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 1. **Truncation rules (where tables quietly fail):** long values break alignment and look broken · **safe default: single line + ellipsis + tooltip revealing full value on hover AND keyboard focus** · reserve full wrapping for **one designated "description" column, never the whole table** (multi-line rows destroy scan rhythm) · never cram the desktop table onto a phone unchanged (nobody enjoys pinch-zooming a grid).
 2. **Virtualization:** when the whole dataset is one continuous scroll, **fixed row height**, rows in the low thousands → virtualize (10k rows scroll like 100) · **skip** when users navigate by page number, rows expand/collapse, or the table is short (paging is simpler and gives a sense of place virtualization removes) · links back to the data-tables section (~1000-row threshold) and enterprise density rules (tables rival charts for operational users).
 
+### Smooth scroll & anchors (scroll-margin, the sticky-header fix)
+
+**`scroll-behavior: smooth`** animates every scroll **the page causes itself** (in-page links, `scrollIntoView()`/`scrollTo()` without explicit behavior) — never wheel/trackpad/keyboard/touch (those follow system settings), and scripts can override with `behavior: "instant"` · **set it on the scrolling element — `html` for the page** (a value on `body` doesn't reach the page scrollbar) · duration/easing are browser-chosen (not settable) · **wrap in `@media (prefers-reduced-motion: no-preference)`** so reduce-motion users get the instant jump.
+
+1. **The sticky-header problem (the anchor lands under the header):** browsers scroll targets to the **very top edge** — a sticky header covers it · **fix = CSS, no click handlers**: **`scroll-margin-top` on the *targets*** (`h2,h3 { scroll-margin-top: calc(var(--header-h) + 16px) }`) or **`scroll-padding-top` on the *scroller*** (`html { scroll-padding-top: 4.5rem }` — one declaration covers every anchor) · **feed the real header height via a custom property** (a hardcoded rem goes stale the day someone adds a banner) · since 2021 all major browsers agree — fragment navigation, `scrollIntoView()`, **and tab-focus scroll-in-view all honor it** · pre-2021 iOS ignores scroll-margin-top (JS offset fallback) · `:target` styling marks the jumped-to section · JS offset math is the legacy path — only needed for ancient browsers.
+2. **The debug checklist (when "scroll-behavior does nothing"):** property on the **actual scroller** (container must have `overflow` — a child setting `scroll-snap-type`/behavior while html scrolls does nothing) · script overriding with `behavior:"instant"` · reduce-motion active (expected) · DevTools: container scrollable + correct element triggers the scroll · ties to the scroll-snap section (same scroller/overflow rules) and reduced-motion discipline throughout.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -448,6 +455,7 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 - Tufte data-ink: https://www.edwardtufte.com/tufte/books_vdqi · dashboard patterns: https://m3.material.io/styles/data/data-visualization/overview
 - APG tooltip: https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/ · MDN tooltip role: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/tooltip_role
 - responsive tables demo: https://tools.simonwillison.net/mobile-tables · NN/g tables: https://www.nngroup.com/articles/data-tables/
+- scroll-margin: https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-margin-top · scroll-behavior: https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-behavior
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

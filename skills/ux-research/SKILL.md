@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.26"
+  version: "3.27"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -369,6 +369,13 @@ Home environments bring **uncontrolled variables**: interruptions, second screen
 2. **Evidence discipline:** for every pain point record: **evidence source + date · affected segment/stage · observed behavior · plausible cause · what's still unknown · confidence level** · emotion ratings (frustrated/neutral/positive) anchored to pre-collected data — **forbid "I think customers feel…" unless followed by a data citation** · disagreement on an emotion rating = **assumption flag** · prioritize touchpoints on **Reach × Impact × Performance** (high-reach, high-impact, low-performance = priority targets) · pain taxonomy → right fix: **process friction** (7-step checkout → redesign) · **information gaps** (pricing behind sales → content/UX) · **handoff failures** (customer repeats story → integration/CRM) · **expectation mismatches** (marketing promises 24h, SLA 48h → align messaging *or* improve SLA) · **channel inconsistencies** (app vs site → platform investment) · friction statements force root cause: *"[Customer type] struggles to [action] because [root cause]"* — never "the onboarding is confusing."
 3. **Output (the week after):** **"What would we need to believe for this to be the highest-priority friction?"** — surfaces implicit assumptions, stops the loudest voice driving the output · score each friction: customer impact 1–5 × evidence quality — **high impact + weak evidence = research targets** (don't build on assumptions); **high impact + strong evidence = immediate backlog** · every backlog item gets a hypothesis: *"We believe [change X] improves [metric Y] for [persona Z] because [evidence]. We'll know when [success criterion]."* · **"Improve consideration" is not an action** — *"Add a plain-language comparison section, owned by content, measure qualified form starts for four weeks"* is · one accountable owner + decision date + success measure per finding · **clean the map, assign friction owners, create the friction backlog in the PM tool** · four-week cadence: collect evidence → workshop + label assumptions + pick three priorities → validate the most uncertain with customers → launch test with baseline + guardrails + review date + update the map.
 
+### First-click testing (the 87/46 asymmetry)
+
+**The finding (Bailey & Wolfson, 12 studies; replicated):** **~87% task completion after an optimal first click vs ~46% after a nonoptimal one** (MeasuringU replication: 78% vs 70% across 5 sites/21 tasks/750 participants) — *people rarely reverse an early wrong turn; they burrow into the wrong branch, get frustrated, and leave* · primary metric: **first-click success rate = valid first clicks ÷ valid task attempts × 100** (define accepted zones; state treatment of skips/accidents; report multiple accepted routes' shares too) · **time to first click** = prompt-visible → initial selection (**median + spread**, not "fast = correct" — reading, AT, motor, terminology all affect timing) · **click distribution** per region · misclick clusters · segmentation (first-time vs expert — mind sample counts).
+
+1. **The interpretation bands:** accuracy **≥80% strong** · **60–79%** = labeling/hierarchy problem worth investigating · **<60%** = **structure rework, not a copy tweak** (don't ship to dev) · TTFC: **<3 s highly intuitive · 3–8 normal scanning · 8–15 hesitation · >15 lost before clicking** · **the four quadrants**: fast+right = ideal · slow+right = found by scanning not recognition (hierarchy) · slow+wrong = page unclear · **fast+worst = confidently misleading** (timing looks healthy so nobody questions it — worse than looking confusing) · **click concentration**: tight wrong cluster = specific fixable misdirection (usually a competing label); scattered everywhere = nothing signals (harder problem) · times are **comparative** (12 s vs 5 s across variants tells more than absolutes).
+2. **Method hygiene:** tasks on a **screenshot/prototype** of the real screen, realistic scenarios · **≥30 per variant** when comparing designs (70% vs 78% with n=12 → CIs overlap almost completely = tells you nothing) · always report **numerator/denominator**; inferential comparisons get CIs + recruitment/assignment explained · **45% isn't automatically failed and 80% isn't a universal release gate** — weigh consequences, acceptable alternatives, participant makeup, uncertainty · overlay accepted zones first, then inspect wrong-click clusters and audience/device differences · heatmap = concentrations; click map = precise locations · case: 62% overall nav with five tasks >80% and one at **21%** ("does it integrate with my tools" — a single unfindable concept, not a broken UI).
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -459,6 +466,7 @@ Home environments bring **uncontrolled variables**: interruptions, second screen
 - NN/g workshop facilitation: https://www.nngroup.com/articles/facilitating-a-workshop/ · design thinking: https://www.interaction-design.org/literature/topics/design-thinking
 - severity ratings: https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/ · reporting: https://www.nngroup.com/articles/which-ux-research-methods/
 - journey mapping: https://www.nngroup.com/articles/journey-mapping-101/ · service blueprints: https://www.nngroup.com/articles/service-blueprints-definition/
+- first-click testing: https://www.nngroup.com/articles/first-click-testing/ · MeasuringU: https://measuringu.com/blog/first-click/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

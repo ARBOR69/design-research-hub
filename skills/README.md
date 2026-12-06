@@ -76,6 +76,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.26 deepening (round 37):** custom element lifecycle (define-time snapshot trap, parser realities, reflection loops) · Baseline Profile generation (GMD/aosp root, merge flags, automation trade) · responsive tables (four strategies, truncation rules, virtualization bounds) · transitions vs keyframes (reversibility model, chooser, will-change discipline) · journey mapping (brief, evidence anchors, friction→hypothesis→owner) · support model (office hours→stewards→self-service, federation) · structured output failures (refusal/truncation taxonomy, retry caps, three dashboards).
 
+**v3.27 deepening (round 38):** React Compiler (expression-level memoization, rules contract, rollout discipline) · subscription review (3.1.2 screen checklist, submission mechanics) · smooth scroll & anchors (scroll-margin sticky-header fix) · intrinsic-size animation (grid 0fr→1fr, load-bearing overflow) · first-click testing (87/46 asymmetry, quadrant reading) · contrast gate (CSS-level WCAG pairs in CI, fail-closed) · hallucination monitoring (layered judges, sliced rates, semantic entropy).
+
 ## Index
 
 | Skill | Audience | One-line scope |
