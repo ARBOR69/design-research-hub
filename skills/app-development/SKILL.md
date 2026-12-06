@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.17"
+  version: "3.18"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -293,6 +293,14 @@ Apple cross-checks three artifacts — **App Privacy nutrition label, privacy ma
 3. **Making goldens stable:** **pin the environment** (record *and* verify in the same place — Docker on CI with fixed OS/JDK/toolchain, not whichever laptop) · **pin fonts** (bundle the typeface, reference explicitly — system fonts differ host/emulator/device; set explicit font scale + locale per case) · **fixed sample data** (no clocks/random avatars/animations) · tolerance near zero (tiny = antialiasing; large absorbs real bugs — fix the environment instead) · **cap the cases**: chosen permutations, not the cartesian product — screens at **9 sizes** (400/610/900 dp × 400/500/1000 dp) + theme variants + **font scale 1.5** + component-level theme/font passes; prefer **components + a few key screens** (whole-screen goldens invalidate on every small change).
 4. **Instrumented reality check:** each run = build + install + launch (seconds→minutes) — reach for it only when the thing **can't be faked convincingly on a JVM** (real ContentProvider/Service/Parcel round-trip, real OS version behavior, true rendering) · framework test clocks (Compose `mainClock`, `pumpAndSettle`) for animation timing · **coverage is a regression alarm, not a quality proxy** — CI threshold catches drops; don't chase the number with meaningless tests.
 
+### Edge-to-edge insets (one owner per layer, never double-pad)
+
+Android 15+ (targetSdk 35+) draws behind system bars by default; **16 makes the opt-out dead** — the app **MUST consume WindowInsets** so content/controls/keyboard are never obscured. `enableEdgeToEdge()` before `setContent`; then decide **which composable owns which inset**.
+
+1. **The inset menu:** **`WindowInsets.safeDrawing`** = default for general content (systemBars + displayCutout + ime composed) · **`systemBars`** = status+nav+caption only · **`ime`** = keyboard alone (or `Modifier.imePadding()`) · **`safeGestures`** = protect where touch confuses system gestures · choose the **smallest inset matching the actual risk** — not blanket padding on every layer · let backgrounds/imagery/translucent bars draw edge-to-edge; keep text, list items, buttons, inputs **out of** system-bar/cutout/gesture/IME regions.
+2. **The one-owner rules (the traps):** Scaffold applies safeDrawing and exposes `innerPadding` — **apply it exactly once**; `Scaffold { innerPadding -> … }` + `safeDrawingPadding()` on the same root = **oversized gaps** (the classic double-pad) · **don't add `imePadding()` when the scaffold's `contentWindowInsets` already includes IME** (bottom space twice) · lists: **`contentPadding = innerPadding`** on the LazyColumn, not `padding()` on the list — content still draws edge-to-edge, first/last items scroll clear of the bars (`padding` on the list stops items scrolling *through* the padded region) · `consumeWindowInsets(innerPadding)` records that this layer handled it so nested children don't re-apply · **MUST NOT return `WindowInsetsCompat.CONSUMED` from a parent when children need the same insets** (consumption stops downward dispatch) · **MUST NOT mix `fitsSystemWindows="true"` with manual inset listeners on one view** — pick a strategy per view · Material components (BottomAppBar, BottomNavigationView, NavigationRail) consume automatically; **AppBarLayout does not** (`fitsSystemWindows` top) · newer option for deeply nested keyboard-aware content: ruler-based `fitInside(WindowInsetsRulers.Ime.current)` · keep focused field + submit reachable as the keyboard animates (test the animation, not just the end state).
+3. **The test matrix (before release):** **gesture nav vs 3-button** (insets differ) · **display cutout/punch-hole** · **keyboard open** (and its animation) · **landscape** (side nav bar + cutouts) · foldables/tablets across postures · light/dark · TalkBack unaffected · screenshot tests for 3-button vs gesture + cutout + keyboard states · full-bleed exceptions (immersive video/call views) hide bars **only while fullscreen** and restore on exit · web counterpart uses `env(safe-area-inset-*)`, iOS uses safe-area insets — same discipline, platform syntax.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -378,6 +386,7 @@ Apple cross-checks three artifacts — **App Privacy nutrition label, privacy ma
 - Android 16 behavior changes: https://developer.android.com/about/versions/16/behavior-changes-16 · predictive back: https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture
 - Build speed: https://developer.android.com/build/optimize-your-build · version catalogs: https://developer.android.com/build/migrate-to-catalogs
 - Testing strategy: https://developer.android.com/training/testing · Compose testing: https://developer.android.com/develop/ui/compose/testing
+- Edge-to-edge: https://developer.android.com/develop/ui/compose/layouts/edge-to-edge · WindowInsets: https://developer.android.com/reference/kotlin/androidx/compose/foundation/layout/WindowInsets
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

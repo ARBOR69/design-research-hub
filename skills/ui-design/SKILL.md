@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.17"
+  version: "3.18"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -282,6 +282,14 @@ Goal = **shortest credible path to the first "aha"**, not the most thorough tour
 3. **The LCP levers (hero images):** **`fetchpriority="high"` on the single above-fold LCP image — one per page** (multiple high-priority compete and cancel) · **never lazy-load the hero** (WP optimization plugins applying `loading="lazy"` to everything = the most common self-inflicted LCP regression — check rendered HTML, exclude the hero) · **size the poster to the box it renders in** (3840px still in a 1440 container = bytes nobody sees; measure rendered width at largest breakpoint ×2 for DPR) · modern format for the poster too (WebP/AVIF), export **from the video's first frame** (no jump) · `width`/`height` or `aspect-ratio` on everything (CLS) · preload `<link>` for the critical font/image only (each preload steals bandwidth; `crossorigin` even same-origin).
 4. **Decision shortcuts:** media-heavy → AVIF where support allows with WebP/JPEG fallbacks · encode presets tuned, cap bitrate, strip audio from decorative video siblings · responsive srcset prevents serving 1600w to a 400px slot — the biggest single win after format · verify with PSI: read the LCP element name under Diagnostics + record in DevTools and hover the LCP marker · art-direction crops: serve the crop the *layout* needs, not the source's aspect.
 
+### Form design (single column, blur validation, autofill contract)
+
+**Layout:** **single column** — predictable vertical scan; multi-column forces zigzag (slower, more abandonment) · the only side-by-side exceptions: genuinely-paired short fields (first/last name, city/ZIP, month/day/year) · **top-aligned labels** win on mobile (placeholders-as-labels = anti-pattern — they vanish exactly when users forget what the field asked) · 44×44 px touch targets · every input has a programmatically associated label (`for`/`aria-labelledby`); errors linked via `aria-describedby`.
+
+1. **Validation timing (the settled rule):** **validate on blur, not on input** — marking an email invalid after three typed characters = constant interruption · **success states early** (username availability, valid email as soon as true) · **error states wait until the user leaves the field** · server-verified fields: clear, actionable, locatable messages on reload · error message anatomy: **explicit, human-readable, polite, precise, constructive advice** ("Enter a 10-digit mobile number" not "Invalid input") · **color never alone** — pair with icon (X/alert) + text (color-blind users miss red-only) · errors **next to the field** (minimizes working-memory load — user sees the message *while* fixing) · **validation summary** at top for multi-error forms = global map, **never the only indication** (forces field-hunting, message leaves viewport) · complex inputs (new passwords): instant inline validation prevents guess-and-recheck loops · keep what they typed — an error that clears the form is a second error.
+2. **The autofill contract:** set `autocomplete` tokens so browsers/password managers fill correctly: `email`, `current-password` (login) vs `new-password` (registration), `name`, `cc-number/cc-exp/cc-csc` · **`autocomplete="off"` is almost always a mistake** (blocking password managers pushes users to weaker memorable passwords) · **`inputmode`** per field (`email`/`numeric`/`tel`) = right mobile keyboard (biggest mobile completion lever after labels) · smart defaults (country/currency/date from browser data) · **address autocomplete** (2–3 chars → fills city/state/ZIP/country) = the single biggest improvement for long addresses.
+3. **Accessibility & keyboard:** tab order logical, submit with Enter, **visible focus indicator** on the current field · full keyboard end-to-end · on-screen keyboard covers half the viewport — keep the active field + submit visible · server-side validation as source of truth with your own styled messages (`noValidate` on the form) · the cross-reference: blur-submit + autofill tuning is where the measurable completion gains live (71 vs 59 in the earlier study) · prevention beats messages: restrict formats visually, mask inputs (phone/date), don't ask for data you can derive.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -366,6 +374,7 @@ Goal = **shortest credible path to the first "aha"**, not the most thorough tour
 - WCAG 3.3.1: https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html · error message guide: https://www.nngroup.com/articles/error-message-content/
 - NN/g voice & tone: https://www.nngroup.com/articles/voice-and-tone/ · Microcopy: https://www.nngroup.com/articles/website-content-maintenance/
 - Responsive images: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img#setting_width_and_height · web.dev images: https://web.dev/articles/optimize-images
+- NN/g error reporting: https://www.nngroup.com/articles/errors-forms-design-guidelines/ · GOV.UK forms: https://design-system.service.gov.uk/patterns/question-pages/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

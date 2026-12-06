@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.17"
+  version: "3.18"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -294,6 +294,15 @@ Two budget classes: **resource budgets** (JS ≤300 KB, images ≤500 KB, reques
 2. **Shipping order:** **one enforced resource-size number first** (a single working gate beats five thorough ones nobody wired) → spread of resource assertions → metric safety net with headroom → per-page matrices · **prove the gate by breaking it once** — budgets that always pass (optimistic aggregation, limits far above current, warn-only) stop nothing · calibrate: run `lhci autorun` 3× locally, check median spread; **if TBT varies >30% run-to-run, raise numberOfRuns or add headroom** before trusting the gate · watch both directions of budgets (a budget too loose is theater; too tight trains people to bypass).
 3. **Field vs lab discipline:** lab gates prevent regressions; **field p75 still decides reality** (the recurring lesson: green Lighthouse, poor field INP) · pair CI budgets with RUM/CrUX trend monitoring · resource budgets don't need throttling → stable; metric budgets need the median-of-N ritual · document each threshold's *why* (current value + margin) so future teams don't loosen blindly.
 
+### Offline detection & background sync (onLine lies, sync is Chromium-only)
+
+**`navigator.onLine` is unreliable** (MDN's own warning): it reports *any* network interface — captive portal, firewalled egress, LAN-without-internet all return `true` · `online`/`offline` window events use the same flawed logic (fine for UI hints, **never for gating writes**) · **actual connectivity** = probe: `fetch('/api/health', {method:'HEAD', cache:'no-store'})` with try/catch → boolean · service workers see **real fetch failures** (intercept, detect, notify clients via `postMessage`) — the most honest in-page signal.
+
+1. **The offline-first stack (recap of the moving parts):** reads/writes hit **IndexedDB/OPFS immediately** → SW intercepts fetches + runs background sync → reconciliation on reconnect (the atomic-outbox rules from the sync section apply unchanged) · queue writes locally first; **never block the UI on the network decision**.
+2. **Background Sync API:** `navigator.serviceWorker.ready` → `registration.sync.register('tag')` → SW `sync` event → `event.waitUntil(processQueue())` — **promise rejection = browser may retry the sync event later** (that's the retry contract) · **Chromium-only as of 2026** (no Firefox/Safari SyncManager — feature-detect, fall back to manual retry-on-online) · **no timing guarantee** (browser decides via connectivity + engagement) · **tight execution budget** — long work gets terminated (a movie download is *Background Fetch*'s job, not sync) · requires active SW registration on a secure origin · **Periodic Background Sync** (runs with app closed) = separate permission, installed PWA, also Chromium-only.
+3. **Background Fetch (the long-job variant):** persistent browser UI showing progress with cancel/check · completion events: `backgroundfetchsuccess/fail/abort/click` · SW woken to handle them · use for large downloads/uploads the user watches, not silent sync.
+4. **The decision table:** UI "you're offline" banner → `online`/`offline` events are fine (with the caveat) · gating a critical write → **probe or queue-and-reconcile, never trust onLine** · small pending mutations → Background Sync where available, else retry on `online` event + manual refresh affordance · large transfers → Background Fetch · always: **degrade honestly** — stale-while-revalidate for content, explicit freshness labels when accuracy matters, never silently pretend a failed fetch succeeded.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -375,6 +384,7 @@ Two budget classes: **resource budgets** (JS ≤300 KB, images ≤500 KB, reques
 - Server Actions forms: https://nextjs.org/docs/app/guides/forms · mutating data: https://nextjs.org/docs/app/getting-started/mutating-data
 - View Transitions: https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API · cross-document: https://developer.mozilla.org/en-US/docs/Web/CSS/@view-transition
 - Lighthouse CI: https://github.com/GoogleChrome/lighthouse-ci · web.dev vitals: https://web.dev/articles/vitals
+- MDN offline/background: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

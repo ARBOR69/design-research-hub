@@ -58,6 +58,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.17 deepening (round 28):** performance budgets (resource gates first, median-of-N, prove the gate) · Android testing (tool selection matrix, golden stability, coverage as regression alarm) · responsive images (AVIF ladder, srcset arithmetic, hero LCP levers) · video backgrounds (autoplay policy, poster-as-LCP, byte ceilings) · enterprise UX (role matrices, permissions as UX, per-role metrics) · component definition of done (Carbon checklist generalized, evidence-based release gate) · quantization (Q4_K_M ladder, eval-every-artifact, bigger-beats-sharper).
 
+**v3.18 deepening (round 29):** offline detection (onLine lies, Background Sync limits, probe-and-reconcile) · edge-to-edge insets (one owner per layer, contentPadding vs padding, test matrix) · form design (single column, blur validation, autofill contract) · spring physics (damping ratio ζ, presets, cross-framework conversion) · event taxonomy (decisions→metrics→events, object_action, steward governance) · web components distribution (DSD+React 19 enablers, ::part contracts, headless gap) · CoT faithfulness (causality+coverage, judge protocols, hint probes).
+
 ## Index
 
 | Skill | Audience | One-line scope |

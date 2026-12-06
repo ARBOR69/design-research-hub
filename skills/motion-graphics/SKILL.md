@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.17"
+  version: "3.18"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -298,6 +298,15 @@ Baseline widely available since 2022 — no fallback needed (unsupported = free 
 2. **The byte discipline:** typical background video 5–20 MB = more than the rest of the page · **decide the ceiling before anyone exports** (hero clip <2 MB desktop, <1 MB mobile; 8–15 s loop max, decorative = **≤6 s**) · self-host short silent clips (control compression, no third-party player); stream (YouTube/Vimeo/CDN) only for long/sound/watchable content — or **facade** (static poster + play button, load player on click) · resolution to display size (1400px hero ≠ 4K source), 720p behind text+overlay · **strip audio tracks from muted clips** (you're shipping bytes no one can hear) · ffmpeg recipe: `scale=1280:-2 -an -c:v libx264 -crf 28 -movflags +faststart` · MP4/H.264 = compatibility default (68% of served video), WebM source as smaller extra · `preload="metadata"` default, `preload="none"` below fold (note: **`autoplay` overrides preload** — browser fetches enough regardless) · `loading="lazy"` defers video *and its poster* until near viewport (also fixes autoplay-fires-offscreen) · reserve dimensions (width/height/aspect-ratio).
 3. **Accessibility (non-negotiable):** **WCAG 2.2.2 (Level A)**: anything moving automatically >5 s alongside other content needs pause/stop/hide — **looping backgrounds qualify** · WCAG 1.4.2: sound >3 s needs a stop (moot when muted) · decorative → `aria-hidden="true"` · the standard markup: `<video muted loop playsinline preload="none" poster="hero-poster.webp" aria-hidden="true">` (no autoplay attribute — JS decides) · **reduce-motion check before play** (poster only), data-saver check, pause control always visible · good middle ground when in doubt: **strong still + labelled "Watch the video" button** (user opts into sound and controls) · Web Almanac: 23% of video elements autoplay — every one silent by policy, whatever the designer intended.
 
+### Spring physics (damping ratio is the feeling, not the raw numbers)
+
+A spring = **mass-spring-damper**: `acceleration = (stiffness × (target − position) − damping × velocity) / mass`, integrated per frame — **live simulation stores velocity**, so retargeting mid-flight continues smoothly (a CSS `cubic-bezier` overshoot approximates the *shape* but stores no velocity: target changes apply transition rules instead of continuing the simulation).
+
+1. **The three knobs:** **stiffness** = how strongly it pulls to rest (600+ snappy button feedback · 100–200 slow/floaty transitions) · **damping** = energy lost per cycle (**critical damping** = rest with no oscillation; low = underdamped bounce; high = slower final approach) · **mass** = inertia (most UI keeps mass 1.0 and tunes the other two; heavier mass = feels weightier, slower direction change) · **the number you actually feel is the damping ratio ζ = damping ÷ (2√(stiffness × mass))**: **<1 overshoots · =1 fastest arrival without overshoot · >1 creeps in** · **raise damping or lower stiffness until ζ ≥ 0.75** for controlled settle · critical damping at stiffness 320/mass 1 ≈ 35.8 (so the common 320/24 preset is deliberately underdamped).
+2. **The recipe book (starting presets):** button tap **500/30** (instant, minimal bounce) · card expand **280/24, mass 1.2** (weighted) · drawer/sheet **340/28** (decisive, slight settle) · bouncy notification **400/18** (playful overshoot) · page transition **220/22, mass 1.4** (cinematic) · **save these as motion tokens** (durations/easings/springs all belong in the token file) · **units differ between libraries — the same numbers won't look identical everywhere** (SwiftUI's defaults: period ~0.5 s; Framekit presets 0.26–0.39 s).
+3. **Cross-framework conversion:** SwiftUI speaks `response` (period seconds) + `dampingFraction` → `stiffness = (2π/response)² × mass`, `damping = 4π × dampingFraction × mass ÷ response` · Motion's `visualDuration` with `bounce = 1 − dampingFraction` (Motion period = 1.2 × visualDuration) · **defaults are bouncy: Motion transforms default 500/25 (ζ 0.56); bare `type:"spring"` = 100/10 — always set values explicitly.**
+4. **When you can't run a spring:** CSS `linear()` easing can **sample a precomputed spring curve** (richer shape, no per-frame JS — but still a duration playback, not a live sim; check support + fallback) · otherwise strong ease-out `cubic-bezier(0.16,1,0.3,1)` entrances / `(0.65,0,0.35,1)` symmetric moves · **explicit position+velocity matters** for dragged/retargeted/momentum-carrying elements (keep velocity across target changes — CSS transitions can't) · gesture→spring handoff: seed the spring with release velocity (see gesture section) · **`prefers-reduced-motion` in CSS *and* JS**: remove travel, jump to target, keep the focus indicator.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -378,6 +387,7 @@ Baseline widely available since 2022 — no fallback needed (unsupported = free 
 - NN/g microinteractions: https://www.nngroup.com/articles/microinteractions/ · WCAG 4.1.3: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
 - MDN scroll snap: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-snap · spec: https://drafts.csswg.org/css-scroll-snap/
 - autoplay policies: https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay · WCAG 2.2.2: https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
+- Motion springs: https://motion.dev/docs/react/transitions#spring · SwiftUI spring: https://developer.apple.com/documentation/swiftui/animation/spring
 
 ## Deep reference
 
