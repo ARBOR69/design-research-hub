@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.8"
+  version: "3.9"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -204,6 +204,15 @@ One grid, four sizes, one stroke weight — consistency beats shape genius.
 3. **Layout patterns:** CSS Grid = 2-D (named `grid-template-areas` reassigns regions across breakpoints — editorial hierarchy in CSS, not DOM moves) · Flexbox = 1-D wrapping flows (links wrap naturally before reaching for a hamburger; a disclosure needs a real button + accurate expanded state + keyboard support — **never a CSS-only hamburger that can't open by keyboard, never visually-hidden links still in tab order**) · **data tables → named scroll region** (`max-inline-size:100%; overflow:auto` + focusable region + caption/scope) only when genuinely tabular; independent features → card stacks (labelled values per row) · charts: container queries **switch chart type** (bar → number card) rather than squeeze · **e-commerce**: product image prioritized at every breakpoint, buy button **fixed to viewport bottom** on mobile, filters → full-screen overlay/bottom sheet · dashboards: sidebar ladder — 1280+ expanded (user collapsible, persists) · 1024–1279 rail/saved state, overlay when expanded · 768–1023 rail or off-canvas + top bar · **<768 hidden (drawer/tabs/sheet)** — iPad portrait ~820 with 240px sidebar leaves <600px content → rail; **Split View can shrink to ~320 = phone rules on a tablet** · dual panels: right panel 280–360px closable, content keeps ≥640px at 1280.
 4. **Verification:** gradual resize for cramped points · narrow viewport + **200% text zoom** (nothing clipped) · keyboard through links/controls/scrollable tables with visible focus · headings/form labels/table headers still meaningful after reflow · keep zoom available (no `user-scalable=no`) · fixed-width containers at arbitrary breakpoints = dead zones → fluid max-width + auto margins; vw fonts without clamp minimum = unreadable text.
 
+### Settings screens (grouping, defaults, save semantics)
+
+**Settings = infrequent preference storage, not a feature dump.** Include: infrequent-access preferences that most users (or a critical minority) need. Exclude: **frequently accessed actions** (put those contextually next to what they affect — Figma's grid settings live in the toolbar, Slack's channel prefs in the channel) · account management (main flow) · app info/version (Help screen) · anything the **device settings** already own (don't replicate OS toggles) · label it exactly **"Settings"** (never "Options"/"Preferences"), below all nav items except Help & Feedback.
+
+1. **Structure:** logical **groups with specific section headers** (never "Other"/"Miscellaneous"; dividers *between groups*, not every row — noise) · **most-accessed at top** (notification/account prefs get 5–10× the traffic of legal pages — don't scroll past Terms to find Change Password) · **15+ settings → subscreen** (label of the opener must match the subscreen title) · deep/complex hierarchies → **search** (iOS pull-to-reveal surfaces nested levels; VS Code fuzzy-match + direct toggles = gold standard; essential past ~20–30 items) · **deep-linkable URLs** (`/settings/notifications` as source of truth, back/forward works, contextual entry jumps straight to a setting) · SaaS three-layer pattern: Personal / Workspace / Organization (+ Integrations, Advanced) · mobile: stack + drawer, no two-column under 768 px, larger targets.
+2. **Controls & state:** show **current value inline** ("Language: English", not "tap to view") · toggles: **label the action, not the state** ("Shake to send feedback" — control shows on/off), status text "On/Off" under switches for a11y, **immediate effect, no Save button** (saves create "did I save?" anxiety) · **hybrid save**: autosave atomic toggles, explicit Save for high-stakes groups (password/billing) — disabled-until-changed → loading → success toast with Undo · dependent settings sit below their parent with a disabled-state explanation; system-dependent ones link to device settings · radio buttons only for multi-option single-select (never a lone on/off) · labels: important text first, neutral words ("Block" not "Don't allow"), impersonal ("Notifications" not "Notify me"), no Set/Change/Edit/Manage boilerplate, no jargon, no section-title repeats.
+3. **Defaults (the quiet design work):** what most users would choose · **neutral, low-risk** · less battery/data · only interrupts when important · card-sort the grouping/naming when unsure — research-backed, never team habit.
+4. **Danger zone:** destructive actions (delete account, reset, sign out) **bottom, visually separated** (red, icon, extra space — reduces accidental taps) · explicit confirmation (Notion: type the workspace name) · **cooling-off** ("deleted in 30 days, cancel anytime") · multi-step flows for account deletion · a11y: labels associated, help/error text via `aria-describedby`, keyboard order, focus management across sections · settings reachable even signed-out where combining sections · **visual setting → preview the change before commit** (cuts undo + support tickets).
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -279,6 +288,7 @@ One grid, four sizes, one stroke weight — consistency beats shape genius.
 - USWDS data viz: https://designsystem.digital.gov/data-visualization/ · ColorBrewer: https://colorbrewer2.org/
 - ARIA combobox pattern: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/ · Baymard search: https://baymard.com/blog/site-search
 - MDN container queries: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries · web.dev responsive design: https://web.dev/articles/responsive-web-design-basics
+- Material settings: https://m2.material.io/design/components/lists.html · Android settings pattern: https://developer.android.com/design/ui/mobile/guides/patterns/settings
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -40,6 +40,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.8 deepening (round 19):** web components (DSD SSR, React 19 interop, shadow/light hybrid) · home-screen widgets (Glance snapshot model, three update triggers, sizing math) · responsive layout (content-first breakpoints, container queries, sidebar ladder) · A/B testing (causal claims only, SRM/CUPED, when not to test) · SVG path animation (draw dash trick, offset-path rotation, morph command-matching) · adoption telemetry (token usage rate in CI, detachment diagnosis, deprecation thresholds) · sampling determinism (temp/top-p/seed honesty, batch-invariant inference).
 
+**v3.9 deepening (round 20):** GraphQL vs REST (N+1/DataLoader, persisted queries, cost budgets) · app startup (Baseline+Startup Profiles, TTID/TTFD, 20 ms trace rule) · settings screens (grouping rules, save semantics, defaults, danger zone) · animation QA (review card, interruption scripts, defect taxonomy) · HEART+GSM (2–3 categories, signal quality, baseline-before-change) · styling architecture (zero-runtime lanes, Tailwind v4 @theme, token guardrails) · text-to-SQL (pipeline stages, deterministic guards, semantic layer over raw SQL).
+
 ## Index
 
 | Skill | Audience | One-line scope |

@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.8"
+  version: "3.9"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -196,6 +196,15 @@ Headless = **behavior + a11y + state machine, zero CSS**. You own portals, z-ind
 3. **The pipeline:** audit script (regex first — value is **repeatability**, not precision) → run in **CI on every merge** → time-series/JSON history → **simple dashboard: one number per team, one trend arrow, one comment on the biggest deviation** (detail confuses) · **flag PRs that drop token usage >2 points** in a repo (threshold: catches real regressions, ignores refactor noise) · drift detection: two components with >70% identical class lists at different paths = unintentional duplication → consolidation RFC · Figma: Library Analytics (components/styles/variables insertions, 30-day trends, top teams) + API → Tableau-style monthly review · Storybook: load frequency, VRT coverage, a11y results.
 4. **Act on it:** diagnostics (obvious component issues) → **outreach** (ask teams why) → tickets · deprecation rule: **<5% adoption in 6 months** or no longer meeting design/brand/a11y standards → deprecate with documented migration paths across Figma + code + docs · compare-libraries filter to watch v1→v2 migration and confirm old versions drain · **measure early** (before launch) · tie every metric to a business goal (adoption? consistency? debt?) · share broadly — the metrics *are* the funding case (Figma's own study: designers with a DS completed tasks **34% faster**).
 
+### Styling architecture (runtime CSS-in-JS is over — pick your zero-runtime lane)
+
+The React team recommends **against runtime CSS-in-JS for new projects**; styled-components entered maintenance mode Mar 2025. Why: every render walks **serialize → hash → inject → invalidate** (style recalc + `use client` creep under RSC) — measured: Emotion 54.3 ms vs Sass Modules 27.7 ms median on one component (**~2× slower renders**), projected +16% TBT on migration; plus ~7–20 KB gzipped runtime, SSR FOUC collection (`ServerStyleSheet`/`extractCritical`), streaming-SSR/RSC incompatibility.
+
+1. **The lanes:** **Runtime CSS-in-JS** (styled-components/Emotion) — only for legacy; if stuck: RUM TBT/INP budgets, zero-runtime for new components, CSS custom props over prop interpolation · **Zero-runtime compile-to-CSS**: **vanilla-extract** (`.css.ts`, full type safety, typed theme *contracts*, `recipes` for variants, ~25–60 KB CSS, no dedupe across components, separate-file friction) · **Linaria** (<1 KB, styled-syntax drop-in, wyw-in-js engine) · **Panda CSS** (config-first typed `css()/cva()/sva()`, atomic output 15–30 KB, eager condition classes) · **StyleX** (Meta, atomic single-property classes) · **Tailwind** — utility strings, 8–20 KB gzipped regardless of app size, dead-code elimination, **v4 = Rust/Oxide engine** (full builds ~5× faster, incremental ~9–100×), **CSS-first `@theme`** (tokens = real CSS variables *and* utility sources — v3's dual-maintenance trap gone), native `@layer`, automatic content detection.
+2. **Decision matrix:** new project 2026 → **Tailwind v4** default (ecosystem, hiring, docs, perf) · design system with complex variants + type safety → **vanilla-extract** · performance-tight/mobile budget → any zero-runtime · mature DS across many consumer apps → don't adopt Tailwind as *the* system mid-flight · runtime CSS-in-JS only when profiled budget allows (it usually doesn't).
+3. **Tailwind-as-DS guardrails:** utilities are **not** a design system — no semantic naming, no contracts, no governance; teams ship `bg-[#3D5AFE]`/`p-[17px]` within months → **lint forbids arbitrary values**, every value declared in `@theme`, theme block = the token registry · DTCG `$value/$type` files stay portable (Style Dictionary → CSS/Swift/Kotlin) · **CSS custom properties are the runtime** — the sane way to ship dark/density/brand/tenant skins without rebuilds (C++-engine optimized; the old perf fears are dead — real cost is CSS *file size*, not variable resolution).
+4. **Common failure modes per lane:** runtime → render tax invisible until profiled, SSR/hydration mismatch, `use client` creep · zero-runtime/atomic → **atomic class explosion when token discipline slips**, type-system overhead, build-time slowdown (CI budget on emitted CSS size) · Tailwind → hardcoded arbitrary values, lock-in fear (v4 `@theme` bridge lets non-Tailwind CSS read your tokens) · governance lever always the same: **token contracts + CI size budgets**, whichever lane you ship.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -266,6 +275,7 @@ Headless = **behavior + a11y + state machine, zero CSS**. You own portals, z-ind
 - Style Dictionary: https://amzn.github.io/style-dictionary/ · DTCG format: https://tr.designtokens.org/format/
 - Radix Primitives: https://www.radix-ui.com/primitives · Base UI: https://base-ui.com/react · React Aria: https://react-spectrum.adobe.com/react-aria/
 - Figma Library Analytics: https://help.figma.com/hc/en-us/articles/16105453146391 · Pinterest adoption: https://www.designsystems.com/how-pinterests-design-systems-team-measures-adoption/
+- Tailwind v4: https://tailwindcss.com/docs/theme · vanilla-extract: https://vanilla-extract.style/
 
 ## Deep reference
 

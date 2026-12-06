@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.8"
+  version: "3.9"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -216,6 +216,15 @@ Four W3C standards — Custom Elements, Shadow DOM, Templates, ES Modules — no
 3. **Interop rules:** React ≤18 passed everything as attributes (objects/listeners needed ref hacks) — **React 19+ assigns properties when the property exists on the instance, else attribute; `on*` props become listeners** (passes Custom Elements Everywhere; declare JSX tag types in TS; undefined-at-render tags still take attributes — fine for primitives, loses objects/functions) · Vue 3.4+, Angular 6+, Svelte first-class · event listeners must be native CustomEvents.
 4. **Shadow DOM pragmatics:** **custom properties pierce the boundary** (theming just works) · `::part()` for controlled external styling · constructable stylesheets for shared styles · global CSS/resets/utility classes **do not get in** — budget styling time for states (same lesson as headless) · **the converged 2026 pattern: Shadow DOM for leaf components** (buttons/inputs/cards), **light DOM for layout/composition** where inheritance helps · ElementInternals (forms participation) everywhere · scoped registries (two versions of one tag) in all engines since FF 159 (10/27/2026) · **customized built-ins (`is=`) dead** — Safari won't implement; extend via custom elements instead · RSC sharp edges: elements upgrade after streamed HTML (FOUC/unupgraded window) — no guidance yet on DSD+RSC; watch tooling (Lit SSR still experimental) · a11y keyboard patterns are still yours inside shadow roots.
 
+### GraphQL vs REST (the production prerequisites)
+
+**Decision:** REST for simple CRUD, public APIs, HTTP-caching-critical paths, service-to-service (narrow fixed contracts), teams without GraphQL experience — **start with REST for a new API** unless evidence says otherwise. GraphQL for **BFF** (mobile vs web need different shapes from one graph), highly relational data with varying traversal needs, aggregating multiple services for a dashboard, rapid frontend iteration without backend coordination. Hybrid is normal (Netflix/GitHub/Shopify: REST/gRPC internally, one graph externally). Numbers: GraphQL cuts round-trips/bandwidth 20–30% but costs **~20–40% more server CPU** (parse/validate/resolve arbitrary queries ≈ +20–25% cloud bill at 10M req/day).
+
+1. **N+1 (the #1 production failure):** resolvers fire per-item — 100 items + relation = **101 DB round trips where a join would do**; hidden behind one client request, shows up as tail latency + connection exhaustion under load · **DataLoader is required, not optional**: instantiate **per request** (never global), replace direct fetches with `.load(id)`, issue loads together (`Promise.all(ids.map(…))` — awaiting each in a loop kills batching), batch fn must **return results in key order** with a missing-value policy · sometimes **skip DataLoader**: predictable access patterns want one set-based SQL (join/CTE/denormalized view) or ORM eager-loading — fixes N+1 at the data layer instead of patching per resolver; trivial caches/small lists don't need loader overhead.
+2. **Caching (GraphQL loses by default):** every request POSTs to `/graphql` → URL-based CDN/browser caches see zero hits · **persisted queries/trusted documents**: query text stored server-side, wire carries a hash → cacheable GETs + **security** (no arbitrary query execution; Zalando disables raw GraphQL in prod entirely) · GraphQL-over-HTTP draft: GET only for queries (mutations → 405), prefer `application/graphql-response+json` for real 4xx/5xx instead of always-200 · cost: the self-documenting query string is gone from the wire (machines only).
+3. **Abuse controls (required for public endpoints):** **depth limiting + complexity/cost scoring** — assign cost per field, reject over budget (production servers typically 1,000–5,000 points) · introspection exposure policy · **object- and function-level authorization** (broken authz = the GraphQL-specific OWASP failure) · rate limiting per-route isn't enough — cost-aware quotas · a single deep `friends.friends.friends…` query can mean billions of DB queries.
+4. **Team checklist before choosing:** schema design discipline · DataLoader across *every* relational list field + resolver-level perf monitoring · authorization model reviewed · CDN strategy for persisted queries · budget a **6–12 month learning curve** (schema, resolvers, complexity tooling) — productivity cost is real and shouldn't be dismissed · coexistence is fine: public REST + internal GraphQL over the same data layer.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -288,6 +297,7 @@ Four W3C standards — Custom Elements, Shadow DOM, Templates, ES Modules — no
 - Playwright best practices: https://playwright.dev/docs/best-practices · Web-first assertions: https://playwright.dev/docs/test-assertions
 - MDN EventSource: https://developer.mozilla.org/en-US/docs/Web/API/EventSource · MDN WebSocket: https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
 - web.dev web components: https://web.dev/articles/web-components · Declarative Shadow DOM: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Declarative_shadow_DOM
+- GraphQL best practices: https://graphql.github.io/learn/best-practices/ · DataLoader: https://github.com/graphql/dataloader
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.8"
+  version: "3.9"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -212,6 +212,15 @@ A systematic inspection — evaluators judge the interface against usability pri
 3. **Readout discipline:** report **effect size + CI**, not just significance ("+1.2% [−0.3, +2.7]" = no decision, whatever p says) · **absence of evidence ≠ evidence of absence** — an underpowered null is not a "no effect" conclusion · check the **pre-period trend parallel** (difference-in-differences sanity) · novelty/primacy effects: hold long enough to see the second week · **heterogeneous effects**: a flat average can hide "+8% for new users, −6% for power users" — decide whether *that* product decision changes · document what you'll do for each outcome *before* launch (ship / iterate / kill) — prevents post-hoc storytelling.
 4. **When n can't come:** quasi-experimental designs (diff-in-diff, synthetic control) for one-off changes · **benchmarking + heuristic evaluation + usability tests** answer most UX questions at n=5–40 without waiting for traffic · the honest stack: **usability test to find problems → experiment to validate the fix at scale → analytics to watch decay.**
 
+### HEART + GSM (Google's UX metrics at scale)
+
+**HEART** (Rodden/Hutchinson/Fu, CHI 2010): five categories of experience quality — **Happiness** (attitudes: CSAT, SUS, ease, perceived speed) · **Engagement** (depth among active users: sessions/user, time, actions) · **Adoption** (new users/feature in a window: signups, activation, feature trials) · **Retention** (return curves: D1/D7/D30, churn) · **Task Success** (completion %, SEQ, errors, time-on-task). Paired with **GSM**: **Goals** (one sentence of *user* success — not "increase revenue") → **Signals** (observable behaviors/attitudes that would show it working) → **Metrics** (the precise number: numerator, denominator, window, population).
+
+1. **Process:** **write the scope first** (whole product vs feature vs microinteraction — HEART is a *feature-level* tool; too granular for one microinteraction, too broad for a product family) → pick **2–3 categories** (all five = 20+ numbers, nothing clearly "the one to move"; high-performing teams rarely track all five) → goal sentence per category → signals with named **data sources** (is it logged today?) → 1–2 metrics each with a **numeric target** → instrument + **baseline before the next change ships** (without a baseline, later numbers aren't evidence) → review at decision cadence (weekly launch / monthly steady / quarterly strategic) → **triangulate** with usability/field research before acting (HEART says *what* moved, research says *why*).
+2. **Category selection by job:** new feature launch → **Adoption + Task Success** · deepening an existing flow → **Engagement + Retention** · redesigning a confusing interface → **Happiness + Task Success** · fighting churn → **Retention + Happiness** · internal tool → Task Success + Engagement · **re-run GSM when the goal changes** (launch flow becomes a deepen flow six months later — same feature, different letters).
+3. **Signal quality rules from the paper:** signals must be **sensitive to the UX and specific to the goal** — move only when the experience changes, not for unrelated reasons · **failure signals often clearer than success** (abandons, undos) · raw counts rise with traffic and say nothing about experience → **ratios/percentages/averages per user** (report Engagement per-user) · define metrics so two analysts compute the same number; filter bot traffic · keep the list short, secondary metrics on another view.
+4. **Common failure modes:** **skipping Goals** (teams start from available data → measure what's easy, not what matters) · **"Task Success = clicked the button"** (the underlying job must complete — pair behavioral completion with SEQ + open probe) · **NPS as feature-level Happiness** (it's brand loyalty — use post-task SEQ/1–7 instead) · **no baseline, no target** (vanity number — always show current vs prior vs target) · **HEART vs AARRR**: different jobs — pirate metrics map the business funnel, HEART measures *quality inside* a stage (AARRR says people drop at checkout; HEART says whether it's Task-Success or Happiness) · PULSE (page views, uptime, latency, 7-day actives, earnings) = business metrics, "low-level or indirect" for judging interface changes · Engagement high + Happiness low = sticky but annoying; Happiness high + Engagement low = used less often by nature (banking app) — read categories *together*, one rise can hide another fall.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -284,6 +293,7 @@ A systematic inspection — evaluators judge the interface against usability pri
 - Amplitude retention: https://amplitude.com/blog/retention-analysis · Mixpanel cohort reports: https://mixpanel.com/blog/cohort-analysis/
 - NN/g severity ratings: https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/ · Nielsen heuristics: https://www.nngroup.com/articles/ten-usability-heuristics/
 - Optimizely stats: https://www.optimizely.com/optimization-glossary/statistical-significance/ · CUPED: https://exp-platform.com/
+- HEART paper (CHI 2010): https://research.google/pubs/pub36299/ · GSM: https://research.google/pubs/pub36299/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

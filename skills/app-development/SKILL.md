@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.8"
+  version: "3.9"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -215,6 +215,15 @@ A widget is a **static snapshot re-rendered on update, hosted in the launcher's 
 2. **The three update triggers:** **① data changed in app** → `updateAll(context)` after save (main path; re-runs `provideGlance` per instance) · **② user acted on widget** → `updateAppWidgetState { }` **then** `update(context, glanceId)` — **state write alone does not redraw** (easiest bug to forget) · **③ timer only for self-changing data** (weather/prices): `updatePeriodMillis` floor is **30 min and OEM-unreliable** — Google recommends ≤1/hour; anything finer = WorkManager (enqueue in `onEnabled`, cancel in `onDisabled`) · if data can change faster than refresh, ship a small refresh button · **stale content counts as low quality** ("yesterday's tasks" widget is worse than none) — intentional stale/empty/loading states required.
 3. **Constraints & plumbing:** `provideGlance` is suspend on the main thread — Room/DataStore reads OK, **never block on network** (fetch in worker, cache, update) · receiver callbacks (`onUpdate`) get only **10 s** (WorkManager job for `provideContent` ~10 min) — long work out of callbacks, manual `onUpdate` must call `super.onUpdate` · per-instance settings keyed by **widget ID** (two weather widgets = London + New York; one global pref is wrong) · configure activity: persist under widget ID → convert to GlanceId → initial `update()` → `RESULT_OK`; **Back = cancel, launcher must not keep a half-configured widget** (initial path skips `APPWIDGET_UPDATE`) · manifest needs receiver + `APPWIDGET_UPDATE` filter + provider XML (`initialLayout`, `description`, `previewLayout`) or it never appears in the picker · read only the smallest dataset; persistent storage only (instances get recreated).
 
+### Startup & performance (Baseline Profiles, TTID/TTFD, the 20 ms rule)
+
+**Baseline Profiles = AOT of critical paths: ~30% faster code execution from first launch**, smoother startup/scroll/navigation for every user on every update. **Startup Profiles** (subset, compile-time DEX layout) add **~15–30% on top** (AGP 8.2+ + R8 `isMinifyEnabled` + dexLayoutOptimization; generated from launcher/notification/deeplink entry points — `includeInStartupProfile` only for initial-display essentials). Measured: TTFD 819→638 ms (−28%), P99 frame −43.5 ms (>3 skipped frames @90 Hz).
+
+1. **Measure both numbers:** **TTID** (first frame — makes the app *look* launching) vs **TTFD** (fully usable — where interaction actually starts) · tools: Macrobenchmark (`StartupTimingMetric`, `FrameTimingMetric` p50/p90/p95/p99 + `frameOverrunMs`), Perfetto/Android Studio Profiler → **flag every operation >20 ms** on the startup path · **physical device required** (emulators over-report smoothness; Quick Boot skips first-run compilation and hides cold-start jank) · cold vs warm vs hot starts traced separately.
+2. **The startup diet:** **App Startup library** = one shared content-provider instead of N; prefer **on-demand init** (WorkManager only when needed) · **conditional composition**: defer error screens/optional details/secondary tabs behind state checks — they don't execute during the critical window · move non-essential resources after first frame; **I/O and network off the main thread** (StrictMode.ThreadPolicy to catch offenders) · minimize binder calls (cache, don't repeat; background the non-blocking) · minimize startup image size: **vector/WebP**, show *something* minimal immediately until real content lands · legacy/third-party auto-inits are frequent hidden costs — inspect the trace, not the lore.
+3. **Frame health:** budget 16.67 ms @60 Hz / 8.33 ms @120 Hz · Android classes **slow frames (16–700 ms), frozen (700 ms–5 s), ANR (>5 s input timeout)** — a heavy animation on a weak device crosses all three · diagnose with Perfetto FrameTimeline / Profile GPU Rendering (Compose: recomposition storms; RN: re-render churn) · jank clusters: layout inflation, image decode on UI thread, big recompositions.
+4. **Size & distribution:** R8 minify+shrink+resources on release · AAB (Play serves per-device APKs) · Profile rules ship **inside the AAB** (`assets/dexopt/baseline.prof`), Play aggregates Cloud Profiles (API 28+; still ship Baseline Profiles for API 24–26 and no-GMS devices) · AGP 8.2+ R8 rewrites profile rules from unminified→minified builds (+~30% method coverage, +~15% perf) · benchmarks: wait for async content (first-frame-only waits lie), separate startup benchmark from other CUJs.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -291,6 +300,7 @@ A widget is a **static snapshot re-rendered on update, hosted in the launcher's 
 - Android architecture: https://developer.android.com/topic/architecture · Clean Architecture: https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html
 - Android offline-first: https://developer.android.com/topic/architecture/data-layer/offline-first · CRDTs: https://crdt.tech/
 - Jetpack Glance: https://developer.android.com/develop/ui/compose/glance · Widget quality: https://developer.android.com/develop/ui/views/appwidgets
+- Baseline Profiles: https://developer.android.com/topic/performance/baselineprofiles/overview · App startup: https://developer.android.com/topic/performance/appstartup
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

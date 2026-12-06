@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.8"
+  version: "3.9"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -223,6 +223,15 @@ Three jobs, three mechanisms: **draw** (stroke dash trick) · **move along a pat
 3. **Morph:** browsers interpolate `d` by pairing numbers — **both shapes need the same commands in the same order** (same point counts) · **CSS `d: path()` = Chromium/Firefox only (Safari: shape stays put)** · **SMIL `<animate attributeName="d">` works everywhere incl. WebKit** (MDN: widely available — ignore "SMIL is deprecated" posts; but SMIL runs on the main thread → stutter when busy, vs CSS/WAAPI/Motion off-thread) · mismatched commands: CSS "jumps to the end", SMIL paints nothing, **Motion warns *nothing* and silently writes garbage shapes** (L→H/V ran "successfully" in prod) · **optimizer trap**: SVGO rewriting `L`→`H/V` breaks a matched pair at build time · genuinely different shapes → Flubber-style path mixer or Motion's native `d` (works in WebKit when written from JS) · keep morph paths **<20 nodes** (complex = slow).
 4. **Tool choice:** CSS/WAAPI/Motion for transform+opacity = S-tier GPU · GSAP (~40 KB) earns its place for multi-shape morph timelines, physics easing, ScrollTrigger choreography; anime.js ~15 KB middle ground · JS "animates on main thread even when composited" — prefer CSS when the timeline fits · Motion exposes `pathLength/pathSpacing/pathOffset` motion-values for dash control · reduced-motion: `animation: none; stroke-dashoffset: 0` (show finished state).
 
+### Animation QA (the review checklist tools can't run)
+
+Automated tools (axe/Lighthouse/VRT) catch *some* of it; the rest needs scripted manual passes — **perceived quality ≠ measured quality** (a 58 fps animation with even pacing beats a 60 fps one with a single jarring frame; averages hide the cluster the eye sees).
+
+1. **The per-animation review card:** **duration** <300 ms for UI (button 100–160 · tooltip 125–200 · dropdown 150–250 · modal/drawer 200–500 · marketing may run longer; touch feedback *starts* within 100 ms even if the action is still running) · **properties** transform/opacity only (layout props = fail) · **easing** custom curve, **never ease-in on UI** (starts slow exactly when the user is watching — ease-out at 200 ms *feels* faster than ease-in at 200 ms; default `cubic-bezier(0.23,1,0.32,1)`) · **interruptibility** — transitions retarget mid-flight, keyframes restart from zero (rapid-fire toasts/toggles want transitions) · **origin** contextually meaningful · **value** — removing it would make the UI *less* understandable · **consistency** — same duration/easing family as siblings · **60 fps floor** on target devices (test low-end, not the dev machine).
+2. **Accessibility passes:** OS **Reduce Motion** on (iOS/macOS `isReduceMotionEnabled`; Android "Remove animations" → `ValueAnimator.areAnimatorsEnabled()`) — interface must not break, states stay clear, movement → fades (keep *feedback* — motion-as-information gets an equivalent cue, not deletion) · **focus visibility during transitions** (element animating away while focused = failure; defer focus move or pause) · **interruptibility** = WCAG 2.2.2 for >5 s loops (carousels stop on interaction/focus) · no flashes/strobes (2.3.1) · **live regions**: batch/debounce DOM updates feeding `aria-live` (animation updating the DOM repeatedly = announcement spam).
+3. **The scenario scripts:** keyboard-only flow *through* a transition · screen-reader walkthrough of an animated widget · **tap mid-animation / press Back mid-transition / double-tap fast** — physics retargets, springs arrest and re-simulate; failures = teleporting drawers, swallowed taps, crashes · **background the app mid-animation, foreground** — resumes cleanly? · weak device + FrameTimingMetric/Profile GPU Rendering · **repeat-visit test** (delight #1, torture #20) · scenario time with vs without animation (Android: animation duration scale to 0).
+4. **Defect taxonomy:** **frame drops** (cluster around inflation/image-decode/recomposition) · **mis-positioned end states** (tab indicator between tabs, sheet snap points off by 4–8 px — selector tests miss these; assert *final position*, framework test clocks help: Compose `mainClock.autoAdvance=false`, Flutter `pumpAndSettle`) · **interruption bugs** (OS-level — only real-device E2E catches; emulators over-report GPU smoothness) · **CPU/battery tax** (smooth animation starving the network stack; 3–4× battery drain on persistent loops) · **blocking animations** (button dead until transition ends = "taps into the void"), 2–3 s logo splash when the app is ready, shimmer over 100 ms data (flicker, not wait) · alert on **3+ consecutive dropped frames in a critical animation**, not average fps · cross-device matrix (120 Hz-tuned motion feels sluggish at 60 Hz; physics tuned for one density misbehaves on a 3-year-old tablet) · human review on real devices for perceived quality — charts can't score it; 2–3 motion-sensitive participants surface priorities technical checks miss.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -294,6 +303,7 @@ Three jobs, three mechanisms: **draw** (stroke dash trick) · **move along a pat
 - W3C 2.3.1 flashes: https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html
 - FLIP (Paul Lewis): https://aerotwist.com/blog/flip-your-animations/ · Motion layout animations: https://motion.dev/docs/react-layout-animations
 - CSS offset-path: https://developer.mozilla.org/en-US/docs/Web/CSS/offset-path · Motion SVG: https://motion.dev/docs/svg-animation
+- Material motion durations: https://m3.material.io/styles/motion/easing-and-duration · WCAG 2.2.2: https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
 
 ## Deep reference
 
