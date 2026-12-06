@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.4"
+  version: "3.5"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -183,6 +183,15 @@ Streaming is a **communication strategy**, not an optimization: partial output r
 3. **Error taxonomy (classification + message + recovery):** 429 → "Too many requests" + auto-backoff/countdown · network → retry, **keep the prompt in the input** · content policy → explain + rephrase suggestion · context overflow → "start new chat" (+optional summarize) · tool failure → tool-card failed state with retry/escalate · auto-retry transient (429/5xx) with backoff+jitter *before* bothering the user; surface only when retries exhaust.
 4. **Agent-phase states:** **Planning** → "Thinking…" + cancel (10 s OK; don't stream raw reasoning — leaks context) · **Acting** → tool card + cancel *the tool* (10 s needs progress: "Read 2 of 5 documents") · **Responding** → tokens + Stop (10 s with no tokens = failure) · status labels from **real backend stage events**, plain language ("Checking inventory," not `tool_call_3`), never stale >2–3 s, never faked on a timer · collapse completed steps into "Show steps" once the answer streams · **provisional vs completed styling** must be visually distinct (drafted reply vs done-with-timestamp) · write actions (system-of-record, external message, money) get **pre-execution confirmation**; queue-able actions → approval queue · show **which documents were read** while streaming (grounding = trust).
 
+### Model upgrade discipline (pin, shadow, ramp — never 'latest')
+
+**Aliases are moving targets** (`gpt-4o`, `claude-3-opus` = provider routes wherever they want): implicit minor updates (new training slice under the same string), tokenizer/quantization/KV-cache backend changes — behavior shifts with no deploy. **Pin dated snapshots in config; never a 'latest' alias in prod; always a rollback path; always per-segment benchmarks.**
+
+1. **Registry record per call site:** model+snapshot ID · prompt version (`invoice-coding@3.2.0`) · parameters (temperature, effort) · provider route/region · eval suite covering it · **owner who signs off changes** · more than the model name counts as a change: version, retirement, effort setting, router, prompt, tool schema, knowledge source, SDK, **judge model**.
+2. **Regression suite before you touch anything:** freeze from golden set + stratified recent production traffic + human-correction queue + every past incident (1k–10k cases covering >0.5%-frequency inputs) · **hard assertions** on compliance/safety/top-revenue paths, soft alerts elsewhere · **cost tracking** (2× token regression unacceptable even if quality holds) · **read every flipped case** — a 1% aggregate change can hide a whole category (every credit note now coded as invoice) · **keep the judge fixed during migration** (changing judge = measuring two things; position/verbosity bias inflates verbose candidates — calibrate judge vs human grades) · rerun effort/reasoning sweeps first (levels recalibrate between versions).
+3. **The ladder:** **offline regression** (candidate passes all gates, flipped cases read) → **shadow** (100% live on old, async copy to new, 24–72 h, offline judge: win-rate per segment; typical finding = aggregate up, one segment down) → **canary** (~5%, bucketed per tenant for consistency; auto-rollback on schema failures/error rate/override rate/latency) → **ramp** 25/50/100% with the same signals → **keep rollback warm 14 days** → model-card update · promotion bar example: wins/ties every critical segment, no segment loses >0.5 pts · prompt fixes often close 50–70% of a gap; otherwise post-processor, per-path provider switch, or self-hosted snapshot.
+4. **Deprecation calendar:** OpenAI ≥6 months GA (3 months specialized, previews shorter) · Anthropic ≥60 days (dated IDs; from 4.6 the dateless ID *is* the snapshot — new weights = new ID) · Bedrock Active→Legacy(6 mo)→EOL · Foundry GA 18 mo, requests → **410 Gone**, standard deployments auto-upgrade unless pinned · **test 1–2 months before EOL** (a failed run a week out has no room) · don't port prompts verbatim — read migration notes, remove old-quirk workarounds, re-tune (case: a "don't deliberate" line stopped working across versions → thinking tokens ate `max_tokens` → stop_reason truncation), version the adapted prompt separately · migrate **workload by workload**: passing ones ramp while the failing one stays pinned with a go/no-go gate · snapshot-test diffs: better formatting = acceptable; totally different output/lost required info = investigate.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -253,6 +262,7 @@ Streaming is a **communication strategy**, not an optimization: partial output r
 - Martin Fowler, TDD: https://martinfowler.com/articles/practical-test-pyramid.html · Anthropic, effective agents: https://www.anthropic.com/research/building-effective-agents
 - OpenAI vision guide: https://platform.openai.com/docs/guides/vision · Gemini image understanding: https://ai.google.dev/gemini-api/docs/vision
 - Anthropic streaming: https://docs.anthropic.com/en/api/messages-streaming · NN/g response-time limits: https://www.nngroup.com/articles/response-times-3-important-limits/
+- Anthropic model deprecations: https://docs.anthropic.com/en/docs/about-claude/model-deprecations · OpenAI deprecations: https://platform.openai.com/docs/deprecations
 
 ## Deep reference
 

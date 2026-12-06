@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.4"
+  version: "3.5"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -187,6 +187,15 @@ The preference exists for vestibular disorders/migraine/sensitivity — large **
 3. **Beyond the media query:** WCAG **2.2.2** autoplaying/looping content >5 s needs pause/stop/hide (media query doesn't cover continuous background motion) · **2.3.1** three-flashes threshold (separate check) · iOS/macOS HIG Reduce Motion: tighten springs (less bounce), keep gesture-coupled motion, avoid animated depth/blur-in, axis moves → fades · offer an **in-page motion toggle** on animation-heavy sites (some users never change system settings) · native: Android has no system-level reduce-motion API — ship in-app "Calmer motion" (per M3 Expressive finding); `animation: none` on pseudo-elements for web.
 4. **Process:** inventory motion by trigger (load/timer/scroll/hover/focus/route/drag/media, incl. third-party) → classify essential effect-by-effect → suppress non-essential (prioritize position/size/shape changes) → constrain retained essential motion (user-coupled, no overshoot, pause where applicable) → run 2.2.2/2.3.1/2.3.3 as **separate** checks (passing one ≠ others) → **test twice: setting off and on** · axe doesn't catch reduced-motion misses — write a custom assertion on animated elements.
 
+### Animation performance (16.7 ms, the compositor, and will-change discipline)
+
+Frame budget = **16.67 ms @60 fps** (keep main-thread work under ~10 ms for headroom). Pipeline: style → **layout → paint** → **composite**. Only composite runs off the main thread — that's where jank dies or lives.
+
+1. **Property cost table:** **composite-only (animate these):** `transform`, `opacity`, `filter` (mostly), `backdrop-filter` · **paint-only (medium):** color, background-color, box-shadow, border-radius · **layout-triggering (worst — recompute geometry + cascade):** width/height, top/left, margin/padding, font-size, border-width. `translateX` skips layout+paint entirely; `left: 100px` does all three every frame. Test: record a Performance trace — **purple Layout blocks every frame = wrong property**.
+2. **will-change = last-mile hint, not a stylesheet habit:** promotion prevents the one-frame stutter on first frame (modal opens, menu reveals, load-time animations) — but **each promoted layer = GPU memory** (50 cards @400×300@2× ≈ 90 MB of textures; mobile shares 512 MB–2 GB CPU/GPU) → eviction → re-raster → jank *during unrelated interactions* (the classic "removed will-change and it got faster" story; also remove `translateZ(0)` hacks) · **apply via JS right before the interaction, remove on end** (`will-change: auto` ≠ removing a CSS-rule will-change — override explicitly) · never on list rows/large backgrounds/full-screen surfaces · implicit promotion means neighbors may promote too.
+3. **Layout thrashing:** reads (`offsetWidth/getBoundingClientRect/getComputedStyle/scrollTop…`) interleaved with writes in a loop = forced synchronous reflow per iteration — batch all reads first, then writes · long tasks **>50 ms** are frame killers (split work, defer, avoid heavy compute during transitions/scroll) · **scroll is sacred** — any main-thread work during scroll shows immediately; scroll-driven CSS anims are off-thread (but see reduced-motion).
+4. **Debug protocol:** Performance panel record → identify the hot stage (Main vs Paint vs Raster vs Compositor) → **Layout hot**: stop animating layout props, add `contain`, fix forced reflow · **Paint hot**: shrink paint area, remove heavy shadows/filters, isolate with containment, pre-render statics · **Compositor hot**: fewer/smaller layers, remove promotions → Rendering panel: **Paint flashing** (whole screen green = repaint too much), **Layer borders** (sea of orange = layer explosion), **Layers panel** (memory + *why* each layer exists) → **CPU throttle 4×** (mid-range Android = your real users) → validate on a low-end device profile · profile before adding any hint.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -254,6 +263,7 @@ The preference exists for vestibular disorders/migraine/sensitivity — large **
 - FlingAnimation: https://developer.android.com/develop/ui/views/animations/fling-animation · SpringAnimation: https://developer.android.com/develop/ui/views/animations/spring-animation
 - Rive vs Lottie: https://rive.app/blog/rive-as-a-lottie-alternative · dotLottie: https://lottiefiles.github.io/dotlottie-player/
 - WCAG 2.3.3: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html · MDN prefers-reduced-motion: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
+- web.dev compositor: https://web.dev/articles/stick-to-the-compositor-only-properties-and-manage-memory · Chrome Performance panel: https://developer.chrome.com/docs/devtools/performance
 
 ## Deep reference
 

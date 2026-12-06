@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.4"
+  version: "3.5"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -176,6 +176,15 @@ A number without comparison says nothing — "72% success" only means something 
 3. **Time on task:** timing = after task-reading through completion · **separate successes from failures** (an 8-minute give-up is unsuccessful, not slow) · times are skewed (2–10× spread) → **transform before means/CIs** · only compare across identically-configured tests (think-aloud slows everything) · best against a competitive task or external bar.
 4. **Study-level pairing:** SUS (or UX-Lite for usefulness+ease in fewer items) at session end — **SUS is not a percentage**, ×2.5 scoring · grade table: 80≈A−/88th pct, 68=C/50th, 55=D/20th · choose by job: draft/prototype → qualitative n=5 + SEQ per task (no percentages) · A/B two versions → completion+time+SUS with adequate n per arm (unmoderated 40/arm style) · benchmark over time → same tasks, same protocol, same populations, or the trend is noise.
 
+### Eye tracking (what it measures — and its hard limit)
+
+**It tells you what users looked at, never *why*.** Long fixations = engagement *or* confusion — only the user can say. Pair every heatmap with session recordings or follow-up interviews.
+
+1. **Vocabulary & metrics:** **fixations** (pauses that process — count/duration) vs **saccades** (jumps — the path) · **TTFF** (time-to-first-fixation — a CTA nobody fixates for seconds is a *visibility* problem) · **dwell time** (longer ≠ better) · **AOIs** (define regions: titles, price, CTA) · **scanpaths/gaze plots** (per-user order) vs heatmaps (aggregate) · mouse position correlates with gaze within ~100 px in ~70% of time (Chen/Anderson/Sohn; confirmed by Google & Microsoft) — a cheap proxy when hardware isn't available.
+2. **Documented patterns (use as priors, not laws):** **F-pattern** on text-heavy pages (full first line → shorter second → left-edge scan; alive on desktop *and* mobile; applies to the **content area**, not nav rails) · **layer-cake** (headings only, body skipped) · **Z-pattern** (low-text landing pages) · **spotted** (numbers/bold/faces only) · **banner blindness** (ad-shaped regions ignored even when useful) · **fold fixation** (sharp drop at fold, recovers as users scroll to chosen content; ~84% of viewing time above fold) · **top-left start, left-column bias** (sidebar = hiding important content) · mobile scanning = **"I-shaped"** (single vertical center scan with brief fixations on high-contrast anchors) · commerce specifics: first ~5 words of a title capture ~80% of title fixations; price fixates ~3.2×/view (reference point); bullets 4–5 invisible on heatmaps.
+3. **Study design:** hardware IR lab = gold standard (calibration per participant, expensive, small n) · webcam-based = aggregate heatmaps/AOI comparisons at scale, weak on fine scanpaths · define AOIs + hypotheses *before* data (TTFF on CTA, coverage of key info) · **combine**: heatmap (unexpected cold spot) → session recording (why: slow load? confusing label? competing anchor?) · A/B + eye tracking = which variant wins *and* the attention mechanism.
+4. **Design implications:** put the load-bearing info where attention lands (top/left of content area) · formatting reduces F-cost: front-load key phrases, headings for layer-cake scanners, break walls of text · watch for **attention sinks** (hero images that eat focus, visual breaks that signal "end of content", competing anchors at one hierarchy level) · validate that the attention *flow* reaches the conversion point — a dead-ending scanpath is a layout bug.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -244,6 +253,7 @@ A number without comparison says nothing — "72% success" only means something 
 - Pew Research, survey question order: https://www.pewresearch.org · Krosnick & Fabrigar, scale design (1997)
 - EDPB Guidelines 1/2026 (research & GDPR): https://www.edpb.europa.eu · ICO research guidance: https://ico.org.uk
 - MeasuringU benchmarks: https://measuringu.com/ux-benchmarks/ · SEQ: https://measuringu.com/single-ease-question/
+- NN/g F-pattern: https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/ · NN/g eye tracking: https://www.nngroup.com/articles/eye-tracking-101/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

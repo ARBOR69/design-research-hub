@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.4"
+  version: "3.5"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -180,6 +180,15 @@ Crash reporting (fatal grouping) ⊂ error tracking (fatal + non-fatal + perform
 3. **Release health workflow:** per-release crash-free % + adoption on one dashboard (Sentry Release Health / Crashlytics Release) — **tie every alert to a build you can roll back**; suspect commit links the regression to the PR · compare new-vs-previous within hours of rollout · validate your SDK's reported crash-free against Vitals as ground truth (measured gaps: Sentry 0.1 pp, Crashlytics 0.2 pp; some APMs underreport on specific devices) · **SDK weight matters** (Sentry ~380 KB, Crashlytics ~290 KB, Datadog 1.7 MB).
 4. **Choice shortcuts:** native iOS/Android on a budget → Crashlytics (free, but configure alerts + Jira is one-way) · React Native/KMP/multi-platform or need suspect commits/two-way Jira → Sentry · OOM/hang-first-class → Embrace/BugSnag · none covers WebSocket health/delivery-rate — custom telemetry if realtime is core.
 
+### Mobile security hardening (server decides, client raises cost)
+
+Four surfaces: **device** (secure storage, biometric step-up) · **network** (TLS, optional pinning) · **binary** (obfuscation, tamper checks) · **backend** (short-lived tokens, server-side authorization). **Every input from the app is hostile until revalidated server-side; every authz decision is server-side; anything in the IPA/APK is public.**
+
+1. **Storage & secrets:** tokens/PII → EncryptedSharedPreferences/Keystore (**never** plaintext SharedPreferences; hardware-backed keys + `setUserAuthenticationRequired(true, 60)` ties decryption to a recent biometric) · never store raw passwords, non-revocable keys, or PII the server can return on demand — **what lives on the device should be revocable in one server call** · never log tokens, any build · no secrets in client code (Stripe/OpenAI/AWS keys belong behind your authenticated API) · strip console/debug tooling from release (`__DEV__`, Flipper, network inspection off).
+2. **Transport:** cleartext denied by default since API 28 — an `http://` test endpoint left in prod is a compliance failure · TLS 1.2+/1.3, HSTS, forward secrecy · **pinning** for money/health/auth-value endpoints (consumer apps: enforced HTTPS + HSTS is often enough — the 2024 lesson: a bank *bricked* their app when an expired pin had no rotation plan): pin **SPKI of an intermediate, not the leaf** · **≥2 pins** (current + next-gen backup) · pins expire in-app *before* the server cert · **remote kill-switch** + failure telemetry (**never crash on pin failure** — log, alert, degrade) · never pin CDN/analytics domains (rotation = forced releases) · ship rotation via OTA updates (expo-updates) · Android: declarative `network_security_config.xml` `<pin-set>` or OkHttp `CertificatePinner`; iOS: `urlSession(_:didReceive:)`/TrustKit (report-only mode) · RN/Flutter: platform-native modules — JS-only pinning is bypassable.
+3. **Integrity & anti-tamper (raise cost, don't promise invincibility):** **Play Integrity API** (replaced SafetyNet) — `appIntegrity`/`deviceIntegrity`/`appLicensingVerdict`, **validated server-side** (client checks patch out in minutes), fresh nonce per high-value action (<500 ms) · iOS DeviceCheck/App Attest · **R8/ProGuard minify+shrink+rename on every release** (R8 successor to ProGuard; strip logging) · Play App Signing split-key model (Google holds signing key, you hold upload key) · signature verification at startup (blocks repackaged APKs) · root/jailbreak detection = **multiple signals, warning not hard block** (false positives lock out paying users; ship as data/log/alert, blocking is a per-check policy decision; never crash — attackers iterate on your crash signal) · Frida/hooks defeat naive checks — layer signals, server-side scoring (5/6 clean → allow; 3+ dirty → step-up biometric), never one heuristic gating revenue · commercial RASP/DexGuard only for banking-grade threat models · MASVS framing: L1 baseline, L2 regulated, R anti-RE.
+4. **Framework mapping:** MASVS eight control groups as the checklist spine · RN: `react-native-ssl-pinning` (public-key variant), jail-monkey signals, Terser/minification · always pair client signals with server enforcement — the client is advisory, the server is the control.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -252,6 +261,7 @@ Crash reporting (fatal grouping) ⊂ error tracking (fatal + non-fatal + perform
 - iOS AASA: https://developer.apple.com/documentation/supporting-associated-domains-in-your-app · Android App Links: https://developer.android.com/training/app-links
 - WorkManager: https://developer.android.com/develop/background-work/background-tasks/persistent · FGS types: https://developer.android.com/develop/background-work/services/fgs
 - Android Vitals thresholds: https://support.google.com/googleplay/android-developer/answer/9859455 · Sentry mobile: https://docs.sentry.io/product/issues/
+- Play Integrity API: https://developer.android.com/google/play/integrity · OWASP MASVS: https://owasp.org/www-project-mobile-app-security/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.4"
+  version: "3.5"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -161,6 +161,14 @@ The **VPAT** is ITI's free template; the filled-in result is an **ACR (accessibi
 3. **Lifecycle:** update on **release-changing-features**, after remediation+retest (watch a row move Partially→Supports), on new platform/app, on standard shifts, on template versions · **annual refresh minimum** (buyers treat >2 years as stale; NASA 508: "every time your product is changed") · publish-now-then-update if fix cycles run long (case pattern: audit → non-conformance → fix → retest → full AA) · **human-completed by someone who understands accessibility — not AI-pasted scanner output** (buyers explicitly discount unvalidated ACRs) · known issues can be transparent (public issue tracker) rather than hidden.
 4. **Buyer-fit details:** state product **version + default configuration** (developer options can change the accessible experience) · scope boundaries in writing (third-party apps, OS surfaces) · pair the ACR with the audit report reference · enterprise vs state vs EU buyers hold different editions — ask which before writing.
 
+### Component library packaging (what consumers actually pay)
+
+Tree-shaking works at **module granularity** — a single bundled `dist/index.mjs` means the bundler keeps every top-level statement it can't prove pure. Measured disasters: one DS = **785 kB before any component was referenced**; 12 simple imports pulling Base UI+visx+d3 (**76 → 526 kB**); an i18n import shipping 693 kB. The fix is mechanical:
+
+1. **The four requirements:** **per-module output** (`preserveModules` / tsup `bundle: false` / one entry per component — bundlers drop whole unused files) · **`"sideEffects": ["**/*.css"]`** in package.json (without it the split achieves nothing — measured 533 KB → 1.4 KB for the same import) · **`/* @__PURE__ */` annotations** on module-level `forwardRef`/`createContext`/`recipe()`/`cn()` calls (131 unannotated module-level calls = 526 KB; annotate → 154 KB in one case) — and replace `X.displayName = …` assignments (impure top-level statements) with named functions · **dependencies stay external** (import, don't copy; vendor re-rooting under `dist/vendor/` only when npm strips node_modules and the dep must be bundled — measure, don't assume: externalizing PrimeVue changed nothing but would have silently reverted a patched icons dep).
+2. **Consumer-side contract:** `exports` map points at per-module ESM + types; keep root import, `style.css`, and source paths resolving (**public API identical = no breaking change**; dist becomes hundreds of files) · separate UMD config (preserveModules is ES-only) and keep its runtime CSS injection byte-identical · sourcemap hygiene (exclude sources when bundling licensed assets — a PRO icon pack leaking 16 MB into npm) · CSS often still unshaken (~240 kB all-components stylesheet) — theme/Tailwind path or subpath CSS as mitigation · icon sets: any component with an icon pulling the whole set = separate refactor (subpath icon exports).
+3. **The ratchet (this is the actual deliverable):** **size budgets in CI** — esbuild the *built* package per import pattern (Button / Button+Input / DatePicker / `*` / styles.css), gzip, compare to committed budget (±8%, 50-byte steps) · **fail when one component costs >¼ of the whole package** ("tree-shaking is broken" with the number) · verify the guard trips (remove `sideEffects` → Button 1,094 → 31,808 gzip bytes, 3 budgets red) · budget updates via deliberate `size:update` PR, never silent · **measure consumer cost, not package size** (total dist size misses regressions entirely) · alternatives: subpath exports per feature (`/editor`, `/player`) when import = registration (`sideEffects: true` forces whole-subpath granularity) · bundle-and-grep guard tests proving one subpath doesn't pull siblings.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -227,6 +235,7 @@ The **VPAT** is ITI's free template; the filled-in result is an **ACR (accessibi
 - zeroheight Design Systems Report: https://www.zeroheight.com/blog · Figma, measuring design system value: https://help.figma.com/hc/en-us
 - Playwright screenshot assertions: https://playwright.dev/docs/test-snapshots · Chromatic: https://www.chromatic.com
 - ITI VPAT: https://www.itic.org/policy/accessibility/vpat · EN 301 549: https://www.etsi.org/deliver/etsi_en/301500_301599/301549/
+- Rollup preserveModules: https://rollupjs.org/configuration-options/output-preservemodules/ · package.json sideEffects: https://webpack.js.org/guides/tree-shaking/
 
 ## Deep reference
 

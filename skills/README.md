@@ -32,6 +32,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.4 deepening (round 15):** web auth (OAuth 2.1 PKCE, passkey rollout, BFF token hygiene) · crash monitoring (release health, Vitals thresholds, symbolication pipeline) · platform navigation (tab/rail/drawer matrix, separate component sets, back-gesture contract) · reduced motion (essentiality test, motion-safe-by-default, WCAG 2.2.2/2.3.3) · usability benchmarking (SEQ bands, completion CIs, time-on-task hygiene) · VPAT/ACR (editions, four conformance terms, refresh lifecycle) · LLM feature UX (TTFT budgets, abort propagation, stream error events, agent-phase states).
 
+**v3.5 deepening (round 16):** modern CSS cascade (layers kill !important, @scope proximity rules, nesting specificity) · mobile security hardening (SPKI pinning with rotation, Play Integrity server-side, MASVS) · iconography (24-grid size scale, aria naming contract, target-size spacing exception) · animation performance (property cost table, will-change discipline, debug protocol) · eye tracking (metrics vocabulary, F/layer-cake/I patterns, why-never-measured) · component library packaging (per-module output, PURE annotations, CI size ratchet) · model upgrade discipline (snapshot pinning, shadow/canary ladder, deprecation calendars).
+
 ## Index
 
 | Skill | Audience | One-line scope |

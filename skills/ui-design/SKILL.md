@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.4"
+  version: "3.5"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -169,6 +169,14 @@ Cross-pollination is the "feels off" complaint nobody can localize: hamburger me
 3. **IA hygiene:** unrelated destinations grouped, frequent first (drawer ordering if you still use one) · avoid pairing a drawer with bottom nav as *competing* primary nav (Material caution) · one pattern per level: top-level = bar/rail, secondary = drawer/More, views-of-same-content = tabs, hierarchy = stack · verify each platform's current guidance page yearly — these components change every release cycle.
 4. **Audit checklist:** both platforms have *their own* nav component sets in the library? back works everywhere (incl. predictive-back preview)? safe-area/inset respected on both? tab counts ≤5 with no More-fold? FAB absent on iOS? labels single-word? glass/tab-bar contrast tested over worst-case content?
 
+### Iconography (size scale, naming, contrast)
+
+One grid, four sizes, one stroke weight — consistency beats shape genius.
+
+1. **Size scale (24 px grid = Material/Lucide/Tabler standard):** **16** dense rows/inline badges beside 12–14 px text · **20** buttons/nav with 14–16 px labels, form fields · **24** default UI icon, icon-only buttons, mobile nav · **32** feature lists/empty states/cards · **48+** hero/illustration · match the icon to adjacent text (20 beside 14–16 px; 24 starts dominating) · **use a set's small-size cutouts** when provided (Heroicons 16/20 solids are *drawn* for those sizes — scaling 24 down muddies them) · never mix sets with different default strokes at the same size (Lucide/Tabler 2 px @24, Heroicons outline 1.5 px).
+2. **Accessibility contract:** icon-only button → **`aria-label` on the button describing the *action*** ("Close dialog," never "X"/"Magnifying glass") + **`aria-hidden="true"` on the SVG** (don't name both — duplicate announcements) · standalone meaningful icon → `role="img"` + `aria-label` (or `<title>` first-child / `aria-labelledby` with unique id — `useId()` in React; all three produce the same name in Chromium) · decorative → silent `aria-hidden` (never on focusable content) · **label-in-name (2.5.3)**: visible text must appear inside the aria-label ("Save" + "Save draft" ✓, "Save" + "Store file" ✗) · **toggle**: fixed label + `aria-pressed` state (don't change the label *and* set pressed — double announcement) · **contrast 1.4.11: 3:1 icon-vs-background** (aim 4.5:1 below 20 px) · **target size: 2.5.8 = 24×24 CSS px minimum (AA)** with spacing exception (16 px button + 8 px gap passes; two touching 16 px fail — padding fixes it), 44×44 is AAA/iOS HIG (Apple 44 pt control, Android 48 dp) · visible `:focus-visible` outline · inline SVG in `<img>`: put alt on the `<img>`, don't rely on internal `<title>`; external SVG won't inherit `currentColor` — inline paths or real `<symbol>` if theming matters · never build a button from `tabindex=0` + click on `<path>`.
+3. **Verification loop:** DevTools → Elements → Accessibility pane (name+role of each icon control) → axe (then *look past it* — it passed the bare SVG once the label existed) → keyboard-only pass (focus visible, Enter/Space) · reduced-motion applies to icon animations too.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -240,6 +248,7 @@ Cross-pollination is the "feels off" complaint nobody can localize: hamburger me
 - Window size classes: https://developer.android.com/develop/ui/views/layout/use-window-size-classes · M3 adaptive: https://m3.material.io/foundations/adaptive
 - WAI-ARIA grid pattern: https://www.w3.org/WAI/ARIA/apg/patterns/grid/ · TanStack Table: https://tanstack.com/table
 - HIG Tab bars: https://developer.apple.com/design/human-interface-guidelines/tab-bars · Material navigation: https://m3.material.io/foundations/adaptive
+- WAI-ARIA icon naming: https://www.w3.org/WAI/ARIA/apg/patterns/ · SVG accessibility mappings: https://www.w3.org/TR/svg-aam-1.1/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.4"
+  version: "3.5"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -180,6 +180,15 @@ The fetch handler intercepts every request once controlled — **only `respondWi
 3. **Passkey rollout:** register **after first password login** (upgrade prompt at next sign-in; support both during transition) · **multiple passkeys per user** (laptop/phone/hardware key) · **recovery method is mandatory** (lost-device = #1 support ticket) · `userVerification: 'required'` for biometric/PIN · store credential ID + public key only (no secret) · `attestation: 'none'` for most apps · passkeys kill *credential* phishing, not session hijacking — pair with short session TTLs · B2B API clients = client credentials/mTLS, **not** passkeys · FIDO: phishing-resistance comes from origin-bound keys — test the full RP ID configuration.
 4. **MFA ladder:** TOTP everywhere as the minimum (recovery codes + trusted devices) · hardware keys for high-value accounts · **SMS = last resort** (SIM-swap) · migration path for password bases: TOTP adoption first, then gradual passkey rollout · auth is ongoing practice — review against the threat landscape, not a one-time implementation.
 
+### Modern CSS cascade (layers, scope, nesting — kill !important)
+
+The cascade order (Cascade 6): **origin/importance → @layer order → specificity → scoping proximity → source order**. Layers let you win *without* specificity — the standard replacement for `!important` wars.
+
+1. **Cascade layers:** declare `@layer base, components, utilities;` up front (order = priority; later normal rules win, earlier wins among `!important` — inverted on purpose) · **unlayered normal styles beat all layered styles** (keep your escape hatch unlayered, or your reset in `base`) · **import third-party CSS into a layer you control** (`@import 'bootstrap' layer(vendor);`) — vendor styles stop needing `!important` to override · framework/plugin authors: never ship `!important`; consumers can't win without it · if you do use `!important`, comment *why*.
+2. **Specificity hygiene (the rules people miss):** specificity only compares declarations of the **same origin + importance + layer** (inline style = 1-0-0-0, only beatable by `!important`) · `:is()/:has()/:not()` and **nesting itself add zero weight** — weight comes from their *parameters* (highest in the list; nested rules do add their own specificity like `:is()`) · `&` nesting combinator adds no weight · `:scope` = 0-1-0 like any pseudo-class · prefer lowering the competing selector or raising yours deliberately over reaching for `!important`.
+3. **@scope (style scoping, not encapsulation):** `@scope (.card) to (.embedded-card) { … }` — root = upper bound, `to` = lower bound (stops nested components from inheriting) · **scope root contributes nothing to specificity** (bare `h2` inside = (0,0,1), same as outside — Cascade 6 treats it as `:where(:scope)` prepended) · conflicts between scopes resolve by **scoping proximity** (fewest DOM hops wins; unscoped = infinite) — proximity only *breaks ties*; layer order still outranks it (`@layer` + `@scope` stack: scoped component styles in `components`, resets in `base`) · **scoping is one-way**: styles don't leak out, but global cascade leaks *in* (tokens/user stylesheets/a11y overrides keep working — that's the feature; true two-way isolation = Shadow DOM) · gotchas: `.title` inside matches *anywhere* under root (use `:scope > .title` for children); inheritance still crosses the lower boundary; pseudo-elements can't be roots/limits; selectors can't escape the subtree (sibling refs = invalid).
+4. **Adoption:** new components get `@scope` + short class names + no prefixes; migrate BEM/CSS Modules incrementally when touched (scoped styles = the styled-components/Vue-scopedCSS model at 0 KB) · keep fallback unscoped rules for older browsers · Shadow DOM stays for third-party widgets/extension UI that must survive hostile host pages · pair with container queries for the size half of a fully-native component model.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -248,6 +257,7 @@ The fetch handler intercepts every request once controlled — **only `respondWi
 - MDN responsive images: https://developer.mozilla.org/en-US/docs/Web/HTML/Responsive_images · web.dev priority hints: https://web.dev/articles/priority-hints
 - MDN service worker caching: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching · Workbox strategies: https://developer.chrome.com/docs/workbox/modules/workbox-recipes
 - OAuth 2.1 draft: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1 · WebAuthn: https://www.w3.org/TR/webauthn-2/ · RFC 9700 (OAuth 2.0 Security BCP)
+- MDN cascade layers: https://developer.mozilla.org/en-US/docs/Web/CSS/@layer · MDN @scope: https://developer.mozilla.org/en-US/docs/Web/CSS/@scope
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
