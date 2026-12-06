@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "2.0"
+  version: "2.1"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -34,6 +34,15 @@ Spec (states + behavior) → implement with `play()` tests → a11y gate (`test:
 
 ### Figma → code
 Agree fidelity boundary → export tokens (variables/DTCG), never measure screenshots → build in Storybook with real shapes → design signs off on the diff, not a file.
+
+### AI-assisted design workflow (Figma Make + MCP)
+
+Context: Figma's **State of the Designer 2026** (906 designers) — 72% now use generative AI, 98% increased usage in the past year, 91% say it improves **quality** (not just speed), 89% work faster, and **60% of Figma files created last year were made by non-designers**.
+
+1. **Prompt with system context, not vibes.** A **Make kit** injects your design library's variables, components, and guidelines so output stays on-brand; under-describing ("a dashboard") is the #1 beginner mistake — describe audience, job, and constraints ("support team tracking open tickets, filters by priority, queue view").
+2. **Know what each tool is for:** *First Draft* = sections/screens wireframe→hi-fi (Figma's own UI libs, not yours); *Replace content* = realistic copy instead of lorem; *Add interactions* = wire top-level frames automatically; *Make* = full prompt→interactive prototype with real data (Supabase) — but it lives in **its own environment**: outputs are prototypes, **not editable Design layers**, credits burn fast (free 500/mo, Pro 3,000), and brand application sometimes makes designs *worse*.
+3. **The handoff spine:** **Dev Mode AI** emits HTML/CSS/Tailwind/SwiftUI/Compose with layout-aware structure → **Code Connect** maps Figma components to code components (CLI supports slots + prop mapping) so AI hitting a component looks up the mapping first → **Figma MCP server** lets Claude Code/Cursor pull layers as code *and* push code back as editable layers ("Code to canvas").
+4. **Hard rule:** Make/Sites output is **prototype-grade** — known criticism includes inaccessible generated code. Human review for a11y, semantics, and production readiness before anything ships; the design system + Code Connect + MCP + human-engineered IDE loop is the robust path, not prompt-to-prod.
 
 ## Checklists
 
@@ -74,6 +83,16 @@ Agree fidelity boundary → export tokens (variables/DTCG), never measure screen
 - Storybook init writes `a11y: { test: 'todo' }` — change it or nothing fails.
 - TurboSnap needs full git history (`fetch-depth: 0`) or it snapshots everything.
 - A renamed prop is a breaking change to whatever calls it — version like a public SDK.
+
+## Resources
+
+- Figma Make / AI generator: https://www.figma.com/solutions/ai-design-generator/ · State of the Designer 2026: https://www.figma.com/resource-library/
+- Figma Dev Mode, Code Connect, MCP: https://developers.figma.com
+- Storybook accessibility pipeline: https://storybook.js.org/blog/the-accessibility-pipeline-for-frontend-teams/
+- Chromatic (visual + a11y regression): https://www.chromatic.com · TurboSnap: https://www.chromatic.com/docs/turbosnap
+- Style Dictionary v4 (DTCG): https://styledictionary.com · DTCG explainer: https://zeroheight.com/learn/the-design-tokens-spec-dtcg-explained/
+- Tokens Studio: https://tokens.studio · Terrazzo: https://terrazzo.app
+- shadcn/ui: https://ui.shadcn.com · Radix primitives: https://www.radix-ui.com/primitives
 
 ## Deep reference
 

@@ -2,7 +2,9 @@
 
 Structured skills distilled from the research corpus (`docs/`) and deepened with dedicated 2026 gap-fill research (16 searches: Core Web Vitals, CSS Baseline, iOS/Android platform rules, offline-first sync, design-system governance, DTCG tokens, AE graph-editor craft, research ops/AI, Agent Skills spec, SDD tooling, Storybook/Chromatic gates, web-animation runtimes).
 
-Each directory holds one `SKILL.md` designed to be loaded directly by an AI agent (YAML frontmatter: `name`, `description`, `license`, `metadata`) or used as a human playbook. All seven follow the **Agent Skills open standard** (agentskills.io): folder-matched name, trigger-rich description, <500-line body, numbered steps, Gotchas, validation loop, deep-reference map back into `docs/`.
+Each directory holds one `SKILL.md` designed to be loaded directly by an AI agent (YAML frontmatter: `name`, `description`, `license`, `metadata`) or used as a human playbook. All seven follow the **Agent Skills open standard** (agentskills.io): folder-matched name, trigger-rich description, <500-line body, numbered steps, Gotchas, validation loop, a **Resources** section of canonical external links, and a deep-reference map back into `docs/`.
+
+**v2.1 deepening (round 2):** frontend testing layers + OWASP 2025 security pass · Flutter vs React Native stack decision · UX-writing/microcopy pass · Lottie-vs-Rive-vs-code delivery formats · product-analytics instrumentation review · Figma Make/MCP AI workflow · context engineering + MCP production playbook.
 
 ## Index
 

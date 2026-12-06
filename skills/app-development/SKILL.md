@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "2.0"
+  version: "2.1"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -45,6 +45,21 @@ One high-value feature reads local → add outbox + push → add pull with curso
 
 ### Release
 Flag → canary → watch crash-free sessions (≥99.5%) + the north-star event → full exposure. Never 0→100.
+
+### Choosing a stack (Flutter vs React Native vs native)
+
+1. **Default for a React shop: React Native + Expo.** RN's New Architecture (JSI + Fabric + TurboModules, default since 0.74/0.76) removed the JSON bridge; Expo Router v4 + EAS Build/Update give file-based nav and **OTA JS updates without store review**. ~85–92% iOS/Android code share.
+2. **Flutter when UI is the product:** Impeller (default since 3.27) precompiles shaders — no first-frame jank. Benchmarks: cold start ~190–220 ms vs RN ~290–340 ms; complex animated lists 60 fps vs 52–58 fps; ~95–98% code share; official desktop/web from one codebase. Cost: Dart ramp, pub.dev plugins can lag Flutter releases, no true OTA.
+3. **Native (Swift/Kotlin)** for games, AR/VR, or deep OS-level features (Live Activities, Siri Shortcuts) where every millisecond and API surface matters.
+4. **Honest baseline:** for ~90% of apps (CRUD, forms, lists, navigation) both frameworks feel identical — choose on **team skills and hiring pool**, not benchmarks. Animation-heavy fintech charts and mid-range-Android cold start are where Flutter's gap becomes visible.
+5. Deep native SDK needs (payments, maps, video, BLE/HealthKit) → check RN's ecosystem first; strict pixel parity across platforms → Flutter.
+
+### Store submission & release gate
+
+- Feature-flag rollout with tested kill-switch; canary first; never 0→100.
+- Screenshots show the flow, not the device; privacy labels accurate; Accessibility Nutrition Labels only claim what *all common tasks* support.
+- Physical-device pass with Larger Text 200% + Reduce Motion + Reduce Transparency ON; tablet/foldable emulator pass (Android 16 ignores orientation locks ≥600 dp).
+- Verify per beta — shipped docs have contradicted behavior.
 
 ## Checklists
 
@@ -90,6 +105,15 @@ Flag → canary → watch crash-free sessions (≥99.5%) + the north-star event 
 - Pull sync must not overwrite rows with pending outbox entries — that's a conflict, not an update.
 - Save cursor in the same transaction as the data, or a crash skips/duplicates changes.
 - Android 16+ predictive back turns off if a callback grabs every back press.
+
+## Resources
+
+- Apple Human Interface Guidelines: https://developer.apple.com/design/human-interface-guidelines
+- Material 3 (Expressive): https://m3.material.io · Android 16 behavior changes: https://developer.android.com/about/versions/16/behavior-changes-16
+- Predictive back / edge-to-edge: https://developer.android.com/guide/topics/ui/navigation/predictive-back-gestures
+- Expo (Router, EAS Build/Update): https://docs.expo.dev · React Native New Architecture: https://react.dev/blog/2024/10/07/react-native-new-architecture
+- Flutter (Impeller, performance): https://docs.flutter.dev/perf · Dart: https://dart.dev
+- Offline-first patterns: Android guide https://developer.android.com/topic/architecture/data-layer/offline-first
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

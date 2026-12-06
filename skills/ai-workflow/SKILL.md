@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "2.0"
+  version: "2.1"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -50,6 +50,17 @@ Load the right skill → plan → smallest diff → verify (validator, not vibes
 ### Authoring a new skill
 Real completed task → extract steps that worked + your corrections (→ gotchas) + formats (→ templates) → write description first → number the steps → bundle a validator script → test both trigger directions → iterate on execution traces (if the agent reinvents the same logic each run, it belongs in `scripts/`).
 
+### Context engineering (what the model actually sees)
+
+Context is assembled **per node**, never one global prompt. Six layers: (1) system instructions, (2) short raw window of recent turns, (3) compact summary of older turns, (4) structured facts extracted from the conversation, (5) **filtered** retrieval (tenant, permission, freshness, source authority — policy docs beat random Notion pages), (6) **narrow tool catalog** — only tools valid for this step/role, read vs write labeled.
+
+- **Budget policy:** reserve instructions + output schema → tool schemas actually in use → fixed window for recent messages → fill the rest with ranked retrieval → drop lowest-value first. Also cap max model calls, tool calls, wall-clock, and spend per day — when hit, **stop cleanly** and ask a human or return a partial result with an explanation.
+- **MCP (spec 2026-07-28 — now stateless):** servers expose **Tools** (named ops: verb-object like `search_contacts`, one narrow responsibility, reads split from writes, behavioral-contract descriptions, **≤8 flat params** with enums/required fields, idempotency keys on writes, structured size-limited results), **Resources** (URI-addressable context), **Prompts** (user-facing workflows, not hidden instructions). Nested config dictionaries cause hallucinated keys — flatten.
+- **MCP security:** tool descriptions from untrusted servers are **free-text that lands in your context** (tool-poisoning class) — treat every server as untrusted; OAuth 2.1 with `mcp:tools:read` vs `execute` scopes; human approval for destructive actions (disable auto-approve in production); validate every payload server-side; note tool failures return JSON-RPC *success* with `isError: true` — observability that only watches JSON-RPC errors records failures as successes.
+- **Memory:** compaction summarizes but *omits* detail — keep logs/files for anything required later; structured note-writing (agent writes durable facts, re-reads on demand); sub-agents give deep work a clean window and return distilled results while the coordinator holds the plan.
+- **Retrieval:** hybrid — deterministic/keyword where structure exists, semantic only where it doesn't; re-rankers enforce the budget by *choosing*, not appending. Ship prompt/retrieval changes behind an **eval gate** like any API change (missing-doc, conflicting-policy, prompt-injection, overlong-history cases).
+- **Logging per model call:** run id + node, instruction version, retrieval source IDs, token counts by section, validation failures, approval events — without leaking secrets.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -95,6 +106,15 @@ Real completed task → extract steps that worked + your corrections (→ gotcha
 - Long specs get approved unread, like oversized PRs — split the feature.
 - Specs go stale after launch unless someone owns them — archive as historical or keep current on purpose.
 - Progressive disclosure only works if reference-file triggers are explicit conditional instructions.
+
+## Resources
+
+- Agent Skills open standard (spec + authoring best practices): https://agentskills.io/specification · https://agentskills.io/skill-creation/best-practices
+- MCP specification: https://modelcontextprotocol.io · MCP security considerations: https://modelcontextprotocol.io/specification/2025-06-18/basic/security
+- GitHub Spec Kit: https://github.com/github/spec-kit · Kiro (AWS, EARS specs): https://kiro.dev
+- Context engineering guide (Sourcegraph): https://sourcegraph.com/blog/context-engineering
+- Anthropic agent skills docs: https://docs.claude.com/en/docs/claude-code/skills (client-agnostic patterns)
+- Thoughtworks Technology Radar (Nov 2026, instruction bloat → hooks): https://www.thoughtworks.com/radar
 
 ## Deep reference
 

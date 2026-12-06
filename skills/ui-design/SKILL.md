@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "2.0"
+  version: "2.1"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -42,6 +42,16 @@ Distilled from the Liquid Glass Design Guide (fundamentals + components + conten
 
 ### Design review
 State matrix → squint-test hierarchy → APCA contrast → real strings/edge cases → motion + reduced-motion → handoff annotations.
+
+### UX writing pass (microcopy)
+
+1. **Voice chart first:** pick 3 axes and lock positions — Formality (formal↔casual), Reverence (reverent↔irreverent), Expertise (expert↔beginner). "Casual-but-respectful, beginner-friendly, mildly irreverent" is a brief; "friendly" is not. Voice is constant; tone flexes by context.
+2. **Tone matrix:** onboarding warm+specific → recoverable error honest+actionable → outage honest+transparent → success **restrained** ("Changes saved.", never "Amazing work!") → destructive explicit with **count + reversibility** ("Delete 3 items? You'll have 30 days to restore them") → paywall informational, never shaming.
+3. **Labels:** verb + noun ("Create account", "Download invoice (PDF, 120 KB)"); never Submit/OK/Click here/Continue-alone; the destructive-dialog test is *readable without the question* — "Keep editing / Discard changes" beats Yes/No. One word per action across the whole flow ("Continue" on step 2 ≠ "Next" on step 3 — synonyms read as different actions).
+4. **Errors (highest-stakes copy — read while frustrated):** what happened + how to fix, no blame, no jargon/codes/stack traces, avoid "we" (ambiguous who), inline next to the field (WCAG 3.3.1: red border alone fails — text required). Baymard: **31% of sites have no inline validation at all**; don't validate prematurely, remove the error the moment input is corrected, use positive validation.
+5. **Empty states by cause** (not one state): first-use = name the missing thing + setup action; filtered-out = "No orders match these filters" (not "No orders yet" when orders exist); cleared-out = acknowledge the change; permission = plain language.
+6. **Loading:** name the operation + expected duration ("Generating report. Usually 20–40 seconds.") + Cancel. **Deletion test:** remove the line — if meaning, clarity, safety, or tone don't get worse, keep it removed.
+7. **Systemic signal:** when the same error fires for a large share of users, the copy is not the problem — redesign the interaction (a date picker that makes bad input impossible beats any "Invalid date format").
 
 ## Checklists
 
@@ -87,6 +97,16 @@ State matrix → squint-test hierarchy → APCA contrast → real strings/edge c
 - Style queries check ancestors' custom properties — register with `@property` for predictable resolution.
 - Figma variables ≠ full DTCG: composites (typography/shadow) have no variable type; an agent reading the Figma file sees a narrower slice than one reading the JSON.
 - Renaming a prop is a breaking change to whatever calls it — version like a public SDK.
+
+## Resources
+
+- NN/g UX writing FAQs (voice/tone, AI limits): https://www.nngroup.com/articles/ux-writing-faqs/
+- NN/g error-message guidelines: https://www.nngroup.com/articles/error-message-guidelines/
+- Apple HIG Writing: https://developer.apple.com/design/human-interface-guidelines/writing
+- GOV.UK content design system (plain-English errors): https://design-system.service.gov.uk/
+- Baymard inline-validation research: https://baymard.com/blog/inline-validation
+- WCAG 3.3.1 Error Identification: https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html
+- W3C Design Tokens (DTCG): https://www.w3.org/community/design-tokens/ · Style Dictionary: https://styledictionary.com
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

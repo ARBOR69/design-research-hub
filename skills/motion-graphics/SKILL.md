@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "2.0"
+  version: "2.1"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -46,6 +46,16 @@ Distilled from the Liquid Glass corpus + dedicated easing/motion research (2026)
 
 ### Web motion decision
 Scroll-linked decorative? → CSS `view()/scroll()` first (progressive enhancement — Safari 26+ / Chrome 115+ / Firefox 159+; guard older). Needs pin/callback/scrub/sequence? → GSAP, lazy-loaded. Morph between routes? → View Transitions. Then verify on a mid-tier phone with LoAF clean.
+
+### Choosing a delivery format (Lottie vs Rive vs code)
+
+Ask one question: **does the animation need to know something the designer didn't know at export time?**
+
+- **No** (onboarding illustration, empty state, marketing loop, splash) → **Lottie**, every time. Prefer **`.lottie` (dotLottie)**: ZIP container, **50–80% smaller** than `.json`, multi-animation containers with shared assets, theming/slots. Use `@lottiefiles/dotlottie-react` — the old `react-lottie-player` is **deprecated**. dotlottie-web now renders on **GPU (WebGL/WebGPU via ThorVG)** — feature-detect WebGPU, fall back to WebGL, software last; dynamic-import the WASM out of the main chunk.
+- **Yes** (pointer-follow, interruptible, data-driven counts, error states) → a format that stores **rules**: **Rive** state machines (~140–200 KB WASM, 118 fps at 50 instances vs Lottie's 42), or code (CSS/GSAP). A Lottie "interactive" held together by 150–400 lines of frame-range glue is the signal to switch.
+- **CSS/SVG** for anything compositor-friendly: 0 KB, 120 fps at 50 instances, native a11y — Lottie's SVG renderer interpolates paths on the CPU; 20+ instances cause GC pauses.
+
+**Lottie authoring rules:** semantic layer names (`astronaut-body`, not `Shape 12` — unreadable JSON kills color theming); 30 fps for UI, trim empty head/tail frames; composition ≈ final screen size; run the **Feature Checker** before export (3D layers, standalone Gaussian blur, some blend modes, external-dependency expressions don't survive); optimize `.json` → `.lottie` (20–40% extra win); `useSubFrames={false}` when a 30 fps animation runs on a 60 Hz screen.
 
 ## Checklists
 
@@ -90,6 +100,16 @@ Scroll-linked decorative? → CSS `view()/scroll()` first (progressive enhanceme
 - A strange bump in a curve is usually spatial interpolation looping — check path handles or set spatial interpolation to linear.
 - `animation` shorthand wipes `animation-timeline` — declare it after the shorthand.
 - View timelines can't pin, snap, or fire callbacks — that's still ScrollTrigger territory.
+
+## Resources
+
+- LottieFiles (Feature Checker, dotLottie): https://lottiefiles.com · dotLottie players: https://lottiefiles.github.io/dotlottie-web/
+- Rive (state machines): https://rive.app
+- GSAP (free since 2025, ScrollTrigger): https://gsap.com/docs/v3/ · GreenSock license: https://gsap.com/licensing/
+- Web Animations API: https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API
+- Scroll-driven animations spec: https://drafts.csswg.org/scroll-animations/ · View Transitions: https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API
+- caniuse WebGPU: https://caniuse.com/webgpu · LoAF: https://developer.chrome.com/docs/devtools/performance/long-animations
+- Adobe AE animation basics: https://helpx.adobe.com/after-effects/using/animation-basics.html
 
 ## Deep reference
 

@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "2.0"
+  version: "2.1"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -42,6 +42,25 @@ Search Console (which URL group) → PageSpeed Insights field section (why, read
 
 ### Reviewing a PR
 Budget check → a11y pass (keyboard, SR, zoom 200%) → state-in-URL check → error/empty/loading states → form failure paths → analytics fire once → no raw values where tokens belong.
+
+### Testing strategy (layer by risk)
+
+1. **Unit** (Vitest): pure logic, transforms, validation — milliseconds, no DOM. **Component**: Testing Library in a *real browser* (Vitest browser mode / Playwright CT) — jsdom isn't a rendering engine. **E2E** (Playwright): 3–5 critical journeys only, against a **production build**, never the dev server.
+2. Query by **role + name** (`getByRole('button', { name: /save/i })`), `userEvent` not `fireEvent` (models pointer/focus/disabled sequences), never `setTimeout` — `waitFor`/web-first assertions retry until true.
+3. **MSW at the network boundary** — one handler set reused across Vitest, browser mode, Playwright, and the dev server. Mock the *service*, not your data-fetch hook; the cases that matter are 500 / empty / slow.
+4. Wire two listeners into every E2E fixture: **hydration-mismatch warnings** and **`securitypolicyviolation` (CSP)** — they catch silent regressions units structurally cannot (Server Component streaming throws, serialization across the boundary).
+5. **Flake = bug.** Measure fail-then-pass-without-change rate over 100 CI runs; anything above a few % means people re-run red builds instead of reading them. Quarantine has an owner + repair plan; find the 5 tests causing most flake — fix or delete. A trusted small suite beats a large distrusted one. **No coverage-% gates** — they reliably produce tests that execute code and assert nothing.
+6. **Server Components:** push data access/authz/shape-transformation into plain async functions and unit-test those; a small **serialization test** at the boundary catches accidental `Date`/`Map`/function props; cover composed pages with Playwright.
+7. A11y cuts across every stage: `eslint-plugin-jsx-a11y` at lint → axe at component → `@axe-core/playwright` at E2E → Lighthouse/Pa11y on preview. Role-based queries reveal missing names; they do **not** replace keyboard/AT checks.
+
+### Security pass (OWASP Top 10:2025)
+
+- **A01 Broken Access Control** (#1, now includes SSRF): deny-by-default, authorize at the data layer (row-level security), re-verify ownership inside every server action/mutation; allowlist outbound hosts and block private IP ranges.
+- **A02 Misconfiguration** (found in 100% of tested apps): ship headers via middleware — **CSP nonce + `strict-dynamic`** (roll out `report-only` first; move inline handlers to `addEventListener`), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, frame-ancestors. Every third-party tag is configuration someone must govern.
+- **A03 Supply Chain** (fastest-growing category): committed lockfile, pinned deps, `npm audit` + dependency scanner gating merges; CI tokens are production credentials.
+- **A05 Injection** (XSS lives here): parameterized queries only, schema-validate every boundary (Zod/Valibot), context-aware output encoding, **Trusted Types** for DOM sinks, DOMPurify (never regex) for accepted rich text, HttpOnly session cookies.
+- **CSRF** (now under A01): framework token first (`{% csrf_token %}` etc.), **HMAC-signed** double-submit for stateless APIs (plain double-submit proves nothing about *session*), SameSite=Lax as depth not sole control, reject `Sec-Fetch-Site: cross-site` on state-changing endpoints.
+- **A10 Exceptional Conditions** (new): fail closed, generic client message, detail logged server-side — stack traces never reach the user.
 
 ## Checklists
 
@@ -88,6 +107,15 @@ Budget check → a11y pass (keyboard, SR, zoom 200%) → state-in-URL check → 
 - Green Lighthouse + poor field INP: Lighthouse never clicks; profile real interactions via RUM.
 - Good load CLS + poor field CLS: shifts come *after* load (infinite scroll, late ads) — CrUX watches the whole lifecycle.
 - Container style queries check an *ancestor's* custom property (inherits down, not up) — wrap so the holder is above the styled subtree.
+
+## Resources
+
+- Core Web Vitals (field vs lab, p75): https://web.dev/articles/vitals · CrUX: https://developer.chrome.com/docs/crux
+- Baseline feature status: https://web.dev/baseline · caniuse: https://caniuse.com
+- CSS specs: container queries · `@scope` · anchor positioning — MDN Web Docs: https://developer.mozilla.org/en-US/docs/Web/CSS
+- Testing: Testing Library principles https://testing-library.com/docs/guiding-principles · Playwright https://playwright.dev · Vitest browser mode https://vitest.dev/guide/browser · MSW https://mswjs.io
+- Security: OWASP Top 10:2025 https://top10.owasp.org/2025/ · Trusted Types https://developer.mozilla.org/en-US/docs/Web/Security/Trusted_Types · CSP https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+- A11y: WCAG 2.2 https://www.w3.org/TR/WCAG22/ · axe-core https://github.com/dequelabs/axe-core
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "2.0"
+  version: "2.1"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -41,6 +41,15 @@ Task-based prototype tests (Maze/Lyssna-style) for click paths, misclicks, compl
 
 ### Experiment
 Hypothesis (falsifiable) → primary metric + guardrails → power analysis → randomize → run to plan (no peeking) → dot-and-whisker readout → ship / iterate / kill with a written decision either way.
+
+### Product analytics & instrumentation review
+
+1. **One North Star** that measures *value received*, not activity — it must be able to **fall** (total signups can only rise = vanity in a crown), move week-over-week, and be hard to game. Not DAU, not revenue (those are outputs). Decompose into **3–5 input metrics** (the levers) + 3–5 **guardrails/counter-metrics**. Metric tree: NS → inputs → drivers (3–5 each).
+2. **Event taxonomy decides whether any chart is honest.** `entity_action` past-tense fixed strings — *never* dynamically generated names (interpolating a user ID into an event name creates an unbounded namespace). One convention everywhere (`checkout_completed`, not `SignUp`/`sign_up`/`user_signed_up`). **Detail lives in properties, not names** — one `purchase_completed` with amount/currency/item beats twenty purchase events. Sizing: **10–200 event types, ≤20 properties each** (Amplitude guidance). Every event carries the five standard attrs: user_id, account_id, timestamp, session_id, platform.
+3. **Capture model:** autocapture for baseline + hand-instrument the **10–20 core KPIs server-side**; different names for client vs backend events (PostHog) to avoid double-counting; `identify()` at first load *and* after login — skip either and users fragment.
+4. **Intent events** capture attempts (`share_attempted` with `success:false`) — attempt→completion gaps run **15–40%** and are invisible if you only track success. **TTFV/activation event**: atomic, leadership-defined (not engineer's judgment), carries `days_since_signup`, last step of the activation funnel.
+5. **Living tracking plan / event registry:** name, description, entity+action, schema, owner, added date. Audit quarterly: pull 30-day inventory (events fired ≥10×), flag PII in properties, naming drift, duplicates, undocumented events, and gaps — remediation backlog with owners.
+6. **Funnel drop playbook:** decompose *which step* → segment *who* → cross-check *is it a new cohort* → test hypotheses, don't guess. Largest single drop = where to focus first.
 
 ## Checklists
 
@@ -85,6 +94,16 @@ Hypothesis (falsifiable) → primary metric + guardrails → power analysis → 
 - Field vs lab: your fast dev machine lies; test on mid-tier devices and networks.
 - Panel overlap: B2B participants sit on multiple marketplaces — dedupe across studies.
 - Free tiers exist at every layer (Maze, Lyssna, Dovetail, Great Question) — prototype the *workflow* before paying.
+
+## Resources
+
+- NN/g research methods & articles: https://www.nngroup.com/articles/
+- Baymard Institute (ecommerce UX benchmarks): https://baymard.com/blog
+- Amplitude (taxonomy sizing, North Star): https://amplitude.com/blog · PostHog docs: https://posthog.com/docs
+- Mixpanel product analytics: https://mixpanel.com/blog/ · Segment spec: https://segment.com/docs/
+- HEART framework (Google): https://services.google.com/fh/files/misc/hea_rit_paper.pdf
+- SUS (Usability Scale): https://measuringu.com/sus/ · System Usability Scale interpretation
+- WCAG 2.2 for research protocols: https://www.w3.org/TR/WCAG22/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
