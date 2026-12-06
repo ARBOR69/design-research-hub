@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "2.6"
+  version: "2.7"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -88,6 +88,14 @@ Curtis's three archetypes (2015, still the industry's map): **Solitary** (one te
 3. **Rituals:** council of 4–6 (design/eng/DS leads + 2–3 product reps), fixed schedule, ~10 min/proposal (3 context, 5 discussion, 2 decision), pre-reads 48 h ahead or defer · **weekly office hours** (no agenda — repeated questions = documentation gaps) · ADRs one page (Title/Context/Decision/Status/Consequences, Nygard) linked from component pages · release notes framed as value ("date picker that handles time zones" > "Added DatePicker") · contributions in performance reviews / % sprint capacity.
 4. **Measure flow, not output:** decision velocity (slow governance breeds workarounds) · contribution lead time per lane · proposal response rate · **adoption at component level**: usage breadth vs **coverage depth** (a team may use your Button everywhere and build everything else custom — 70–80% system coverage per screen is healthy; 20–30% custom is expected) · Figma library analytics (insertions/**detach rate** by team) · quality-compliance % through gates · breaking-change frequency (too many = bad API design; zero = not evolving) · team satisfaction pulse (declines *before* adoption metrics do).
 
+### Dark-pattern compliance as a design review gate
+
+Regulators now read **interface design itself** as the evidence. California's statutory definition is the template in wide use: *"a user interface designed or manipulated with the substantial effect of subverting or impairing user autonomy, decision-making, or choice"* — and **consent obtained through a dark pattern is legally not consent** (void: everything done in reliance on it loses its basis; Delaware/NJ copy this, plus incorporate FTC practice by reference). GDPR enforcement runs through **Art. 5(1)(a) fairness**: pre-ticked boxes, accept buttons dwarfing reject, confirmshaming, multi-click reject flows = dark patterns even when transparently disclosed. Cumulative GDPR fines passed **€7.1 bn** (Jan 2026 survey).
+
+1. **The regulatory map (know which regime bites):** EU — DSA Art. 25 (platform interfaces; Recital 67 examples: re-prompting settled choices, **cancel harder than sign-up**, near-immutable defaults), UCPD (leading choices: brighter/larger "accept"), DMA Art. 5/13, AI Act Art. 5(1) (subliminal/manipulative), CRD Art. 16e (dark patterns in **distance financial contracts from Jun 19, 2026**), pending **Digital Fairness Act** (deceptive + addictive design — check status before relying on it) · US — no federal statute; FTC Act §5 + ROSCA (hard-to-cancel subscriptions keep getting litigated even after the click-to-cancel rule was vacated *procedurally* — 8th Cir. 2025, re-ANPR Mar 2026), state laws (CA/CO/CT definitions), TX v. Hisense (one-click enroll vs multi-step opt-out) · AU — ACCC enforcement priority 2026-27: A$15M Emma Sleep (countdown timers, phantom strikethroughs), A$10M JustAnswer, eHarmony renewal pricing.
+2. **The design tests to run in review:** is cancel **materially easier** than sign-up? are accept/reject **symmetrical** (size, color, clicks — one-click accept + five-click reject fails)? any **pre-ticked** boxes or defaults that are "very difficult to change"? confirmshaming ("No, I hate saving money")? fake urgency/scarcity (lawful only when genuinely true — *the interface looks identical either way*)? hidden costs until checkout? repeated re-prompting of a settled choice? — intent is "not determinative but a factor": knowing and not remedying counts; deliberate ignorance counts against you.
+3. **Wire it into the pipeline:** add these as checklist items in the contribution/design review gate (they're review criteria, not after-the-fact legal audits) · audit **consent experiences as a regulator would** quarterly (symmetry, granularity, revocability) · for subscription flows keep the paywall-disclosure rules (app-development) *and* this symmetry test — both regimes apply simultaneously · keep evidence: when scarcity is real, document the stock data; the identical UI with no backing is the violation.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -146,6 +154,7 @@ Curtis's three archetypes (2015, still the industry's map): **Solitary** (one te
 - Vercel design-system template: https://vercel.com/templates/react/turborepo-design-system
 - Chromatic docs: https://www.chromatic.com/docs · Storybook test runner: https://storybook.js.org/docs/weekly/test-runner · axe-core: https://github.com/dequelabs/axe-core
 - Curtis, Contributions to Design Systems: https://eightshapes.com/nathan-curtis-contributions-to-design-systems/ · zeroheight Design Systems Report: https://zeroheight.com
+- FTC dark-pattern cases: https://www.ftc.gov · DSA Art. 25: https://eur-lex.europa.eu/eli/reg/2022/2065/oj · IAPP dark patterns overview: https://iapp.org
 
 ## Deep reference
 

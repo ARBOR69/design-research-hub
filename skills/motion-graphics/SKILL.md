@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "2.6"
+  version: "2.7"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -115,6 +115,15 @@ The skeleton's origin is Luke Wroblewski's 2013 "Avoid The Spinner" — and the 
 3. **The real argument for skeletons is structural, not psychological:** they reserve layout (CLS 0.1 target, p75) and bound the uncertainty ("the table is loading, here is where it will be") — Kahneman's loss aversion: an open-ended wait is a continuous loss; the skeleton converts it to a bounded one.
 4. **Skeletons only exist for post-initial content** (AJAX grids, filtered lists, infinite scroll, dynamic tabs, API panels) — server-rendered pages with content in HTML have no skeleton phase.
 
+### Entry/exit animations from `display: none` (@starting-style + allow-discrete)
+
+CSS transitions don't fire on a first style update or a `display: none → visible` change — dialogs/popovers/appended nodes just *appear*. Two Baseline-2024 features (Chrome 117 / Firefox 129 / Safari 17.5, ~91%) fix it; three states manage the lifecycle: **starting style** (entry frame only), **open style**, **closed style**.
+
+1. **The recipe (dialog example):** open state `dialog[open] { opacity: 1; translate: 0 0 }` · `@starting-style { dialog[open] { opacity: 0; translate: 0 -30% } }` (the "before open" frame — entry only; exit transitions back to the *default closed* style, never back to starting-style) · closed state with `transition: opacity .4s, translate .4s, display .4s allow-discrete, overlay .4s allow-discrete`. `allow-discrete` flips discrete values: **display goes none→visible at 0%, visible→none at 100%** (element stays on screen for the full exit) — without it, display flips instantly and the exit exists only on paper.
+2. **Order & structure rules:** `@starting-style` must come **after** the open-state rule (same specificity — placed before, it's silently ignored) · put `allow-discrete` **per-property in the shorthand** (`transition: …, display .4s allow-discrete`) or `transition-behavior` *after* the shorthand (before it = ignored) · `::backdrop` needs a **standalone** `@starting-style` block (nesting doesn't work for pseudo-elements) · MDN's cross-browser safety: declare the transition twice — once plain, once with allow-discrete.
+3. **The top-layer gap:** `overlay` (browser-set, unstyleable) tells the engine "don't remove from top layer until the transition ends" — **Chromium-only**; elsewhere the dialog vanishes from the top layer at close: backdrop disappears, page content paints over the fading panel (one-frame flicker, near-impossible to debug if unknown). Firefox display transitions still behind a pref (a re-declared `transition-behavior` support regression was noted Oct 2026) — Firefox exits may be instant while entries animate. **`@supports` can't detect the real behavior** (it returns true even where exits fail) — if the exit fade matters, plan `Element.animate()` while still open, *then* `hidePopover()`/`close()` (a CSS-class trigger proved unreliable on Esc in WebKit).
+4. **Progressive enhancement + a11y:** the plain (no-allow-discrete) transition already gives opacity/translate everywhere — discrete properties are the bonus · `prefers-reduced-motion: reduce` → `transition: none` on popover/dialog/backdrop **and** empty the `@starting-style` overrides so elements appear in final state.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -174,6 +183,7 @@ The skeleton's origin is Luke Wroblewski's 2013 "Avoid The Spinner" — and the 
 - easings.net (cubic-bezier gallery): https://easings.net
 - Chrome scrollytelling guide: https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/scrollytelling · MDN scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations
 - Wroblewski, Avoid The Spinner: https://www.lukew.com/ff/entry.asp?1928 · Viget skeleton experiment: https://www.viget.com/articles/a-bone-to-pick-with-skeleton-screens
+- web.dev Baseline entry animations: https://web.dev/blog/baseline-entry-animations · MDN @starting-style: https://developer.mozilla.org/en-US/docs/Web/CSS/@starting-style
 
 ## Deep reference
 

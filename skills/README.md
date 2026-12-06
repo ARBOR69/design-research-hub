@@ -16,6 +16,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v2.6 deepening (round 7):** INP & performance budgets (scheduler.yield, third-party facades, CI gates) · Flutter performance pass (Impeller era, isolates, image decode-at-size) · design-system governance (hybrid model, contribution lanes with SLAs) · form design & validation timing · loading states: skeleton vs spinner evidence · AI-moderated testing trust boundaries · multi-agent orchestration decision rules.
 
+**v2.7 deepening (round 8):** CSS anchor positioning + Popover API (Baseline 2026, library-replacement rules) · RN New Architecture migration (mandatory since 0.82, bridge gone at 0.85) · HIG 2026 Liquid Glass practice (worst-background contrast matrix, user controls as overrides) · entry/exit animations from display:none · research repositories (9% mature — owner, tags, one-click evidence) · dark-pattern compliance review gate (void consent, DSA/FTC/ACCC map) · LLM cost optimization (routing, caching ratios, distillation with evals).
+
 ## Index
 
 | Skill | Audience | One-line scope |

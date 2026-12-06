@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "2.6"
+  version: "2.7"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -103,6 +103,16 @@ AI moderation = **faster facilitation, not a replacement for researcher judgment
 3. **Synthesis trust rules:** AI **summarizes, does not verify** — a 40-transcript summary can be confident garbage (hallucinated theme from 3 ambiguous quotes → product brief) · demand **citation transparency**: every finding linked to source quotes + timestamps (table stakes in 2026; unlinked confident summaries = illusion of rigor) · **spot-check**: import your messiest real data, pull 20 findings, trace them to recordings · **read raw sessions, not just summaries** · watch false confidence (misread themes, one vocal participant overrepresented).
 4. **Benchmark AI properly (Nielsen's framework):** gold standard from **≥10 human UX experts + ≥20 test participants**; score finding validity, severity-prioritization accuracy, actionability, false-positive rate. AI personas show ~75–92% attitudinal/theme alignment in paired studies but **systematically underestimate cognitive load and frustration** — affective fidelity is the gap. Audit every AI touchpoint in your workflow: if output has no validation step, that's priority one.
 
+### Research repository (make findings reusable)
+
+One place to store, tag, search, share research so the org reuses it instead of re-running studies. **The habit matters more than the tool**: NN/g's survey found only **9% of repositories "mature and thriving," 11% stagnant/forgotten** — most had **no owner**.
+
+1. **Structure (three layers):** *Projects* (each study: raw data + synthesis) → *Insights* (discrete findings: "Users don't understand Save vs Publish") → *Evidence* (quotes, clips, survey rows — every insight **one click** from its source; a theme you can't trace to a quote won't survive stakeholder review — 91% of researchers already distrust unverified AI output).
+2. **Tag by decisions, not abstract taxonomy:** product area (onboarding, checkout), user type, method, theme — approved vocabulary defined upfront, **controlled** (free tagging breeds "onboarding"/"Onboarding"/"new user flow" as four tags), reviewed quarterly (retire unused, merge duplicates). Start with the questions people actually ask (pricing, churn).
+3. **Tool classes (verify current pricing):** *Dovetail* — category leader, deep tagging/enterprise taxonomy, import-only passive storage, per-seat (~$4.8k/yr platform + 5 users entry; AI credits) · *Condens/Marvin* — smaller teams, AI-assisted tagging, free tiers · *EnjoyHQ* — aggregating scattered feedback (tickets/surveys) · *Notion/Airtable* — DIY, zero research features but "10 well-tagged insights beats an elaborate setup nobody maintains" · *self-filling AI-interview platforms* — capture built in (verify claims). Selection criteria: search by keyword/segment/theme in seconds, AI suggestions **clickable to source**, integrations (Zoom→repo, repo→Jira/Slack/Figma), **free viewers** (non-researchers must read without a paid seat), privacy/access by project.
+4. **Operating rules:** give it a **named owner** · templates (research brief, interview notes, insight report with confidence level) · weekly digest in Slack (visibility without proactive checking) · make reading free and link findings where people already work · tag stakeholders directly on relevant insights · **quarterly review** · democratization reality check: 71% of non-researchers already do research — enable with guardrails, not prohibition.
+5. **Staleness defense:** import-only repos rot when the feeder gets busy — pair with capture (auto-import from calls, connectors from Intercom/Zendesk/app-store reviews) or accept the decay explicitly.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -163,6 +173,7 @@ AI moderation = **faster facilitation, not a replacement for researcher judgment
 - NN/g card sorting: https://www.nngroup.com/articles/card-sorting/ · tree testing: https://www.nngroup.com/articles/tree-testing/
 - Diary study method (HCI): https://www.interaction-design.org/literature/article/diary-studies-quick-mix · NN/g longitudinal methods overview: https://www.nngroup.com/articles/
 - NN/g AI research tools review: https://www.nngroup.com/articles/ai-user-research-tools/ · Baymard Institute: https://baymard.com
+- NN/g research repositories: https://www.nngroup.com/articles/research-repositories/ · Dovetail: https://dovetail.com
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

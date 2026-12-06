@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "2.6"
+  version: "2.7"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -108,6 +108,15 @@ INP bands: **≤200 ms good · 200–500 needs improvement · >500 poor** (75th 
 3. **Budget as a CI gate:** explicit limits (total JS, image weight, third-party request count/KB, main-thread blocking) in `budgets.json` wired to Lighthouse CI — a PR that blows the budget **fails the build** like a test. Set budgets slightly tighter than today so the only direction is better. Audit report that buys action: script × owner × cost × proposed action + business risk if unchanged.
 4. **Guardrails:** keep script files <100 KB (evaluation long tasks), code-split routes/features, beacon on `visibilitychange` for unload interactions, measure every script as (main-thread ms × page views) ÷ business value — a 300 ms script on one landing page outranks a 90 ms global one only after that math.
 
+### CSS anchor positioning + Popover API (drop the positioning library?)
+
+**Anchor positioning hit Baseline (newly available) with Firefox 147, Jan 13 2026** — Chrome/Edge 125+, Safari 26, ~82% global coverage (Widely available ≈ July 2028). Popover API is Baseline since Jan 27, 2025. Together they replace Floating UI/Popper for most tethered UI — with zero JS, zero refs, no scroll listeners, no client component.
+
+1. **The parity line:** `anchor-name: --x` on trigger + `position-anchor`/`position-area: top` on panel = `placement: 'top'` · `justify-self: anchor-center` = centering · `position-try-fallbacks: flip-block, flip-inline, --custom` = flip() decision tree (browser tries each until it fits) · `position-try-order: most-height` = pick the roomiest · `anchor-size(width)` = JS width measurement (select-menu classic) · `popovertarget` gives **implicit anchor** from the opener (Chrome 133+/FF147/Safari 26) — skip the named refs entirely. Top-layer promotion, light dismiss, Escape, auto-exclusive open — all from the attribute (WCAG-relevant behaviors with no CSS-only equivalent).
+2. **Keep Floating UI when:** virtual elements (cursor-following context menus, text-selection toolbars, canvas/chart tooltips — no DOM node to name) · you're already on Radix/Headless UI/MUI (`@floating-ui/react` is mostly focus management/ARIA wiring — removing positioning saves nothing) · custom collision logic beyond declared fallbacks · aging browser fleet below the polyfill floor (`@oddbird/css-anchor-positioning`, ~8 KB but pre-1.0 and runtime-parses your CSS).
+3. **Gotchas:** anchor must be **visible** (`display: none` → panel binds nearest positioned ancestor) · shared `anchor-name` → binds the **last in source order** (a `.map()` tethers every popover to the final row — use `anchor-scope`) · `position-visibility: anchors-visible` hides the panel when you scroll the trigger away (stick to values all three engines agree on: `always`/`anchors-visible`/`no-overflow` — `anchors-valid` got renamed mid-flight in Safari 27) · `anchor()` isn't transitionable in Firefox · real ARIA menus (arrow-key navigation, `role="menu"`) still need JS — popover gives the panel, not the menu semantics.
+4. **Entry/exit pairing:** `@starting-style` + `transition-behavior: allow-discrete` (Baseline 2024, ~91%) for dialog/popover in/out — but `overlay` (keeps top-layer element alive through its exit fade) is **Chromium-only**; elsewhere exits cut short and `@supports` can't detect it — plan an `Element.animate()`-then-close fallback if the fade-out matters.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -168,6 +177,7 @@ INP bands: **≤200 ms good · 200–500 needs improvement · >500 poor** (75th 
 - WCAG 3.1.1/3.1.2 (language of page/parts): https://www.w3.org/WAI/WCAG22/Understanding/language-of-page
 - patterns.dev SSR: https://www.patterns.dev/react/server-side-rendering · React Server Components: https://react.dev/reference/rsc/server-components · Astro islands: https://docs.astro.build/en/concepts/islands/
 - web.dev INP: https://web.dev/articles/inp · LoAF: https://developer.chrome.com/docs/web-platform/long-animation-frames · Third Party Web: https://www.thirdpartyweb.today
+- CSS anchor positioning: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning · Popover API: https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/popover · entry/exit animations: https://developer.chrome.com/blog/entry-exit-animations
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "2.6"
+  version: "2.7"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -108,6 +108,15 @@ Budget: **16.6 ms/frame @60fps (8.3 ms @120Hz)** split across two parallel threa
 4. **Raster killers:** `saveLayer()` (offscreen buffer — hides behind `ShaderMask`/`ColorFilter`/overflow text) · avoid `Opacity` in animations (`AnimatedOpacity`/`FadeTransition`) · prefer `borderRadius` over clip in scrolling lists.
 5. **Ship size:** AAB (`flutter build appbundle`, 30–50% smaller delivery) · `--split-debug-info --obfuscate` (archive the symbols file for crash de-obfuscation!) · icon tree-shaking automatic (dynamic-by-name icons escape it) · deferred components/ODR for rarely-used features · `flutter build --analyze-size` → DevTools treemap. Web: `--wasm` (skwasm ~1.1 MB vs CanvasKit 1.5 MB, needs COOP/COEP for threaded render; iOS browsers excluded).
 
+### React Native New Architecture migration (mandatory era)
+
+Timeline: 0.74 bridgeless default → 0.76 stable → **0.82 (Oct 2025) runs only New Arch — no opt-out** (`newArchEnabled=false`/`RCT_NEW_ARCH_ENABLED=0` ignored) → **0.85 (Apr 2026) removed the Bridge from the codebase entirely** — legacy modules are broken without interop. Expo: SDK 54 last disable-able, SDK 55+ (RN 0.83+) all-in; ~83% of SDK 54 EAS projects were on New Arch by Jan 2026. Legacy frozen since Jun 2025 (no features/bugfixes; all new React/RN features land New-Arch-only).
+
+1. **What it is:** **Fabric** (C++ cross-platform renderer — immutable shadow tree, concurrent/interruptible renders, synchronous layout) · **JSI** (direct C++ object references — no JSON serialization, synchronous calls) · **TurboModules** (lazy-loaded, Codegen-typed native modules) · **Codegen** (TS/Flow spec → native interfaces, build-time not runtime).
+2. **Migration path (if ≤0.81):** upgrade to **0.81/Expo 54** (last version allowing legacy, with migration warnings) → enable New Arch, verify, ship to beta → upgrade to 0.82+ (no fallback). **Audit every native dependency first**: reactnative.directory New-Arch badge + `npx expo-doctor` (excludes via `reactNativeDirectoryCheck` when you know better) — third-party native views are the failure source. Migrate **module by module** (one-pass migrations make regressions unattributable); test both platforms simultaneously (silent-on-one-platform issues surface on the other); typical moderate app = **2–4 weeks**.
+3. **Behavior changes that bite:** `setNativeProps` **silently no-ops** (worst class — wrong, not crashing; use state-driven or Reanimated) · `onLayout` state updates are **batched** since 0.74 (unbatched code needs updater functions) · touch/gesture timing tightened (regression-test custom gesture logic) · Pressable stuck-input regressions on Android + event listeners outliving components in hidden Activities (manual cleanup) · interop layers keep old modules alive but lack custom Shadow Node/concurrent access — "for the foreseeable future," not permanent; migrate your own native code to get shared C++/sync calls/Codegen types.
+4. **Expectations discipline:** enabling New Arch may **not** immediately improve perf (your serialization may not have been the bottleneck) — the real wins are capabilities: measure in `useLayoutEffect` (measurement + state in one commit — kills tooltip jump), Suspense, Transitions, automatic batching. Hermes V1 (0.82+, opt-in flag): faster bundle load/TTI/bytecode caching — gather production signal before defaulting.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -172,6 +181,7 @@ Budget: **16.6 ms/frame @60fps (8.3 ms @120Hz)** split across two parallel threa
 - RevenueCat (paywall analytics): https://www.revenuecat.com
 - App Intents: https://developer.apple.com/documentation/appintents · WWDC26 App Schemas: https://developer.apple.com/videos/play/wwdc2026/240/
 - Flutter performance: https://docs.flutter.dev/perf/ui · DevTools: https://docs.flutter.dev/tools/devtools · Impeller: https://docs.flutter.dev/perf/impeller
+- React Native New Architecture: https://reactnative.dev/architecture/overview · Library compatibility: https://reactnative.directory · Expo New Arch: https://docs.expo.dev/versions/latest/expo/next/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

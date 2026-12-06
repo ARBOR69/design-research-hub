@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "2.6"
+  version: "2.7"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -110,6 +110,16 @@ The 2026 synthesis: **multi-agent wins when subtasks are read-heavy and parallel
 3. **Hard ceilings in code, not prompts:** max iterations 10 · max tool calls 20 · per-task token cap (~50k start) · **3–8 agents sweet spot** — over-decomposition (8–12 where 3–4 suffice) is 2026's most common architectural mistake (same quality, ~3× coordination overhead). Checkpointer = real infra (Postgres/Redis) so runs resume mid-flight.
 4. **Cognition's two principles (worth memorizing):** share **full agent traces**, not individual messages; **actions carry implicit decisions** — two subagents given the same request built inconsistent assets because hidden context diverged. Multi-agent pays when subtasks carry no implicit decisions; it collapses when they share hidden context — *which is most coding*. Enterprise default: **MCP + A2A inside, single agent face out**. Start where existing automation breaks (exception path), stabilize the single-agent step, add routing only when intake is heterogeneous enough to justify it.
 
+### LLM cost optimization (every change needs an eval)
+
+Reference ladder (mid-2026 pricing): routing 40–70% · caching 15–40% · compression 10–25% · semantic cache 20–50% · distillation 70–90% on target task — **run a 50–200 request eval set before and after every change; roll back if quality drops.** Output costs 5× input on every major price list; input spans 80–100× within a provider — right-sizing dominates everything else.
+
+1. **Right-size first:** most production traffic (classify, extract, route, format) doesn't need frontier. **Static routing** (fixed class→tier) → measure the gap → **dynamic routing** only where difficulty varies per request (RouteLLM: 95% of GPT-4 quality at >85% cost cut; FrugalGPT cascade — cheap first, score confidence, escalate: up to 98% savings, but scoring + tail latency + threshold tuning). Anti-pattern: "classifier not perfect" routing 90% to premium — tune the threshold aggressively, err cheap with fallback. Routing dimensions: complexity, output risk (irreversible/user-facing = expensive), latency SLA, tenant budget.
+2. **Prompt caching is structural, not a flag:** stable prefix (system prompt, tool schemas, few-shots) → variable content **at the end** (a timestamp near the top defeats it; model switch = cold cache). Reads **0.1×**, writes 1.25× (5 min) / 2× (1 h) — a 5-min cache pays back after one read. Watch **cached-input-ratio per system** (<60% on cache-friendly work = red flag; poorly-cached RAG pays 3–8×, agents 5–10×). Version system prompts separately from variable inputs.
+3. **Compression & caching tiers:** rolling summarization of old turns · semantic chunking (relevant passages, not whole docs) · tool-output truncation ("20 most relevant of 10,000") · **target task-success within 2% of uncompressed** (compression ratio and success move together on the dashboard) · exact-match + **semantic response cache** (embed query, GPTCache-style; conservative threshold ~0.75–0.85 cosine — false positives are the risk; 68.8% call reduction reported on repetitive workloads) · **Batch APIs: 50% off** both directions, 24 h window (nightly classification, bulk summaries, eval runs) — and they stack with cache discounts.
+4. **Distill when narrow + high-volume:** accumulate reviewed (input, output) pairs → fine-tune small model → eval on held-out golden set → route with frontier as OOD fallback. Pays for intent/entity/structured-output/style tasks; doesn't for open-ended reasoning. You now own retraining cadence — justify only if savings cover ops overhead. (OpenAI winding down self-serve fine-tuning as of Sep 2026 — check current options.)
+5. **Instrument:** cost-per-call, cached-input-ratio, task-success **per system**; cost-per-outcome budgeting at team level. Compression invalidates prior model-choice measurements — re-run substitution on post-compression traces; compaction/clearing breaks cache prefixes (clear_at_least so each clear is worth the broken cache).
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -172,6 +182,7 @@ The 2026 synthesis: **multi-agent wins when subtasks are read-heavy and parallel
 - GitHub: reviewing Copilot agent PRs: https://docs.github.com/en/copilot/concepts/ai-models/coding-agent · Pragmatic Engineer on code-review change: https://newsletter.pragmaticengineer.com/p/what-is-happening-with-code-reviews
 - AGENTS.md spec: https://agents.md · Claude Code memory docs: https://code.claude.com/docs/en/memory · Cursor rules: https://cursor.com/docs/context/rules
 - Anthropic multi-agent research system: https://www.anthropic.com/engineering/built-multi-agent-research-system · Why do multi-agent LLM systems fail?: https://arxiv.org/abs/2503.13657 · Cognition, Don't Build Multi-Agents: https://cognition.ai/blog/dont-build-multi-agents
+- Anthropic prompt caching: https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching · RouteLLM: https://github.com/lmsys/routerllm · FrugalGPT: https://arxiv.org/abs/2305.05176
 
 ## Deep reference
 

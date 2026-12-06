@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "2.6"
+  version: "2.7"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -98,6 +98,16 @@ The rule (NN/g): **never tell someone they are wrong before they have finished b
 4. **Submit button:** disable **on** submit with a visible reason (kills triple-submits); never disable *before* submit as a validation device (no reason given = field hunting). Prefer error summary at top (focusable, links to fields) + inline errors together.
 5. **Autofill & paste:** right `autocomplete` tokens (autofill users complete **71% vs 59%**, abandon 75% less) · autofill fires change but often not blur — validate already-populated fields on mount · normalize pasted formats (spaces/dashes), don't reject · permissive on non-critical international formats, vendor-validated for critical (address) · multi-step: validate the step on Next, remember state across steps. `autocomplete="off"` is ignored by browsers anyway — don't fight password managers. WCAG 2.2 anchors: 3.3.1/3.3.2/3.3.3, 1.3.5, 3.3.7, 3.3.8 (let password managers paste).
 
+### HIG 2026: Liquid Glass in practice (selective, readable, controllable)
+
+Apple's 2026 guidance hardens what WWDC25 introduced. Core stance: Liquid Glass is a **functional layer for controls and navigation floating above content** — "Don't use Liquid Glass in the content layer."
+
+1. **Where it goes:** tab bars, toolbars/nav bars, sidebars, sheets/popovers, FAB (sparingly), slider knobs (only while touched) — **not** lists, cards, cells, app backgrounds, photos/video (glass goes *over* media, not instead of it). Never **glass-on-glass** (stacking = clutter; overlay elements use fills/transparency/vibrancy so they read as part of the material). Avoid content↔glass intersections in steady state — reposition/scale content instead.
+2. **Regular vs Clear:** Regular = the default, adaptive, legible anywhere (glassEffect() uses it) · Clear = permanently translucent, **only** over media-rich content where a dimming layer won't hurt the content and the content above is bold/bright (35% dark dimming over bright media; localized dimming for small footprints). Never tint everything — tint = emphasis for primary actions only; when everything is tinted, nothing stands out (color belongs in the content layer).
+3. **Contrast discipline (2026's explicit advice):** test over the **worst background it will ever float over** (bright white photo, black body text scrolling under, saturated imagery, brand color) × **every state**: default, slider clear end, slider tinted end, Reduce Transparency, Increase Contrast, dark mode. Measure with Accessibility Inspector against WCAG AA (4.5:1 <17pt, 3:1 ≥17pt/bold) against the *lightest pixel after blur* on the brightest realistic content — not the hero mockup. Use **regular** for real text; system label colors (never quaternary on thin materials); color on a primary button's *background*, not its label; glass must never carry affordance alone (shape + label read without the highlight).
+4. **User controls are overrides, not suggestions:** iOS 27's system transparency slider (ultraclear→fully tinted, Settings > Appearance), **Reduce Transparency** (backgrounds should be *opaque* — `accessibilityReduceTransparency` env), **Increase Contrast** (black/white elements + contrasting border), **Reduce Motion** (less intensity, no elastic) — treat these as states that *win* over your slider-position design. Standard system components adapt automatically; custom glass must handle all five+ states itself.
+5. **2026 platform additions:** better diffusion of busy content + darker edge + brighter speculars (existing apps get it without recompiling) · uniform toolbar when content scrolls under (scroll-edge effect APIs) · iPhone Duo foldable: size classes, safe areas, flexible layouts — no fixed widths/orientation assumptions · layered Icon Composer icons (let the system mask/blur/reflection — don't bake gloss) · generative-AI guidance: let users refine results, give feedback during creation, choose model type.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -161,6 +171,7 @@ The rule (NN/g): **never tell someone they are wrong before they have finished b
 - BreadcrumbList schema: https://schema.org/BreadcrumbList
 - Figma tokens guide: https://www.figma.com/resource-library/how-to-use-design-tokens-in-figma/ · DTCG spec: https://www.designtokens.org · Tokens Studio: https://tokens.studio
 - GOV.UK error message pattern: https://design-system.service.gov.uk/patterns/validation-errors/ · NN/g form design: https://www.nngroup.com/articles/forms-design-guidelines/
+- HIG Materials: https://developer.apple.com/design/human-interface-guidelines/materials · Adopting Liquid Glass: https://developer.apple.com/videos/play/wwdc2025/219/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
