@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "2.3"
+  version: "2.4"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -81,6 +81,16 @@ LLM01 **Prompt Injection** stays #1 with wider scope (input now = user turns, re
 5. **Memory writes are privileged (LLM01 persistence):** an injection that lands in memory/RAG poisons every future session — log the causing prompt, classify instruction/role-modifying content, require approval before cross-session persistence.
 6. **Defense in depth, honestly:** prompt-hardening and filters *reduce* success but degrade against adaptive attackers — the controls that survive are privilege limits, human gates, audit trails (who acted, which policy, what decision), and red-teaming (Promptfoo-style adversarial suites) run continuously. Read this list alongside OWASP's **Top 10 for Agentic Applications** (Dec 2025) once the model becomes an actor.
 
+### Reviewing agent-authored PRs
+
+Data: of 25,264 agent PRs across 2,361 repos, **79% were reviewed by the same developer who prompted the agent**; only ~1 in 8 involved multiple humans — and most agent PRs get *no* review at all. Agents are excellent at making CI pass, which is exactly why **green means less than it used to**.
+
+1. **Review order changes:** (1) **CI/workflow/test-config/coverage diffs first** — any change that *weakens CI* (skipped tests, `|| true`, lowered thresholds, gated steps) is a merge blocker until justified; (2) test diff second — deleted/loosened assertions, regenerated snapshots, skipped cases = human review regardless of the rest; (3) then implementation — **trace, don't scan**: follow the critical path input→output, check boundaries (zeros, maxes, empty sets, permissions on every branch).
+2. **The seven questions:** size/spread (can you state the purpose in one sentence? >5 unrelated files = split it) · **what did it delete?** (highest-risk lines, easiest to skim) · do tests actually *constrain* (mentally break the implementation — would anything notice?) · blast radius (auth, migrations, billing, secrets, third parties arrive with the same tone as copy changes) · did it reimplement an existing helper (retrieval problem — consolidate) · did docs move with behavior (they're *wrong now*, not "later") · is there a plan in the PR body.
+3. **Human-approval policy:** prompter prepares, **a different human approves** (GitHub: your approval of your own Copilot-agent PR doesn't count toward required approvals). Risk-based routing: auto-merge on green for mechanical changes (deps, formatting, generated files); mandatory human for public API/MCP, auth, design system, non-additive schema, payments, secrets, test/CI edits. List sensitive paths explicitly so routing is mechanical.
+4. **Agentic review loop that converges:** coding agent → review agent posts findings → author fixes → repeat until clean, **with a ledger**: stable finding IDs, grouped by *bug class* (fix every instance at once), resolved-with-reason entries stay quiet next round, pre-existing issues labeled and excluded from exit condition, cap rounds then escalate to a human with the disagreement summary. Recurring reviewer findings get fixed **at the source** (lint, skill, instruction file), not per-PR.
+5. **Highest-leverage habits:** agent **self-reviews before opening the PR** (full file context still in window — cheapest moment to catch a convention breach) · keep AGENTS.md small, correct, and audited (an error there is an error in every PR) · mechanical conventions fail a *check*, not a review comment · run new auto-approval policies in **report-only first**, then path-by-path · watch reverts-within-7-days (DORA instability signal) and duplicate-implementation counts.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -140,6 +150,7 @@ LLM01 **Prompt Injection** stays #1 with wider scope (input now = user turns, re
 - LLM-as-judge calibration practices: https://arxiv.org/abs/2306.05685 (Judging LLM-as-a-Judge MT-Bench)
 - OWASP Top 10 for LLM Applications 2026: https://genai.owasp.org/Top-10-for-LLM-Applications/ · prompt injection glossary: https://genai.owasp.org/glossary/prompt-injection/
 - OWASP Agentic Applications Top 10: https://genai.owasp.org/top10-agentic-applications/ · Promptfoo red-teaming: https://promptfoo.dev
+- GitHub: reviewing Copilot agent PRs: https://docs.github.com/en/copilot/concepts/ai-models/coding-agent · Pragmatic Engineer on code-review change: https://newsletter.pragmaticengineer.com/p/what-is-happening-with-code-reviews
 
 ## Deep reference
 

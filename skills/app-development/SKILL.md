@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "2.3"
+  version: "2.4"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -80,6 +80,14 @@ Context: WebAIM Screen Reader Survey #11 (2026) — **72.2% use VoiceOver on mob
 4. **Anti-flake rules:** assert on **testID/accessibility identifiers** (text locators break on first translation; adding the a11y id also helps screen-reader users) · condition-based waits, never `sleep()` · disable animations in test builds · per-test fixtures, no shared global account · **quarantine, don't delete** flaky tests — non-blocking job + time-in-quarantine tracked as tech debt.
 5. **CI stages:** PR → lint/static + unit + component + instrumented on one emulator + debug build · merge → full instrumented matrix + E2E vs staging + internal track/TestFlight · nightly → full device matrix, perf benchmarks, security scans. iOS simulators need macOS runners (costlier) — run E2E on PRs touching critical paths, not every PR.
 
+### Paywall & subscription engineering
+
+1. **Store baseline (2026):** StoreKit 2 is the iOS API (load `Product`, `purchase()`, entitlements from `Transaction`, server validation via App Store Server API — never client-side receipt trust; `SKPaymentQueue` = "no longer supported"). Play Billing Library **8+ required since Aug 31, 2026** (v9.1 adds Billing Choice APIs). Fees: Apple 30% / 15% (Small Business, year-one subs) / **EU IAP 26%, alt-pay 20%, link-out 15% since Oct 1, 2026** / US link-out 0% post-Epic injunction; Play subs 10% + 5% billing = 15%.
+2. **Disclosure rules both stores enforce:** name, duration, what's provided, **full localized renewal price as the most prominent price element** (per-week equivalence subordinate), trial length + end price, sign-in/restore, terms + privacy links, easy cancel path (Play requires an accessible cancellation route). Load prices **from the store, never hardcode** (Play: in-app price must match the billing sheet). Write required strings as real localized text, not images/webviews. Rejection triggers: paywall behind server flag without Notes-for-Review (2.3.1), premium screenshots without purchase note (2.3.2), false-premium pretenses (3.1.2(a)); **toggle paywalls rejected on iOS since Jan 2026**.
+3. **Paywall design:** hard (higher conversion, higher uninstall) vs soft (bigger freemium base, slower but higher-LTV conversion) — position at a **value-experienced moment**, never before the user has felt anything. **1–3 plans, one primary CTA** (decision paralysis past two choices); lead with annual, show total + monthly-equivalent together, one honest comparison only. Copy from **user's own words** (reviews, tickets, onboarding). Say what happens after the tap.
+4. **Instrument & test:** watch conversion, trial-to-paid, refund, **revenue per install** together (conversion alone can hide a worse business). Test one *meaningful* hypothesis (plan count, period emphasis, trial presence, trigger) — not button color; run a **full behavioral cycle** (weekly = 7 d, annual = 14 d refunds) before calling winners; segment organic vs paid. Benchmarks: 2–5% free→paid consumer, 10–20% B2B; annual discount 30–40% vs monthly; trial = shortest window to repeatable value.
+5. **Lifecycle:** server notifications (App Store Server Notifications v2 / Play RTDN) make billing state authoritative server-side; configure billing retry + grace periods and mirror entitlements; check status every launch; handle proration/crossgrades inside subscription groups; involuntary churn is a config problem, not a UX one.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -139,6 +147,9 @@ Context: WebAIM Screen Reader Survey #11 (2026) — **72.2% use VoiceOver on mob
 - BBC AT testing guide (minimum combinations): https://www.bbc.co.uk/accessibility/forproducts/guides/mobile-and-tablet/
 - Maestro: https://maestro.mobile.dev · Detox (Wix): https://wix.github.io/Detox/ · Firebase Test Lab: https://firebase.google.com/docs/test-lab
 - Appium: https://appium.io · XCUITest/Espresso native runners (platform docs)
+- StoreKit 2: https://developer.apple.com/documentation/storekit/in-app_purchase · App Store Review Guidelines 3.1: https://developer.apple.com/app-store/review/guidelines/
+- Play Billing Library: https://developer.android.com/google/play/billing · Play Subscriptions policy: https://play.google.com/about/monetization-ads/subscriptions/
+- RevenueCat (paywall analytics): https://www.revenuecat.com
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

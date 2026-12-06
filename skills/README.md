@@ -10,6 +10,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v2.3 deepening (round 4):** TanStack Query server-state patterns · Maestro/Detox E2E strategy · dark-theme palette build (halation, elevation ramp) · spring-physics motion vocabulary · A/B statistics rigor (peeking, O'Brien-Fleming, CUPED) · design-system documentation that ships · OWASP LLM Top 10:2026 agent security.
 
+**v2.4 deepening (round 5):** i18n pass (locale routing, plurals, RTL logical properties) · paywall & subscription engineering · navigation/IA pass (5–7 items, mega menus, scent) · 12 animation principles mapped to UI · card sort → tree test loop · Turborepo+Changesets releases · reviewing agent-authored PRs.
+
 ## Index
 
 | Skill | Audience | One-line scope |

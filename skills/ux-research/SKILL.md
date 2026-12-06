@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "2.3"
+  version: "2.4"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -76,6 +76,14 @@ Hypothesis (falsifiable) → primary metric + guardrails → power analysis → 
 5. **CUPED** (pre-experiment covariate): `Y' = Y − θ(X − X̄)` with X = same user's pre-period value; variance shrinks by **(1−ρ²)** — ρ=0.7 → ~51% less variance (halves required sample); ρ<0.3 → not worth it. New users/new metrics get nothing. **Commit to adjusted or unadjusted reporting before the test starts** (choosing after inflates false positives); fit θ pooled across arms.
 6. **Decision hygiene:** dot-and-whisker intervals not victory laps · no peeking-then-extending · report n and duration alongside effect · every experiment ends in a written ship/iterate/kill decision either way.
 
+### Card sort → tree test (IA validation loop)
+
+1. **Sequence is mandatory:** open card sort (learn how users *group and name*) → draft IA from their clusters **and their vocabulary** (that's your nav labels) → tree test the draft (findability) → iterate. Tree-testing before sorting tests a designer's assumption, and when it fails you can't tell labels from structure. Skip sorting only if a stable IA exists and the question is purely "can they find X here?"
+2. **Card sort specs:** open = 15–30 participants (Tullis & Wood: 20–30 ≈ hundreds); closed needs 30–50 for meaningful agreement (and only *after* labels are validated — jargon labels make agreement data garbage); **30–60 cards** (fatigue degrades sharply past 60–80 — run multiple smaller sorts instead); 15–45 min sessions. Outputs: **similarity matrix** (≥70% co-occurrence = strong association), **dendrogram** (cut-threshold judgement call), standardization grid for closed sorts.
+3. **Tree test specs:** text-only tree (no visual bias), 3–4 levels max, **5–10 tasks** written as goals in neutral language that doesn't echo category names, randomize order, run 5–7 days. **~50 participants** for quantitative confidence (20 for a directional first pass); metrics = **success rate, directness, first-click, time**. First click correlates 2–3× with task success (Bailey & Wolfson) — if 60% click the wrong branch first, that *label* is the bug.
+4. **Readout thresholds:** success 85%+ leave alone · 70–84% check the path map · 50–69% reorganize/relabel · <50% move the item branches entirely · directness target **75%+** (high success + low directness = users arriving, not confidently) · successful tasks within 2–3 min.
+5. **Keep it honest:** test the *current* structure first for a benchmark; tree scores always run lower than live-site performance (no visual cues) — compare deltas, not absolutes; re-test every 6–12 months or after big content adds to catch **structural drift**. Tools: Optimal Workshop (OptimalSort/Treejack), Lyssna, UXtweak, Maze/Useberry — verify current pricing.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -133,6 +141,7 @@ Hypothesis (falsifiable) → primary metric + guardrails → power analysis → 
 - Bain NPS method: https://www.netpromoter.com/know/ · Gartner CES origin: https://www.gartner.com/en/customer-service-support/insights/customer-effort-score
 - CUPED paper (Deng et al. 2013): https://exp-platform.com/Documents/2013-ExperimentsClickpaper.pdf · Kohavi's experimentation book: https://experimentationbook.com
 - Evan Miller's A/B tools: https://www.evanmiller.org/ab-testing · SRM checker: https://www.evanmiller.org/srm.html
+- NN/g card sorting: https://www.nngroup.com/articles/card-sorting/ · tree testing: https://www.nngroup.com/articles/tree-testing/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

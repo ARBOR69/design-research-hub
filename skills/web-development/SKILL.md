@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "2.3"
+  version: "2.4"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -80,6 +80,15 @@ Budget check → a11y pass (keyboard, SR, zoom 200%) → state-in-URL check → 
 5. **SSR:** fresh `QueryClient` **per request** (a module-global one leaks data across users) → prefetch → dehydrate into HTML → hydrate client. `isPending` (no data yet) ≠ `isFetching` (request running, incl. background).
 6. **Perf extras:** `select` for small derived slices · `placeholderData: keepPreviousData` for pagination · prefetch on intent (hover/route) with the *same key the destination uses* · `enabled: Boolean(id)` for dependent queries · measure with React DevTools Profiler before memoizing anything.
 
+### Internationalization (i18n) pass
+
+1. **App Router reality:** no built-in i18n config (that was Pages Router) — build with a dynamic `[lang]` segment, `proxy.ts` (renamed from middleware.ts in Next 16), `generateStaticParams` (prerenders **once per locale**), and `dynamicParams = false` to 404 unknown locales. Routing: sub-path (`localePrefix: 'as-needed'` keeps default clean) vs domain-level (stronger brand, more infra). Locale resolution order: path prefix → cookie (user's explicit choice **always wins**) → `Accept-Language` → default.
+2. **Libraries:** **next-intl v4** for App Router (server-fetched translations = zero client hydration for static text, typed keys, ICU message syntax) · **react-i18next** for the classic stack (HttpBackend + LanguageDetector: query → cookie → localStorage → navigator → `<html lang>`, first supported match wins).
+3. **Never hand-write plurals:** `Intl.PluralRules` / ICU `{count, plural, ...}` — English 2 forms, Chinese 1, **Arabic 6** (zero/one/two/few/many/other). Variable must be `count`. Format numbers/dates with `Intl.NumberFormat`/`DateTimeFormat` (en-IN groups 1,00,000 ≠ en-US 100,000 — qualify locales).
+4. **RTL:** `dir` from `i18n.dir()` on the `<html>` element at language change; replace physical CSS with **logical properties** (`margin-inline-start`, `inset-inline`, `text-align: start`) — flex/grid flip automatically; mirror directional icons.
+5. **hreflang alternates** in metadata (`alternates.languages`) for SEO; rich text with markup uses the `Trans` component, not `t()`.
+6. **QA in the target locale:** raw keys on screen = JSON never loaded (check network/namespace/key) · RTL padding clipping · fallback leaking — these pass default-locale QA every time; session-replay in target locales catches them.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -136,6 +145,8 @@ Budget check → a11y pass (keyboard, SR, zoom 200%) → state-in-URL check → 
 - A11y: WCAG 2.2 https://www.w3.org/TR/WCAG22/ · axe-core https://github.com/dequelabs/axe-core
 - React 19: https://react.dev/blog/2024/12/05/react-19 · Next.js App Router caching: https://nextjs.org/docs/app/getting-started/caching · RSC: https://react.dev/reference/rsc/server-components
 - TanStack Query docs: https://tanstack.com/query/latest · Query key guidance: https://tanstack.com/query/latest/docs/framework/react/guides/query-keys
+- next-intl: https://next-intl.dev · react-i18next: https://react.i18next.com · ICU message format: https://unicode-org.github.io/icu/userguide/format_parse/messages/
+- WCAG 3.1.1/3.1.2 (language of page/parts): https://www.w3.org/WAI/WCAG22/Understanding/language-of-page
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "2.3"
+  version: "2.4"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -62,6 +62,14 @@ Context: Figma's **State of the Designer 2026** (906 designers) — 72% now use 
 5. **Measure the docs:** repeat support questions per component (2 identical in a month = missing answer) · zero-result searches · forks/detaches (a team rebuilding = missing use case) · **time-to-first-correct-use** (new hire builds a form from docs alone; note where they stop) · repeated review comments → new do/don't pair. Fix the most-asked page first.
 6. **Bonus — agents read your docs:** a Storybook MCP server gave AI agents **12.8% better component usage, 2.76× faster, 27% fewer tokens** — the same docs that help humans make agents conformant.
 
+### Monorepo release pipeline (Turborepo + Changesets)
+
+1. **Stack:** pnpm workspaces (cleanest 2026 baseline) + **Turborepo** task graph (`tasks` key in 2.x, not `pipeline`; `dependsOn: ["^build"]` = deps build first; declare `outputs: ["dist/**"]` for caching) + **Changesets** for versioning (it writes files — not a build tool or CI system).
+2. **The workflow:** change lands → `pnpm changeset` (which packages, patch/minor/major, changelog line) → commit the `.changeset/*.md` **with the PR** so reviewers see release impact → merge → `changesets/action` opens/updates a **"Version Packages" PR** → merge that → action runs `changeset publish` → npm publish + git tags → `git push --follow-tags`.
+3. **Config gotchas:** `"access": "public"` (default `restricted` rejects scoped public packages with a confusing 401) · `"linked": [["@myds/*"]]` so a tokens bump auto-bumps dependent ui (else: ui@1.2.0 still declares old tokens@1.0.0) · `fixed` for lockstep groups · `updateInternalDependencies: "patch"` · version PR needs `pnpm install --no-frozen-lockfile` (version just changed package.jsons) · npm **Automation token** as `NPM_TOKEN` + repo Settings → Actions → read-write + "allow Actions to create PRs".
+4. **CI efficiency:** `fetch-depth: 0` (Turborepo diffs against origin/main) + `turbo run lint test build --filter="...[origin/main]"` (changed packages *and their dependents*) + remote cache via `TURBO_TOKEN`/`TURBO_TEAM` so untouched packages never rebuild.
+5. **Publishable packages:** `tsup` (ESM+CJS + .d.ts) with `"prepublishOnly": "pnpm build"`; dry-run `changeset publish --dry-run` first; private docs/config packages stay unpublished. Changeset bot warns on PRs missing a changeset.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -116,6 +124,8 @@ Context: Figma's **State of the Designer 2026** (906 designers) — 72% now use 
 - TypeScript discriminated unions: https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions
 - Storybook docs (Autodocs, writing docs): https://storybook.js.org/docs/writing-docs/autodocs · documenting a design system: https://storybook.js.org/blog/how-to-document-your-design-system-best-practices-tools/
 - Zeroheight: https://zeroheight.com · GOV.UK component feedback pattern: https://design-system.service.gov.uk/components/
+- Changesets: https://github.com/changesets/changesets · Turborepo: https://turborepo.com/docs · tsup: https://tsup.egoist.dev
+- Vercel design-system template: https://vercel.com/templates/react/turborepo-design-system
 
 ## Deep reference
 

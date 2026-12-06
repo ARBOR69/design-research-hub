@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "2.3"
+  version: "2.4"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -71,6 +71,15 @@ State matrix → squint-test hierarchy → APCA contrast → real strings/edge c
 5. **Check every pair at every elevation, per theme** — "passes in light" says nothing about dark. Text 4.5:1, large text/UI borders/focus rings 3:1, accents-as-text 4.5:1. Test the *real* surface (error color mostly sits on cards, not canvas). APCA treats light-on-dark differently from dark-on-light — use it alongside ratio. Distinguish secondary text by size/weight/place, not just dimming; underline links in running text (lighter link color alone loses separation).
 6. **Verify on OLED *and* LCD** with system Reduce Transparency/Increase Contrast on; NN/g: dark mode helps low light but **slows reading on long-form** — keep light as default for reading-heavy products.
 
+### Navigation & information architecture pass
+
+1. **Numbers that hold:** primary nav **5–7 items** (cognitive overload past 6–7; below 5 almost any pattern works, above 8 needs grouping/progressive disclosure) · depth: primary conversions ≤3 clicks from home, typical depth map 0→1→2→3 · dropdowns **max 2 tiers** (cascading sub-submenus = accidental closes and wrong picks) · mega-menu columns **6–8 items each**, cap ~30 visible, consistent column count, one featured slot · mobile bottom tabs **3–5** (sixth becomes a useless "More").
+2. **Simple dropdown vs mega menu:** simple for <30–40 pages, linear journeys, search-first, mobile-first (keyboard-accessible by default) · mega for 8–20+ top-level categories, simultaneous orientation, cross-category comparison. Group under bold subheadings — an unheadlined mega menu is a wall of links. Organize by **user tasks, not org chart or product taxonomy**.
+3. **Labels:** plain descriptive words beat branded cleverness every time ("Services", "Case Studies"); eliminate internal jargon; **scent trail** — every page offers clear next steps matching intent; when scent breaks (click "Enterprise", land on nothing about it) users backtrack or leave. Multiple paths to the same content; kill orphan pages; surface high-conversion buried pages into primary nav via analytics.
+4. **Interaction mechanics:** hover-intent 200–300 ms before open/close; close on **outside click + deliberate hover-out** (not mouse-leave alone); never cover the whole screen with an open mega menu; caret icon distinguishes links-from-submenu-openers; hover-only content needs focus/touch equivalents (`:focus-within`), Escape closes + returns focus, arrow keys navigate, `aria-expanded`.
+5. **Breadcrumbs:** for ≥3-level hierarchies, e-commerce, docs; above the h1; current crumb = last, **not a link**, `aria-current="page"`; `<nav aria-label="Breadcrumb">`; truncate middle on narrow viewports (root + last two); add BreadcrumbList JSON-LD (rich snippets replace raw URLs in SERPs).
+6. **Desktop hamburger is a failure mode:** ~39% slower task completion, discoverability roughly halved vs persistent nav — reserve drawers for occasional-use surfaces; desktop hamburger is never appropriate for high-engagement products.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -130,6 +139,8 @@ State matrix → squint-test hierarchy → APCA contrast → real strings/edge c
 - Inert/native dialog: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog
 - Material dark theme (15.8:1 rule, elevation): https://m2.material.io/design/color/dark-theme.html · Material 3 color roles: https://m3.material.io/styles/color
 - APCA (WCAG 3 contrast model): https://www.w3.org/TR/wcag-3-0/ · OKLCH: https://oklch.com
+- NN/g menu design checklist: https://www.nngroup.com/articles/menu-design/ · NN/g information architecture: https://www.nngroup.com/articles/information-architecture-principles/
+- BreadcrumbList schema: https://schema.org/BreadcrumbList
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

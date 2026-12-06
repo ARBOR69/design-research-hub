@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "2.3"
+  version: "2.4"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -78,6 +78,25 @@ Ask one question: **does the animation need to know something the designer didn'
 5. **What never animates:** width/height/padding/margin (layout thrash — use `scaleX/scaleY` or `layout`) · error/validation motion (makes failures feel unserious) · long-form body content (default = *appear*; animate what's around it) · laggy cursor followers (worse than none).
 6. Package weight reality: framer-motion ~106 KB min / ~34 KB gz — tree-shake via **LazyMotion + `m` component**; still a main-thread cost vs CSS (see runtime table above) — decorative-only motion belongs in CSS.
 
+### The 12 principles, mapped to UI
+
+Disney's Thomas & Johnston catalog — the heavy hitters for interfaces are **easing, timing, follow-through/overlap, anticipation**; keep *all* of them subtle (2–5% max on deformation) or it turns cartoonish.
+
+| Principle | Web implementation |
+|---|---|
+| Squash & stretch | Press `scale(0.97, 1.03)` → release; **volume constant** (Y −5% ⇒ X +5%) |
+| Anticipation | Micro-back-move before the action: dropdown shrinks 2–3% first; button dips 50–100 ms before springing — save for delete/heavy actions or it's a gimmick |
+| Staging | One primary animation at a time; backdrop fades → panel slides → control highlights; dim background during modal focus |
+| Straight-ahead vs pose-to-pose | UI is pose-to-pose by nature (we define states, browser fills frames) — CSS keyframes for repeatable, JS/physics for organic |
+| Follow-through / overlap | Children settle *after* the parent stops: `animation-delay` decreasing stagger 30–60 ms; kills the robotic lockstep |
+| Slow-in/slow-out | Never linear for UI: enter `cubic-bezier(0,0,.2,1)`, exit `cubic-bezier(.4,0,1,1)`, standard `(.4,0,.2,1)` |
+| Arcs | Real motion curves — `offset-path` or combined X/Y with different easings instead of ruler-straight translates |
+| Secondary action | Supports, never competes: shadow grows on hover, icon rotates while button scales, quiet toggle click |
+| Timing | Micro 100–200 ms · transitions 200–400 ms · sequences 400–700 ms — same action = same duration everywhere |
+| Exaggeration | Noticeable, not jarring: hover scale 1.05–1.01, error shake 10–20 px (nobody misses it) |
+| Solid drawing (solid design) | Consistent `transform-origin`, `perspective` for 3D, transforms that don't contradict |
+| Appeal | Purposeful motion at 60 fps; custom easing as personality; clarity > cuteness |
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -133,6 +152,8 @@ Ask one question: **does the animation need to know something the designer didn'
 - Adobe AE animation basics: https://helpx.adobe.com/after-effects/using/animation-basics.html
 - View Transitions (MDN): https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API · `@view-transition`: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@view-transition · Baseline: https://web.dev/baseline
 - Motion (formerly Framer Motion): https://motion.dev/docs · springs reference: https://motion.dev/docs/react/spring
+- The 12 principles (Thomas & Johnston, *The Illusion of Life*) · web mappings: https://github.com/dylantarre/animation-principles
+- easings.net (cubic-bezier gallery): https://easings.net
 
 ## Deep reference
 
