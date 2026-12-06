@@ -1,0 +1,23 @@
+Copyright (c) 2026 Design Research Hub Contributors.
+All rights reserved.
+
+This repository contains:
+
+1. ORIGINAL WORKS — the structure, house-style synthesis, skill files
+   (skills/**), REPORT.md, and README.md. Licensed under the MIT License
+   (see LICENSE).
+
+2. COMPILED RESEARCH DOCUMENTATION — docs/liquid-glass-design-guide.md and
+   docs/dynamic-island-deep-research.md. These compile and paraphrase
+   findings from publicly available web sources, each cited in the Source
+   Index of the respective file. The compilation is offered under the same
+   MIT terms, with the attribution note in LICENSE requiring that inline
+   source citations be retained when excerpts are redistributed. Third-party
+   sources remain the property of their authors and are not relicensed here.
+
+3. TRADEMARKS — product and company names mentioned in the documentation
+   (Apple, Figma, Stripe, etc.) are trademarks of their respective owners
+   and are referenced descriptively for editorial purposes only. No
+   affiliation with or endorsement by those companies is implied.
+
+First published 2026-12-03.
