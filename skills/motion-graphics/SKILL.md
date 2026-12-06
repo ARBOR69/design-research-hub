@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.25"
+  version: "3.26"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -366,6 +366,14 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 2. **The long-task diet (animation's real perf work):** **any JS task >50 ms blocks the main thread and degrades INP** — break it up (`requestIdleCallback`, `setTimeout(0)`, **`scheduler.yield()`**) · yield **only right after a callback that updated the UI** (render logic runs sooner — nuanced > indiscriminate, but indiscriminate beats nothing) · **less JS = fewer long tasks**: route code-splitting, lazy non-visible components, tree-shaking · **debounce/throttle expensive scroll/resize/input handlers** (visual update can wait one animation frame) · **web workers for heavy computation** (JSON parse, image processing) · **layout thrashing**: update styles then read them in the same task → forced synchronous layout — batch reads/writes.
 3. **The tie-backs:** animation sections already rule transform/opacity (paint-phase) — INP adds the **input-side**: a smooth compositor animation still reads terrible if event handlers run 200 ms tasks · DevTools Performance flame chart = which tasks and why (test **while the page loads** — main thread busiest then) · field RUM context (which interaction, when) beats lab guesses · micro-interaction timing table (100 ms feedback) is the *user-visible* budget INP protects — if INP is 800 ms, no easing curve saves the feel · budgets section: TBT is the lab proxy; INP is the field truth.
 
+### Transitions vs keyframes (state change vs orchestration)
+
+**The modern rule: transitions are for state changes; keyframes are for orchestration.** A transition needs **two computed values** (from/to) and an external trigger (:hover, :focus, class toggle, media query) — inherently **reversible and interruptible** (mouse out mid-flight runs back *from wherever it currently is*, zero extra work) · an **animation runs a @keyframes sequence with no trigger at all** (starts on apply/render) with powers transitions lack: **any number of intermediate steps**, `iteration-count` (loops), `direction` (alternate/reverse), `fill-mode` (persist first/last), `play-state` (pause/resume), **negative `delay` to start mid-sequence (staggered lists without JS)**.
+
+1. **The chooser:** **transition** = hover, focus, open, disabled, theme swap, accordion — any change with two endpoints (shorter, reversible; rebuilding a hover as keyframes needs two keyframe sets *and still snaps on mouse-out*) · **@keyframes** = spinners, skeleton shimmer, marquees, entrance effects, multi-stage reveals, attention pulses — no state change / >2 stages / must loop / must run on load · the mixed example: notification button = persistent `attention-pulse` keyframes **+** hover transition, with `animation-play-state: paused` on hover so the pulse doesn't fight the hover scale · **transition needs a prior value**: first render has none — initial appearances can't transition (the `@starting-style` + `transition-behavior: allow-discrete` pair fixes entry and `display:none` toggles; the underlying model still needs a change to react to) · removing an animation **snaps** to base rather than easing out (why animation-built hovers feel abrupt).
+2. **The performance floor (restated as chooser consequence):** animate **transform + opacity only** — GPU-composited, no layout/paint; everything else (`width/height/top/left/margin/padding/border-width/font-size`) forces **reflow every frame — 60 fps drops to 15** · move = `translate()` not `left`; resize = `scale()` not `width`; fade = `opacity` not `visibility/display` · **`transition: all` is a bad default** (catches unexpected properties, makes future changes accidentally animated — list properties explicitly) · layout-ish properties (e.g. `grid-template-rows: 0fr→1fr`) — test on a mid-tier phone before shipping (some now compositor-friendly, many not) · **`height: auto` can't interpolate** — use `grid-template-rows 0fr/1fr`, known max-height, or measure via ResizeObserver · **`display:none` blocks transitions** → `@starting-style` + `allow-discrete`, or toggle a state class · **`will-change` just before, remove after** (permanent = GPU memory + blurry subpixel text; never blanket-apply; profile first — if it already runs smoothly, will-change harms).
+3. **The guardrails:** reduced-motion global guard (durations→0.01ms, iteration 1, `scroll-behavior: auto`) **keeps completion events firing** (JS waiting on `transitionend` doesn't break) — vs targeted fades which stay (WCAG 2.3.3 baseline; large translations/parallax/scaling are the problematic kinds) · CSS custom properties make motion themeable — **register with `@property` to interpolate the property itself** · scroll-driven (`animation-timeline`) = separate recipe section · JS libraries only for what CSS can't express (complex sequencing, scrubbing, physics) — **CSS for micro animations is almost always better** (off main thread, no library) · each animation serves exactly one purpose: confirm, indicate state, or guide attention.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -454,6 +462,7 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 - peak-end rule: https://en.wikipedia.org/wiki/Peak-end_rule · react-rewards: https://github.com/davidhu2000/react-rewards
 - NN/g progress indicators: https://www.nngroup.com/articles/progress-indicators/ · skeleton vs spinner: https://www.nngroup.com/articles/skeleton-screens/
 - INP: https://web.dev/articles/inp · optimize INP: https://web.dev/articles/optimize-inp
+- MDN transitions: https://developer.mozilla.org/en-US/docs/Web/CSS/transition · keyframes: https://developer.mozilla.org/en-US/docs/Web/CSS/@keyframes
 
 ## Deep reference
 

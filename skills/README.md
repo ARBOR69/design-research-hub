@@ -74,6 +74,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.25 deepening (round 36):** dialog focus (five-rule contract, native showModal, nested edge cases) · scenePhase (three states, per-scene granularity, adaptor gaps) · tooltips (delay/skip-delay, 1.4.13 contract, never essentials) · animation & INP (three-phase pipeline, long-task diet, yield discipline) · usability test report (six sections, three-rater severity, clips over decks) · token naming (decision grammar, tier rules, glossary governance) · GenAI observability (span tree, spec churn, never span streams).
 
+**v3.26 deepening (round 37):** custom element lifecycle (define-time snapshot trap, parser realities, reflection loops) · Baseline Profile generation (GMD/aosp root, merge flags, automation trade) · responsive tables (four strategies, truncation rules, virtualization bounds) · transitions vs keyframes (reversibility model, chooser, will-change discipline) · journey mapping (brief, evidence anchors, friction→hypothesis→owner) · support model (office hours→stewards→self-service, federation) · structured output failures (refusal/truncation taxonomy, retry caps, three dashboards).
+
 ## Index
 
 | Skill | Audience | One-line scope |

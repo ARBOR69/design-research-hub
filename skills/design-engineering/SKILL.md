@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.25"
+  version: "3.26"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -345,6 +345,14 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 2. **The tiers (naming follows them):** **primitive** = value-based (`color.blue.600`) — **state and purpose never enter primitives** (`color.blue.hover` is wrong; mode never enters names — `color.text.primary-dark` is a second token pretending to be a mode) · **semantic/alias** = purpose-based (`color.text.secondary`, `color.background.action.hover`) — **where modes live** (dark mode points the same name at a different primitive; the scale stays put) · **component** = scoped (`button.primary.background.hover` → aliases semantic → aliases primitive: `button.primary.background` → `{color.background.action}` → `{color.blue.600}`) — optional, each one is another name to maintain; use **only when shared semantics aren't precise enough** (component looks different per mode where no global rule exists) · Curtis's four groups: **namespace** (system/theme/domain) × **object** (component/element/group) × **base** (category/concept/property) × **modifiers** (variant/state/scale/mode) — most teams use a subset.
 3. **Governance:** **agree a short glossary before naming hundreds**: per term document concept, naming segment (which grammar slot), definition + when appropriate, scale ordering · use **groups (dots) in source**; let the build hyphenate per platform · DTCG constraints: no `{ } .` in names, no leading `$` · **primitives name for what they are; semantics name for what they're for; components name for where they're bound** — violations cascade into the theming failures from the multi-brand section (appearance names are meaningless in dark mode; you can't define `--color-light-gray: #0f172a` in a dark theme without the name becoming actively wrong).
 
+### Support model (office hours → stewards → self-service)
+
+**The scaling law: training and office hours don't scale as the primary adoption model** — a central team cannot pair with every designer and engineer across dozens-to-hundreds of squads · **if adoption depends on white-glove support, the DS team becomes the bottleneck** · enablement must be **designed into the system**: a repeatable path **New Team → Competent User → Local Stewardship** with no continuous central intervention.
+
+1. **What the central team keeps:** decisions needing enterprise consistency — foundations, tokens, core components, **accessibility requirements**, contribution + documentation standards, release architecture, breaking changes · **domain/product teams decide the lower-risk stuff inside those boundaries without waiting** · major domains get **design + engineering stewards** who use the *same* checklist, acceptance criteria, a11y requirements, and doc standards as central · stewards review PRs/design changes **while the work is still cheap to correct**.
+2. **The mechanism stack:** **self-service onboarding tied to real delivery tasks** (not generic docs) · **domain stewards** (peer-to-peer, close to the work) · **templates, starter repos, CLI scaffolding that creates compliant implementations by default** · **automated checks** in CI/CD (tokens, a11y, component usage, VRT, unsupported overrides) · **contribution workflows embedded in PRs and delivery tooling** · before first sprint: external teams already have repos, libraries, contribution rules, docs, automated checks.
+3. **The white-glove channels (real case: Amazon Ads Storm):** **office hours** (twice weekly — technical topics, contribution process, design review; lowers first-contributor barrier) · **weekly DS crit** (open sessions, feedback *before* formal submissions — refine early, shared learning) · **dedicated Slack channel** · **intake form → tracked board** (standardized intake captures what reviewers need upfront: description, use case, team context, backend deps, documentation status; auto-creates tasks so nothing falls through) · contribution tiers light/medium/heavy (Nord/Zalando model) with **conversation-first intake** (refine before work begins → kick-off for medium/heavy → pairing → review → publish) · **the numbers a support model should move**: component usage 704→2,314 weekly insertions (+328%) after framework + office hours + crit + channel · library 6→22 components (267% of goal) · satisfaction 79→82% · **zeroheight 2026: only 7% of systems fully adopted across all teams; buy-in satisfaction 32%; adoption/awareness the leading challenge for the fifth consecutive year** — the support model is the response to that gap, and federation (stewards + self-service) is how it stops being a bottleneck.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -432,6 +440,7 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 - jscodeshift: https://github.com/facebook/jscodeshift · codemods at scale: https://stevekinney.com/courses/enterprise-ui/codemods-at-scale
 - Dev Mode: https://help.figma.com/hc/en-us/articles/15023202277399 · Code Connect: https://help.figma.com/hc/en-us/articles/24466784755735
 - Curtis naming: https://designsystems.com/naming-tokens-in-design-systems/ · DTCG: https://tr.designtokens.org/format/
+- Nord contributing: https://nordhealth.design/resources/contributing · Storm case: https://www.craigharkness.com/storm-design-system-contribution
 
 ## Deep reference
 

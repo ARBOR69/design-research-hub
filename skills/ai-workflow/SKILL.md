@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.25"
+  version: "3.26"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -370,6 +370,15 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 2. **Spec churn (the 2026 reality):** **every gen_ai.* convention is still "Development"** — names change between releases (`gen_ai.system`→`provider.name`, per-message events→attributes) · **June 2026: conventions moved to a dedicated repo** (`semantic-conventions-genai`, first standalone release Nov 2026 with breaking changes) — **most libraries still emit older names by default** to avoid breaking dashboards (opt-in `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`) · **pin your instrumentation package version and read its changelog on upgrades** · planned: token usage → **counters per token type** (better cost totals), new agent metrics (run duration, model/tool calls per run) — build dashboards on what your libraries emit, expect updates · **content (prompts/completions/tool args/results) is opt-in** — often contains personal data, off by default.
 3. **What NOT to do:** **never one span per token or stream chunk** (900-token answer = 900 spans → exporter queue backup, backend volume charges, unreadable traces) — streaming deltas don't belong in the span tree: **record TTFT as an attribute on the model span** and stop · head sampling = one env var, drops whole traces uniformly (fine at low volume) · **attach a score to the trace** that produced the answer (evals ↔ traces join) · cost accounting: usage attributes × price table per `request.model` — the cached-token subset matters for billing math · the OTel GenAI section from earlier rounds stands; this layer adds: span discipline, the repo-move churn, and the never-span-streams rule.
 
+### Structured output failures (refusals, drift, and the three dashboards)
+
+**Even with strict mode, schemas fail**: integer where regex-string was asked · enum drift · nested array flattened · **and the failures the schema *can't* express**: invoice total ≠ sum of lines, cited quote absent from source, diagnosis code nonexistent — OpenAI's own guidance: **"validate any business rules that the schema does not express."**
+
+1. **The failure taxonomy (handle each differently):** **refusal** — Anthropic `stop_reason: "refusal"` with **HTTP 200 (billed, body may not match schema)**; OpenAI refusal content item / `status: incomplete` — **check stop reason BEFORE parsing** (a JSON-first parser reports these as validation errors → pointless retries; **never retry a refusal with the same prompt** — log with request id) · **truncation** — `max_tokens`/`max_output_tokens` → route to review as truncated, nothing downstream; fix by **raising the limit or splitting input**, not repeating the call · **enum casing drift** — OpenAI strict enforces enums, **Claude treats them as suggestions** (a system emitted `"critical"` for months on GPT-4, then `"CRITICAL"` after swap) → normalize on the way out (`.transform(toLowerCase)`) or `refine` that fails loudly; **backend switch = change needing regression tests** (different backends allow different tokens) · **empty-but-valid** → semantic layer rejects · **invented required value** (no GST printed → field must be null; non-null fails grounding) · **unrelated document** → typed `is_invoice: false`, no fields used · nested schemas flatten → **one-shot example in the prompt showing exact nesting**.
+2. **Retry discipline:** feed **the validator's specific errors + original source** back ("try again" alone reproduces the same answer) · **cap at 2–3** (after that the model has dug in; **unbounded retry-until-valid is how a genuinely-missing field costs ten calls and still fabricates a value**) · second attempt fails → **review queue with both attempts logged** · transport errors (timeout/429/5xx) are a **separate layer** with backoff — don't mix with validation retries · Instructor's gotcha: library `max_retries` (validation) × SDK `max_retries` (HTTP) — don't multiply naively · **the tail is real**: every large-volume pipeline needs a destination for the rare exhaustion — dead-letter, human review, or safe default.
+3. **Schema-compile economics:** first request per schema adds grammar-compile latency; **compiled grammars cached ~24 h; changing schema structure invalidates** — a schema varying per request pays repeatedly → **prefer a small set of stable schemas** · 5,000-value enums → multi-MB regex, seconds of latency (from the extraction section — two-step or fuzzy post-processor).
+4. **The three dashboards (firefighting mode):** **per-endpoint validation-failure rate** · **retry-count distribution** · **schema-version distribution** — plus the transport-layer observability from the GenAI section · a rising failure rate after a model/backend change is visible here **before** users report it.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -461,6 +470,7 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 - structured outputs vs JSON mode: https://ai-tldr.dev/learn/llm-apis/streaming-structured-outputs/json-mode-vs-structured-outputs/
 - memory vs RAG: https://atlan.com/know/ai-memory-system-vs-rag/ · PoisonedRAG: https://www.usenix.org/conference/usenixsecurity25/presentation/
 - OTel GenAI: https://github.com/open-telemetry/semantic-conventions-genai · GenAI metrics: https://opentelemetry.io/docs/specs/semconv/gen-ai/
+- structured outputs production: https://cadence.withremote.ai/blog/structured-outputs-llm-production · repair loop: https://levystreet.com/engineering/structured-outputs-and-validation/
 
 ## Deep reference
 

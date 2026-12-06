@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.25"
+  version: "3.26"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -359,6 +359,14 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 2. **Starting focus (pick on purpose):** APG default = **first focusable element** · exceptions: dialog leading with semantic content (list/table) → focus a static element at the start carrying `tabindex="-1"` · **long dialog → focus the title** (don't land halfway down a scrolled panel) · destructive confirm → the **safest** button, not the destructive one · a correct manual trap wraps last→first and first→last on Tab/Shift+Tab (code pattern in source).
 3. **The edge cases that still bite:** **dynamically injected content** changes the focusable set mid-session · **nested dialogs** — each layer traps independently; closing the top restores focus **to its opener inside the layer beneath**, not the original page trigger · trigger deleted while dialog open → return focus to the **next logical place** (list/following row) · always a **visible close button** alongside Escape · trap doesn't violate 2.1.2 (focus *can* leave via Escape — that's the point) · 2.4.3 Focus Order (A) covers the transfer; 2.4.11 Focus Not Obscured (AA, WCAG 2.2) usually passes free because modals take focus · **non-blocking UI must not trap** — use `show()`/popover for tooltips/disclosures.
 
+### Custom element lifecycle (connected, observedAttributes, the snapshot trap)
+
+**The callbacks:** **`connectedCallback`** — every time added to the document (**spec recommends doing setup here, not the constructor**) · **`disconnectedCallback`** — removed · **`adoptedCallback`** — moved to a new document (only fires on document transfer, not DOM moves) · **`connectedMoveCallback`** — when defined, called *instead of* connected/disconnected on `Element.moveBefore()` moves (state-preserving moves; **moveBefore not yet Baseline — Safari missing**) · **`attributeChangedCallback(name, old, new)`** — only for names in **static `observedAttributes`**.
+
+1. **The snapshot trap (the one that silently breaks):** **lifecycle hooks and observedAttributes are read once at `customElements.define()`** — adding a hook or extending observedAttributes *after* registration is **silently ignored**; `attributeChangedCallback` never fires unless observedAttributes existed at define time · observedAttributes must be a static array (class field or static getter).
+2. **Parser realities:** on upgrade, **attributes may already be present** — read them in connectedCallback to sync initial state, never assume the element started empty · **children may still be missing** — the parser can yield mid-parse of long child lists; connectedCallback sometimes runs before all children attach → **one-shot init in connectedCallback, `slotchange` for direct children, attributeChangedCallback for attributes — and don't ignore subsequent slotchange/attributeChangedCallback calls**.
+3. **Discipline:** **observe only attributes whose change must re-render or side-effect** (observing everything = a callback on every mutation for nothing) · **reflection loops**: a setter that writes the attribute re-enters attributeChangedCallback — guard with `oldVal !== newVal` · reflection patterns: string attr = getter/setter over get/setAttribute; **boolean attr = `hasAttribute`/`toggleAttribute(…, !!on)` — present=true, absent=false, never the string "false"** · keep attributeChangedCallback cheap for no-output attributes · autonomous elements only for cross-browser reality (**Safari has no plans for `is`/customized built-ins**) · register with `customElements.define()`.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -448,6 +456,7 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 - useEffect: https://react.dev/reference/react/useEffect · You Might Not Need an Effect: https://react.dev/learn/you-might-not-need-an-effect
 - MDN :has(): https://developer.mozilla.org/en-US/docs/Web/CSS/:has · web.dev :has(): https://web.dev/articles/has
 - APG dialog: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ · MDN dialog: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
+- MDN custom elements: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements · modern-web-guidance: https://developer.chrome.com/docs/modern-web-guidance/guides/html/custom-elements
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

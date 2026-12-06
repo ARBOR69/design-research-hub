@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.25"
+  version: "3.26"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -348,6 +348,13 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 2. **Placement & content:** **never covers the element it describes or what the user is reading** · default top/bottom mid-screen, **flip automatically** when cramped, arrow points clearly, **8–12 px gap**, never off-screen/under fixed headers · **1–2 short sentences, ~10 words for icon labels**, start with value ("Export as CSV"), **don't repeat the visible label**, sentence case, no terminal punctuation on short labels · shortcut sits next to the name · **nothing important lives only here** (touch can't hover — the best reason tooltips stay optional) · animation: subtle fade/scale 150–200 ms, reduced-motion-safe, **never delay so long focus feedback feels broken**.
 3. **Accessibility contract:** **focus triggers exactly like hover** · **tooltip never receives focus** (stays in no tab order) · **`role="tooltip"` on the content, `aria-describedby` on the trigger** (not the reverse; not on the trigger itself) · content should exist in the DOM before focus so the description announces · preserve existing help/error ID references when appending · trigger keeps its own complete accessible name (icon buttons need names **whether or not the tooltip shows**) · **1.4.13 (Content on Hover or Focus)**: dismissible / hoverable / persistent · contrast 4.5:1 · `title` attribute = inaccessible (no keyboard/touch) — never the only home for info · disabled controls leave tab order — **don't attach essentials only to a disabled control** · native browser tooltips can't be styled/tested — authored only when transient-supplementary is genuinely right; otherwise visible labels/help text · store open/hovered/focused/dismissed state explicitly (portals/hydration create duplicate tooltips; don't close on pointer-leave while focus still holds it) · **touch**: tap on info icon reveals (or bottom sheet); inline help under fields beats tap-icons; 44×44 trigger; dismiss on outside tap.
 
+### Responsive tables (four patterns, pick by data shape)
+
+**The four strategies:** **① horizontal scroll wrapper** (`overflow-x: auto` — partially visible cut-off column signals scrollability; gradient edge shadows reinforce) — **data integrity matters more than fit**; NN/g's top rec for comparison tables: **freeze the first column** (`position: sticky; left: 0`, `border-collapse: separate`, z-index: corner 4 > header 3 > first col 2) · **② card transformation** (<768 px: rows→cards, `thead` hidden, `td::before` + `data-label` restores labels; **full ARIA role remediation** since `display:block` strips semantics) — few records read individually (3–6 columns, short cells); **destroys column comparison, falls apart past a few dozen records** · **③ column priority hiding** (per-column `data-priority`, hide at breakpoints — p1 name/price always visible, p3 SKU/weight only ≥960 px; Tailwind `hidden md:table-cell`) — clear priority among columns; **pragmatic default when some attributes clearly matter more** · **④ priority+** (show top columns, rest behind a "more" control) — **most adaptive** for mixed importance · plus: **row expand** (summary + tap for details — drill-down workflows, keyboard Enter/Space; kills row comparison) · **container density** (`@container` queries shrink cell *contents* — abbreviate/icons/truncate decimals — table responds to its own width, not viewport) · **subgrid cards** (auto-fill grid + `grid-template-rows: subgrid` aligns name/category/price rows across cards) · **fixed layout + ellipsis** (`table-layout: fixed` + `<colgroup>`, `text-overflow: ellipsis`).
+
+1. **Truncation rules (where tables quietly fail):** long values break alignment and look broken · **safe default: single line + ellipsis + tooltip revealing full value on hover AND keyboard focus** · reserve full wrapping for **one designated "description" column, never the whole table** (multi-line rows destroy scan rhythm) · never cram the desktop table onto a phone unchanged (nobody enjoys pinch-zooming a grid).
+2. **Virtualization:** when the whole dataset is one continuous scroll, **fixed row height**, rows in the low thousands → virtualize (10k rows scroll like 100) · **skip** when users navigate by page number, rows expand/collapse, or the table is short (paging is simpler and gives a sense of place virtualization removes) · links back to the data-tables section (~1000-row threshold) and enterprise density rules (tables rival charts for operational users).
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -440,6 +447,7 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 - manifest: https://developer.mozilla.org/en-US/docs/Web/Manifest · Workbox: https://developer.chrome.com/docs/workbox
 - Tufte data-ink: https://www.edwardtufte.com/tufte/books_vdqi · dashboard patterns: https://m3.material.io/styles/data/data-visualization/overview
 - APG tooltip: https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/ · MDN tooltip role: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/tooltip_role
+- responsive tables demo: https://tools.simonwillison.net/mobile-tables · NN/g tables: https://www.nngroup.com/articles/data-tables/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

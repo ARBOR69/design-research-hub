@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.25"
+  version: "3.26"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -360,6 +360,14 @@ Three surfaces: **in-app property animations** (Compose/Views) · **cross-fragme
 2. **The adaptor gaps (UIApplicationDelegateAdaptor):** push notifications, background fetch, third-party SDKs still need AppDelegate · **UI-state callbacks (didBecomeActive, didEnterBackground) are NOT forwarded through the adaptor — scenePhase handles those** · **process-level callbacks still fire** (didFinishLaunching, didRegisterForRemoteNotifications, applicationWillTerminate) · first-launch detection → `scene(_:willConnectTo:)` · scenes require `UIApplicationSceneManifest` in Info.plist (else UIKit falls back to AppDelegate-only).
 3. **Where work belongs:** **launch-once-before-UI** → `init()` of the `App` struct · **UI-visible setup** → root view `.onAppear` (or `.task` for async) · complex setup needing delegate methods → embed AppDelegate · **background work**: request background modes in Info.plist + `beginBackgroundTask(expirationHandler:)` for extra time — mind system limits/battery (links to the Android WorkManager section's philosophy: constraints, quotas, honest degradation) · on `.inactive`: pause sensitive operations/animations, save transient data · on `.background`: save persistent state, release resources, stop location (**system may kill you after**) · on `.active` return: refresh, resume.
 
+### Baseline Profile generation (GMD, merge flags, the automation trade)
+
+**Setup:** Baseline Profile module template (Studio Iguana+, AGP 8.2) or Macrobenchmark module + Baseline Profile Gradle plugin (Giraffe+/AGP 8.1) · a `com.android.test` module (e.g. `:baseline-profile`) with `androidx.baselineprofile` plugin, `targetProjectPath = :app`, containing a **`BaselineProfileGenerator`** class whose interactions go **beyond startup** (scroll lists, animations, in-Activity navigation — profile what matters) · run via `:app:generateBaselineProfile` (or `generateVariantBaselineProfile`).
+
+1. **The device matrix:** generator needs **root** — rooted physical device, emulator, or **Gradle Managed Device with `systemImageSource = "aosp"`** (aosp images allow root) · **Macrobenchmark 1.2.0-alpha06+: API 33+ devices generate without root** · configure GMD in the producer module (`testOptions.managedDevices.devices { create<ManagedVirtualDevice>("pixel6Api31") { … } }`) then reference it: `baselineProfile { managedDevices += "pixel6Api31"; useConnectedDevices = false }` · connected-device path requires rooted **or** API 33+ · GMD flow: plugin boots the emulator, runs the generator several times, tears down, outputs `baseline-prof.txt` into the app module's `src/release/generated/baselineProfile/` · **benchmarks embedded in the same module fail with a warning against running them on emulators** (use physical for verification numbers).
+2. **The flags:** **`mergeIntoMain = true`** merges all variants into one profile (single `generateBaselineProfile` task, output `src/main/generated/…`) — **per-variant profiles impossible while true**; false = one profile per variant · **`automaticGenerationDuringBuild = true`**: every `assembleRelease` also triggers `generateReleaseBaselineProfile` + instrumentation tests + profile build — **always ships the freshest profile, but double-builds** (the deliberate time trade) · `disabledVariants` warnings for disabled benchmark/profile variants · profile generation includes the **verification benchmarks** too (gains measured in the same module).
+3. **The loop (ties to the startup section):** generate → profile lands in release build → **AOT ships with the AAB** → measure with Macrobenchmark on a physical device (emulator numbers lie for perf) → regenerate when CUJs change (new entry points → new startup profile rules) · remember the earlier numbers to defend the build time: TTFD −28%, P99 frame −43.5 ms — automation's extra build minutes buy that on every install.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -453,6 +461,7 @@ Three surfaces: **in-app property animations** (Compose/Views) · **cross-fragme
 - SwiftUI accessibility: https://developer.apple.com/documentation/swiftui/view/accessibilitylabel(_:)
 - Predictive back animations: https://developer.android.com/guide/navigation/custom-back/support-animations · Views version: https://developer.android.com/guide/navigation/custom-back/support-animations-views
 - scenePhase: https://developer.apple.com/documentation/swiftui/scenephase
+- create Baseline Profile: https://developer.android.com/topic/performance/baselineprofiles/create-baselineprofile · configure: https://developer.android.com/topic/performance/baselineprofiles/configure-baselineprofiles
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
