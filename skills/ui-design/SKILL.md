@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.18"
+  version: "3.19"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -290,6 +290,14 @@ Goal = **shortest credible path to the first "aha"**, not the most thorough tour
 2. **The autofill contract:** set `autocomplete` tokens so browsers/password managers fill correctly: `email`, `current-password` (login) vs `new-password` (registration), `name`, `cc-number/cc-exp/cc-csc` · **`autocomplete="off"` is almost always a mistake** (blocking password managers pushes users to weaker memorable passwords) · **`inputmode`** per field (`email`/`numeric`/`tel`) = right mobile keyboard (biggest mobile completion lever after labels) · smart defaults (country/currency/date from browser data) · **address autocomplete** (2–3 chars → fills city/state/ZIP/country) = the single biggest improvement for long addresses.
 3. **Accessibility & keyboard:** tab order logical, submit with Enter, **visible focus indicator** on the current field · full keyboard end-to-end · on-screen keyboard covers half the viewport — keep the active field + submit visible · server-side validation as source of truth with your own styled messages (`noValidate` on the form) · the cross-reference: blur-submit + autofill tuning is where the measurable completion gains live (71 vs 59 in the earlier study) · prevention beats messages: restrict formats visually, mask inputs (phone/date), don't ask for data you can derive.
 
+### Carousels (default no — and the evidence for why)
+
+**The engagement data:** **<1% of visitors click beyond the first slide** (Notre Dame longitudinal — most-cited) · click share by position: **40% slide 1, 18% slide 2, 11% last** · by slide 3 most have scrolled past · yet **52% of top US e-commerce sites** still run a homepage carousel (Baymard, 327 sites) — and Baymard's lab testing found **a static promo section performs as well as a carousel** while being far easier for Core Web Vitals · banner blindness: carousel content reads as advertising · **content in positions 2–5 effectively does not exist for most users** · social carousels are the exception (LinkedIn 24.4% vs 6.7% engagement for text posts; Instagram carousels beat single images) — in-feed formats users *opted into* behave differently than homepage banners.
+
+1. **Skip the carousel when:** you're hiding important information in later slides · you're using it to **avoid prioritization decisions** · content isn't naturally sequential · you haven't tested whether anyone interacts (track: zero slide-2+ engagement → replace with static grid) · alternatives almost always win for decision-critical content: **static hero** (one image/headline/CTA), **CSS grid gallery** (everything visible, SEO/LCP/a11y-friendly), **tabs** (choose category without motion), **accordion/card lists** (reveal selectively), **vertical scroll list** (desktop horizontal scroll affordance is often invisible) · homepage hero = the canonical worst placement (users scroll right past).
+2. **Choose one when:** truly sequential story content · severe space constraints with no alternative · **tested and confirmed engagement** · a11y + perf standards are met · **product image galleries** (users explicitly expect to browse photos of one item) are the most defensible instance · mobile swipeable with **partial next-item peek** outperforms desktop-style carousels (the scroll-snap section's peek recipe) · Spotify's pattern: horizontally *scrollable* rows, user-controlled, never auto-advancing.
+3. **If you build it (the WCAG floor):** **never auto-rotate**; if stakeholders demand it: ≥5–7 s per slide, **visible pause button**, stop on hover *and* focus, and WCAG 2.2.2 fails without a pause mechanism · keyboard: arrows/Tab through slides+controls (2.1.1), visible focus on buttons/dots (2.4.7) · **ARIA minimums**: `role="region"` + `aria-label` + `aria-roledescription="carousel"` on container · `role="group"` + `aria-label="Slide N of M"` per slide · **non-visible slides `aria-hidden="true"` + hidden from a11y tree** · accessible names on every control ("Next slide", dots jump) · **aria-live="off" during auto-rotation, "polite" on manual navigation** · pause rotation on focus/hover; reduced motion → disable auto-rotation entirely · 44×44 px targets · test NVDA/VoiceOver/JAWS (announced as carousel, position known, nav without visuals) · **performance**: transitions must use `transform` not `left/top/margin` (autoplay + layout shifts = **unbounded CLS**); avoid legacy sliders (OwlCarousel unmaintained+XSS, slick stale — evaluate Embla) · long tasks >50 ms from slider libs → replace with scroll-snap (native, per the snap section).
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -375,6 +383,7 @@ Goal = **shortest credible path to the first "aha"**, not the most thorough tour
 - NN/g voice & tone: https://www.nngroup.com/articles/voice-and-tone/ · Microcopy: https://www.nngroup.com/articles/website-content-maintenance/
 - Responsive images: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img#setting_width_and_height · web.dev images: https://web.dev/articles/optimize-images
 - NN/g error reporting: https://www.nngroup.com/articles/errors-forms-design-guidelines/ · GOV.UK forms: https://design-system.service.gov.uk/patterns/question-pages/
+- WAI-ARIA carousel pattern: https://www.w3.org/WAI/ARIA/apg/patterns/carousel/ · Baymard: https://baymard.com/blog/homepage-carousel
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

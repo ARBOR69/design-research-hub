@@ -60,6 +60,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.18 deepening (round 29):** offline detection (onLine lies, Background Sync limits, probe-and-reconcile) · edge-to-edge insets (one owner per layer, contentPadding vs padding, test matrix) · form design (single column, blur validation, autofill contract) · spring physics (damping ratio ζ, presets, cross-framework conversion) · event taxonomy (decisions→metrics→events, object_action, steward governance) · web components distribution (DSD+React 19 enablers, ::part contracts, headless gap) · CoT faithfulness (causality+coverage, judge protocols, hint probes).
 
+**v3.19 deepening (round 30):** cascade layers (order before specificity, vendor layering, unlayered override) · Android vitals (threshold table, ANR anatomy, 28-day shadow, API automation) · carousels (engagement evidence, default-no, ARIA floor) · CSS 3D transforms (perspective/preserve-3d, the flattening hunt, vestibular guards) · design critique (brief-first, silent review, levels, severity×confidence) · handoff accuracy (Code Connect mapping, MCP study numbers, drift metrics) · prompt injection (threat map, nonce channels, least-privilege tools, judge hygiene).
+
 ## Index
 
 | Skill | Audience | One-line scope |

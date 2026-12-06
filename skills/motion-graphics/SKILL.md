@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.18"
+  version: "3.19"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -307,6 +307,15 @@ A spring = **mass-spring-damper**: `acceleration = (stiffness × (target − pos
 3. **Cross-framework conversion:** SwiftUI speaks `response` (period seconds) + `dampingFraction` → `stiffness = (2π/response)² × mass`, `damping = 4π × dampingFraction × mass ÷ response` · Motion's `visualDuration` with `bounce = 1 − dampingFraction` (Motion period = 1.2 × visualDuration) · **defaults are bouncy: Motion transforms default 500/25 (ζ 0.56); bare `type:"spring"` = 100/10 — always set values explicitly.**
 4. **When you can't run a spring:** CSS `linear()` easing can **sample a precomputed spring curve** (richer shape, no per-frame JS — but still a duration playback, not a live sim; check support + fallback) · otherwise strong ease-out `cubic-bezier(0.16,1,0.3,1)` entrances / `(0.65,0,0.35,1)` symmetric moves · **explicit position+velocity matters** for dragged/retargeted/momentum-carrying elements (keep velocity across target changes — CSS transitions can't) · gesture→spring handoff: seed the spring with release velocity (see gesture section) · **`prefers-reduced-motion` in CSS *and* JS**: remove travel, jump to target, keep the focus indicator.
 
+### CSS 3D transforms (perspective, preserve-3d, and what flattens it)
+
+Baseline in every engine for over a decade, unprefixed (Safari 9+; old `-webkit-backface-visibility` only matters if you still support iOS 15) · real Z-depth with **every face a real DOM element** (text selectable, buttons work, a11y tree inspectable) vs WebGL · GPU-composited by default, zero JS.
+
+1. **The four properties:** **`perspective` on the *parent/scene*** (distance to z=0; ~800 px comfortable default — 300 = fish-eye, 2000+ ≈ invisible; per-child `perspective()` = isolated effect, each child gets its own vanishing point — neighbors won't share "one room") · **`transform-style: preserve-3d`** keeps children in the shared 3D space (a transformed parent **flattens by default** — children's z becomes a painted picture) · **`backface-visibility: hidden`** on each face (far sides never bleed through; flip cards pre-rotate the back 180°) · **`transform-origin`** moves the pivot (edge = door hinge) · transform order matters: `rotateY(90deg) translateZ(60px)` = turn first, push along the new axis (faces land outward) · rotations: rotateX nod / rotateY shake / rotateZ spin / `rotate3d(x,y,z,angle)` arbitrary.
+2. **The flattening hunt (the bug that eats ~30% of 3D-debug time):** **`preserve-3d` does not inherit — every intermediate wrapper needs it explicitly**; one flat ancestor anywhere = everything below collapses · **grouping properties force `flat` even when preserve-3d is set**: `overflow ≠ visible/clip`, **`opacity < 1`**, `filter ≠ none`, `clip-path ≠ none`, `mask`, `isolation: isolate`, `mix-blend-mode ≠ normal`, paint containment (`contain: paint`, `content-visibility: hidden`) · **WebKit especially**: overflow/filter/clip/mask/opacity<1 on a preserve-3d element = instant flatten (scene collapses only in Safari → this is why) · keep clipping elements **out of** the preserve-3d chain (`.scene {perspective; overflow:hidden}` is fine — perspective, not preserve-3d; `.group {preserve-3d; overflow:hidden}` = trap) · **z-index won't fix 3D sorting** — browsers order whole elements by depth approximately; small-next-to-big can interleave wrong (stacking is a separate system) · not a game engine: no real lights/shadows/collision/culling.
+3. **Recipes:** **flip card**: parent `perspective`, card `transform-style: preserve-3d`, both faces `backface-visibility: hidden`, back pre-rotated, hover/JS `rotateY(180deg)` · **parallax depth**: scene `perspective: 1200px + preserve-3d`, children at `translateZ(40/0/-40)`, optional `rotateX(2deg)` scene tilt ("tilted table" grounding) · **shine/tilt**: overlay moves opposite the mouse at low opacity · `translateZ` pops children like stickers (needs preserve-3d cascading).
+4. **Performance & a11y:** animate **transform + opacity only** (GPU, no layout) · **`will-change: transform` only on elements that will actually move** — global `will-change` on every grid card = Android sluggishness (memory pressure > CPU savings; 1–2 promoted layers fine, 50 is a problem; DevTools Rendering→Layer borders shows promotion) · **`translateZ(0)` as a perf hack is cargo cult** in 2026 (browsers promote when needed — use `will-change` explicitly) · many cards → rAF-debounced mousemove (60 fps × 20 listeners = jank); write `style.transform` on refs, no state/re-renders · keep composited face count/area modest (translucent layers = memory) · **never encode essential state solely through depth/motion** — text, focus, non-3D fallbacks required · **3D tilt/spin = vestibular motion**: wrap in `prefers-reduced-motion` (remove inertial spin, long flips → immediate state change; W3C recommends treating perspective shifts as vestibular) · CWV: composited transforms don't hurt them directly — the memory/CPU habits do.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -388,6 +397,7 @@ A spring = **mass-spring-damper**: `acceleration = (stiffness × (target − pos
 - MDN scroll snap: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-snap · spec: https://drafts.csswg.org/css-scroll-snap/
 - autoplay policies: https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay · WCAG 2.2.2: https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
 - Motion springs: https://motion.dev/docs/react/transitions#spring · SwiftUI spring: https://developer.apple.com/documentation/swiftui/animation/spring
+- MDN transform-style: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transform-style · perspective: https://developer.mozilla.org/en-US/docs/Web/CSS/perspective
 
 ## Deep reference
 

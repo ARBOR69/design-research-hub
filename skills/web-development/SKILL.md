@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.18"
+  version: "3.19"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -303,6 +303,15 @@ Two budget classes: **resource budgets** (JS ≤300 KB, images ≤500 KB, reques
 3. **Background Fetch (the long-job variant):** persistent browser UI showing progress with cancel/check · completion events: `backgroundfetchsuccess/fail/abort/click` · SW woken to handle them · use for large downloads/uploads the user watches, not silent sync.
 4. **The decision table:** UI "you're offline" banner → `online`/`offline` events are fine (with the caveat) · gating a critical write → **probe or queue-and-reconcile, never trust onLine** · small pending mutations → Background Sync where available, else retry on `online` event + manual refresh affordance · large transfers → Background Fetch · always: **degrade honestly** — stale-while-revalidate for content, explicit freshness labels when accuracy matters, never silently pretend a failed fetch succeeded.
 
+### Cascade layers (order before specificity, the unlayered override)
+
+**Resolution order within author styles:** origin → **layer order** (evaluated *before* specificity) → specificity (only *within* a layer) → source order · **unlayered styles beat ALL layered styles** (normal declarations; `!important` inverts the whole thing) · layers stack in **first-appearance order** — `@layer reset, defaults, framework, components, utilities;` up front fixes the order; later `@layer` blocks **append names but can't move existing ones** · specificity war ends: a `(0,1,0)` selector in a higher layer defeats `(0,2,1)` in a lower one — **simple selectors win by layer position**.
+
+1. **The recipe:** declare `@layer reset, defaults, framework, components, utilities;` first · then fill blocks in any order · entire sheets: `@import url('x.css') layer(name);` (imports before other rules; `layer()` on `@import` also nests: `layer(reset.remedy)`) · anonymous layers = declared-order, still below unlayered · `@layer` statements must precede non-layer `@layer` blocks in the import order rules.
+2. **Third-party CSS (the whole reason to adopt layers):** vendor styles unlayered → **they beat your entire architecture** — assign them to a layer *below* yours (vendor → base) · **`!important` in a lower layer beats `!important` in a higher one** — audit vendor sheets for `!important` before layering them (a vendor's `!important` in `layer(base)` can still clobber your DS) · reset/normalize **before** vendor opinions in the order · **JS-injected `<style>` elements are unlayered and bypass everything** — no CSS-only fix: intercept + `document.adoptedStyleSheets` with `@layer`, or override specific rules from an unlayered block of your own (accepting escalation outside the system) · **inline styles bypass the cascade entirely** — `@layer` has no authority (JS `element.style` or `!important` as last resort).
+3. **Shadows:** `@layer` inside a shadow root affects only that root's internal cascade · **CSS custom properties are the bridge** — defined at document scope, they pierce the shadow boundary so components inherit your tokens while internals stay isolated.
+4. **Guards:** `!important` inverts layer order too (keep important-declarations minimal, in the last layer if unavoidable) · layer position fixed at first declaration — get the order list right early · some grouping properties **force `transform-style: flat`** (overflow≠visible, opacity<1, filter, clip-path, mask, isolation, mix-blend-mode, paint containment) — the classic "my 3D/layered thing went flat" hunt (same rule family as the 3D section) · migration: wrap vendor first, then your base, then components — verify with a specificity probe before/after.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -385,6 +394,7 @@ Two budget classes: **resource budgets** (JS ≤300 KB, images ≤500 KB, reques
 - View Transitions: https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API · cross-document: https://developer.mozilla.org/en-US/docs/Web/CSS/@view-transition
 - Lighthouse CI: https://github.com/GoogleChrome/lighthouse-ci · web.dev vitals: https://web.dev/articles/vitals
 - MDN offline/background: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation
+- MDN @layer: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer · web.dev layers: https://web.dev/articles/css-cascade-layers
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

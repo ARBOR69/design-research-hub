@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.18"
+  version: "3.19"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -286,6 +286,14 @@ The core argument: a library consumed by React + Vue + stuck-on-Angular teams **
 3. **When to choose them:** multi-framework DS (3+ stacks, one implementation wins overwhelmingly) · **embeddable widgets** (iframe vs WC decision lives in the embed section — WC when non-sensitive + visual integration) · design systems that outlive any single framework adoption cycle · when NOT: single React product (headless React primitives are richer), heavy theming-by-CSS-file expectations (document `::part`/custom-prop contracts first), teams with no WC authoring experience (learning curve is real) · hybrid is normal: React app consuming WC elements via adapters/property passing — keep the boundary serializable-property-shaped (the same discipline as RSC boundaries).
 4. **Operating notes:** version the elements like any package (semver; attribute↔property mapping documented) · publish **TypeScript custom-element manifests** for editor IntelliSense · test interop on custom-elements-everywhere-style batteries per framework you claim · document theming surfaces (custom props list + `::part()` names) as public API · accessibility still per the component DoD (ElementInternals ARIA reflection helps but doesn't replace the checklist).
 
+### Handoff accuracy (Code Connect, token sync, measuring the gap)
+
+**The three drift failures:** **spec drift** (design file updated after handoff doesn't update developer knowledge — must be communicated or caught in review) · **token divergence** (Figma tokens ≠ codebase tokens → implementations differ *even when developers follow specs correctly*) · **AI context quality** (agents generate from design files only if files are structured: unnamed layers, inconsistent components, missing variables = poor output).
+
+1. **The token contract:** apply Figma styles/variables to **every** color/type/spacing value — hard-coded hex/pixel per layer **is not a token** and will drift · tokens mapping to CSS custom properties keep environments in sync (`brand-primary` ↔ `--brand-primary` = change once, propagate both ways) · without tokens, divergence is the steady state.
+2. **Code Connect (the big lever):** a mapping attached to a published Figma component: **file path** (`src/components/Button.tsx`) + **code name** (`Button`) + **framework** — Dev Mode then shows the *actual production snippet* instead of generic CSS approximation · for mature DSs where Figma components map 1:1 to code components, **it closes the most common handoff gap** · **Figma's own MCP agent study (Aug 2026)**: with Code Connect — **task duration −19.6%**, **code quality +1 on a 1–4 scale**, **token usage −29.5%** (the agent's own workload) · mechanism: high coverage = fewer exploratory tool calls, no grepping node_modules for icon names, **no fabricating components** (without it: steppers built from progress bars, hand-rolled tab bars, custom CSS churn) · coverage even at **6–20%** of responses moved the numbers (SDS well-connected ~20%, patchy real-world ~6%) · skip one-off marketing pieces, mid-redesign work, uncertain matches · **a missing mapping makes the agent guess; a wrong mapping makes it confidently wrong** (longer to find) · mappings **go stale** when components move/rename — update on every code-side change (it's a pointer, not a tracker) · seats: **Dev/Full seat on Organization/Enterprise** — no way around it on Free/Professional · prerequisites: containers use Auto Layout, icon layers live in real swap properties (a renamed layer ≠ a swap → generated code breaks on first swap).
+3. **Measuring handoff quality (it's trackable):** **developer questions per handoff** · **design review rounds after initial implementation** · **time from handoff to first implementation review** — if these don't improve, the gap is process or file prep, not tooling · file hygiene checklist feeds both humans and agents: named components, consistent Auto Layout, structured variables, styles applied everywhere · for AI generation: structured files *are* the prompt — same discipline as context engineering for LLM workflows.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -366,6 +374,7 @@ The core argument: a library consumed by React + Vue + stuck-on-Angular teams **
 - Figma variables/modes: https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables · sharing: https://help.figma.com/hc/en-us/articles/360040529593-Share-libraries-in-an-organization
 - Carbon component checklist: https://carbondesignsystem.com/contributing/component-checklist/ · APG: https://www.w3.org/WAI/ARIA/apg/patterns/
 - Lit: https://lit.dev/ · custom-elements-everywhere: https://custom-elements-everywhere.com/ · DSD: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Declarative_shadow_DOM
+- Code Connect: https://www.figma.com/blog/code-connect-in-figjam-and-dev-mode/ · MCP study: https://www.figma.com/blog/the-benefits-of-code-connect-in-mcp/
 
 ## Deep reference
 
