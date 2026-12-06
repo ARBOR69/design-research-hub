@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.3"
+  version: "3.4"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -171,6 +171,15 @@ The fetch handler intercepts every request once controlled — **only `respondWi
 3. **Limits & honesty:** offline replays only what was cached/visited · server work (payments, sign-in) can't finish offline — queue the *intent* · storage is evictable (design for tens of MB, selective caching; Safari tighter than Chrome) · send analytics **from the page** (cached views never reach the server), queue offline events if the numbers matter.
 4. **Test:** DevTools → Application → Service Workers → Offline *and* **check Cache Storage contents** (not there = not offline) · **test the update path**: ship change → reload twice → new version took over, old caches gone · real device airplane mode (iOS differs from simulation) · install affordance: stash `beforeinstallprompt`, show after meaningful engagement (never on load); iOS = Share → Add to Home Screen instructions; manifest (icons, standalone, theme-color) + offline worker = install candidate.
 
+### Web authentication (OAuth 2.1 + PKCE, passkeys, token hygiene)
+
+**2026 baseline:** Authorization Code + **PKCE** for everything a person signs in to (SPA, mobile, server-rendered — OAuth 2.1 draft makes PKCE mandatory for *all* clients, S256 only; **implicit flow and ROPC removed**) · client credentials for service-to-service · **passkeys (WebAuthn) for user-facing auth** — phishing-resistant by design, 1B+ activated, supported across Chrome/Safari/Firefox · **use a real IdP** (Auth0/Okta/Keycloak/WorkOS…) — don't build an OAuth server.
+
+1. **Flow selection:** SPA → code+PKCE (can't keep a secret; a stolen code without the verifier is useless) · server-side web → code+PKCE **plus** client secret (PKCE adds a second check, doesn't replace it) · MFA/SSO only works if you *don't* handle the password yourself (why ROPC dies) · **redirect URIs: exact string matching** (RFC 9700 normative — no wildcards/prefix matching) · random `state` generated, stored, verified every transaction (CSRF) · bearer tokens **only in Authorization headers, never query strings** (history/logs/Referer leaks).
+2. **Token hygiene:** access tokens 15–60 min · refresh tokens **rotated on every use** (public clients: rotation *or* sender-constraint DPoP/mTLS is MUST) + invalidated on logout · **never localStorage/sessionStorage** (XSS = token theft) → **HttpOnly cookies** or the **BFF pattern** (frontend talks to a proxy that owns tokens entirely — the popular SPA answer) · validate signature/exp/iss/aud on every request · revoke on logout.
+3. **Passkey rollout:** register **after first password login** (upgrade prompt at next sign-in; support both during transition) · **multiple passkeys per user** (laptop/phone/hardware key) · **recovery method is mandatory** (lost-device = #1 support ticket) · `userVerification: 'required'` for biometric/PIN · store credential ID + public key only (no secret) · `attestation: 'none'` for most apps · passkeys kill *credential* phishing, not session hijacking — pair with short session TTLs · B2B API clients = client credentials/mTLS, **not** passkeys · FIDO: phishing-resistance comes from origin-bound keys — test the full RP ID configuration.
+4. **MFA ladder:** TOTP everywhere as the minimum (recovery codes + trusted devices) · hardware keys for high-value accounts · **SMS = last resort** (SIM-swap) · migration path for password bases: TOTP adoption first, then gradual passkey rollout · auth is ongoing practice — review against the threat landscape, not a one-time implementation.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -238,6 +247,7 @@ The fetch handler intercepts every request once controlled — **only `respondWi
 - MDN CSP implementation: https://developer.mozilla.org/en-US/docs/Web/Security/Practical_implementation_guides/CSP · OWASP CSP Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html
 - MDN responsive images: https://developer.mozilla.org/en-US/docs/Web/HTML/Responsive_images · web.dev priority hints: https://web.dev/articles/priority-hints
 - MDN service worker caching: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching · Workbox strategies: https://developer.chrome.com/docs/workbox/modules/workbox-recipes
+- OAuth 2.1 draft: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1 · WebAuthn: https://www.w3.org/TR/webauthn-2/ · RFC 9700 (OAuth 2.0 Security BCP)
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

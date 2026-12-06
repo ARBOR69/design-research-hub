@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.3"
+  version: "3.4"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -160,6 +160,15 @@ A table's job is **scanability**: compared columns adjacent, related metrics gro
 2. **Scale ladder:** <100 rows anything works (client sort/filter) · **~1,000+ → virtualize** (DOM node count is the bottleneck before data; 50k rows ≈ 50-row cost) — but virtualization breaks find-in-page, keyboard nav, and scrollbar truth: use for read-only tables where precise navigation isn't needed; variable heights need height map + binary search + **anchor preservation** (measured-vs-estimated correction or the list jumps) · row keys from **durable record IDs, never array index** (sort/filter churns indices → cell state destroyed mid-edit) · past that → server sort/filter/paginate with **URL carrying the state** (sorted view = shareable link) · inline edit: decide what happens when the row scrolls out (commit/cancel/pin the editing row) · pinning is 2-D: left-pinned ≤200–300 px (identity), right ≤100–150 (actions), unpin if pins >60% of grid width; one shared row model across pinned regions (separate windows = 1 px drift + broken hover).
 3. **A11y (the div-grid trap):** a table is `<table>` with `<caption>`, `<th scope>` — that's what lets SRs announce "column 3 of 7, Status"; **ARIA grid roles only when native is impossible** (fully virtualized custom grid) · sort headers = buttons with "Sort by name ascending" labels + `aria-sort` · live region announces "sorted by date, descending" / "showing 12 of 240 rows" · never color-alone for state · keyboard: focus crossing the render boundary must scroll+render the new window *before* applying focus · **test core tasks with a screen reader, eyes closed** — if you can't complete them, the work isn't done.
 
+### Platform navigation (tabs, rails, drawers — separate component sets)
+
+Cross-pollination is the "feels off" complaint nobody can localize: hamburger menus on iOS, FABs on iOS, tab-only nav on Android without back-gesture handling. **Build them as separate component sets, never copy-paste.**
+
+1. **The decision matrix:** **3–5 top-level sections → bottom tab/nav bar on both platforms** (both converged here for phones) · **tabs at any level for peer views** ("Upcoming/Completed" = tabs or segmented control, not new top-level destinations) · **stack + back for drilling into detail** · **drawer/More for rare destinations only** — Material's nav drawer is **being deprecated in M3 Expressive** (points to expanded navigation rail); legacy guidance "5+ destinations → drawer" is out of date for top-level nav · **rail on tablets/landscape** (Material) vs persistent drawer at ≥1240 dp · HIG: tab bar **visible as users move between sections** (hiding it makes people forget where they are), short single-word labels, **no overflow-tab sprawl** (iOS folds extras into More — a sign your IA is too wide), **navigation not actions**.
+2. **Platform specifics:** iOS — 2–5 destinations, 10 pt labels, primary action **top-right** (text/icon), settings/profile last; iOS 26 Liquid Glass tab bar **shrinks on scroll, expands on scroll-up** (glass = functional layer over content, sparingly on custom controls; validate contrast over dynamic backgrounds, treat Reduce Transparency as first-class) · Android — 3–5 destinations icon+label, **FAB = one primary action only**, bottom-right; **system back is outside your app** (edge swipe/hardware, crosses apps) — mishandled back = instantly noticeable quality failure; edge-to-edge (target SDK 35/Android 15): backgrounds run under bars, **buttons/text fields/list-ends must not** (insets) · thumb reach: primary actions pinned low (appointment CTA pattern) · 48×48 dp targets, 8 dp apart.
+3. **IA hygiene:** unrelated destinations grouped, frequent first (drawer ordering if you still use one) · avoid pairing a drawer with bottom nav as *competing* primary nav (Material caution) · one pattern per level: top-level = bar/rail, secondary = drawer/More, views-of-same-content = tabs, hierarchy = stack · verify each platform's current guidance page yearly — these components change every release cycle.
+4. **Audit checklist:** both platforms have *their own* nav component sets in the library? back works everywhere (incl. predictive-back preview)? safe-area/inset respected on both? tab counts ≤5 with no More-fold? FAB absent on iOS? labels single-word? glass/tab-bar contrast tested over worst-case content?
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -230,6 +239,7 @@ A table's job is **scanability**: compared columns adjacent, related metrics gro
 - NN/g Gestalt: https://www.nngroup.com/articles/gestalt-principles/ · Wertheimer, laws of grouping (1923)
 - Window size classes: https://developer.android.com/develop/ui/views/layout/use-window-size-classes · M3 adaptive: https://m3.material.io/foundations/adaptive
 - WAI-ARIA grid pattern: https://www.w3.org/WAI/ARIA/apg/patterns/grid/ · TanStack Table: https://tanstack.com/table
+- HIG Tab bars: https://developer.apple.com/design/human-interface-guidelines/tab-bars · Material navigation: https://m3.material.io/foundations/adaptive
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

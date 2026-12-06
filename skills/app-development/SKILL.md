@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.3"
+  version: "3.4"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -171,6 +171,15 @@ Custom schemes (`myapp://`) are **dead for anything a user might click** (email/
 3. **Foreground service rules (target 34+/35):** every FGS needs `foregroundServiceType` · **dataSync total = 6 h/24 h across all your dataSync services** (timer resets on foreground; at limit → `onTimeout()` seconds to `stopSelf()` or fatal `RemoteServiceException`, further starts blocked) · `mediaProcessing` has its own 6 h budget · BOOT_COMPLETED can't launch dataSync/camera/mediaPlayback/mic/etc. · long uploads >10 min → worker `setForeground(ForegroundInfo(type=dataSync))` (counts against the 6 h budget; throws under restrictions) · `shortService` (<3 min) = escape hatch for "finish this one upload after backgrounding" · audit every `startForegroundService` call against a user action that justifies it — the fix is rarely try/catch-retry.
 4. **Design & verify:** everything must survive **cancel-and-retry** (system will cancel freely) · `adb shell dumpsys activity services <pkg>` during migration — `fgRequired`/`fgServiceType` mismatches = crashes · iOS equivalent: BGTaskScheduler (BGAppRefreshTask/BGProcessingTask — no exact timing guarantee) + background URLSession for transfers; same principle: system owns the schedule, your job is idempotent resumable work.
 
+### Crash & stability monitoring (release health is the gate)
+
+Crash reporting (fatal grouping) ⊂ error tracking (fatal + non-fatal + performance). Free default: **Crashlytics** (unlimited, ANRs Android 11+, no OOM detection, no session replay) · **Sentry** when you need RN/KMP coverage, breadcrumbs→suspect commits→two-way Jira, session replay, OOM config · store-level truth: **Play Console Android Vitals** (no SDK, no breadcrumbs — but it decides store visibility).
+
+1. **The numbers (and their traps):** **crash-free sessions** vs **crash-free users** — track both (session = code-quality/regression signal; user = real audience impact; power users open 50×/day → user rate runs lower) · benchmarks (Instabug 2025): top quartile **99.99%**, median **99.95%**, lagging 99.77% (iOS median 99.91 / Android 99.80) · **Google's store thresholds: user-perceived crash rate >1.09% overall or >8% on one model, ANR >0.47% or >8% one model (28-day window) = visibility/search penalty** · median ANR 2.62/10k sessions · **sort issues by affected users, not counts** (10k crashes from one restart-loop ≠ 10k users) · OOM is systematically undercounted (Jetsam/LMKD kill without crash traces; teams discover 60× more crashes once tracked — "app just vanished" = probably OOM).
+2. **Pipeline hygiene:** **symbolication in CI, unattended** — dSYMs (Xcode run script), R8 mapping (`crashlytics:symbols:upload`), source maps (Sentry bundler plugin) — no symbols = no stacks; Play native debug symbols or native frames are bare · **ANR/OOM need explicit support** (hung apps throw no exception — Sentry "watchdog terminations", BugSnag OOM kills; ANR causes: main-thread disk I/O, sync network, heavy `onCreate`, lock contention → move to coroutines/DataStore/Room-suspend) · **configure alerts before shipping**: defaults often only regressed/trending — route new fatals/non-fatals/ANRs to Slack/PagerDuty you actually watch; velocity alert default = >1% sessions + 25 users/30 min (tune to drown less) · OEM fragmentation: same NPE stacks differently on Samsung/Xiaomi — expect manual merges at 50+ groups/release.
+3. **Release health workflow:** per-release crash-free % + adoption on one dashboard (Sentry Release Health / Crashlytics Release) — **tie every alert to a build you can roll back**; suspect commit links the regression to the PR · compare new-vs-previous within hours of rollout · validate your SDK's reported crash-free against Vitals as ground truth (measured gaps: Sentry 0.1 pp, Crashlytics 0.2 pp; some APMs underreport on specific devices) · **SDK weight matters** (Sentry ~380 KB, Crashlytics ~290 KB, Datadog 1.7 MB).
+4. **Choice shortcuts:** native iOS/Android on a budget → Crashlytics (free, but configure alerts + Jira is one-way) · React Native/KMP/multi-platform or need suspect commits/two-way Jira → Sentry · OOM/hang-first-class → Embrace/BugSnag · none covers WebSocket health/delivery-rate — custom telemetry if realtime is core.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -242,6 +251,7 @@ Custom schemes (`myapp://`) are **dead for anything a user might click** (email/
 - Gradle build cache: https://docs.gradle.org/current/userguide/build_cache.html · fastlane: https://docs.fastlane.tools · EAS build caching: https://expo.dev/changelog
 - iOS AASA: https://developer.apple.com/documentation/supporting-associated-domains-in-your-app · Android App Links: https://developer.android.com/training/app-links
 - WorkManager: https://developer.android.com/develop/background-work/background-tasks/persistent · FGS types: https://developer.android.com/develop/background-work/services/fgs
+- Android Vitals thresholds: https://support.google.com/googleplay/android-developer/answer/9859455 · Sentry mobile: https://docs.sentry.io/product/issues/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

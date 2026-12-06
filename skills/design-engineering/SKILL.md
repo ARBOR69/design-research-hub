@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.3"
+  version: "3.4"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -152,6 +152,15 @@ Capture → diff against committed baseline → review → approve (intentional)
 3. **Approval workflow:** two-tier — auto-approve below a low threshold, human review above a higher one (approving *every* diff to unblock merges = drift + theatre; tie approvals to PR review for a trail) · cloud (Chromatic: branch-aware baselines, designer-facing review UI, axe on every snapshot, TurboSnap skips unaffected stories via dependency graph, diffThreshold .063 YIQ; Percy) vs self-hosted (Playwright/Vitest browser: free, in-repo binaries via Git LFS, you own consistency) · Chromatic extends rather than replaces Playwright (`@chromatic-com/playwright` takeSnapshot).
 4. **Adoption path from zero:** **one page, one test, one baseline** — highest-traffic landing page, assertion green and *trusted* in CI first, then expand · add an aria snapshot beside every screenshot assertion from day one.
 
+### Accessibility conformance reporting (VPAT/ACR for buyers)
+
+The **VPAT** is ITI's free template; the filled-in result is an **ACR (accessibility conformance report)** — there is no "VPAT certification," **the product owner is liable for every claim**. Current: **VPAT 2.5Rev** (Apr 2025), four editions — **WCAG** (2.0/2.1/2.2 A+AA, optional AAA) · **508** (maps to WCAG 2.0 — what Section 508 incorporates; won't answer a buyer asking for 2.2) · **EU** (EN 301 549 — v4.1.1 moves to WCAG 2.2 AA but gains EU presumption only when cited in the Official Journal, expected Dec 16 2026; until then EU edition still reports v3.2.1/WCAG 2.1) · **INT** (all three combined). Pick the edition your buyer's regime demands.
+
+1. **Conformance vocabulary (exactly these four):** **Supports** (no known defects or equivalent facilitation) · **Partially Supports** (some functionality fails) · **Does Not Support** (most fails) · **Not Applicable** (criterion irrelevant — note: WCAG itself treats absent features as "supported") · **Not Evaluated** allowed **only for AAA** — overusing it on A/AA rows (common in real ACRs) signals an incomplete audit to sophisticated buyers.
+2. **The audit behind it:** automated tools catch **~30%** (mechanical: missing alt, contrast) — the report needs **manual AT testing**: keyboard-only, screen readers on real devices (VoiceOver/NVDA pairs are the standard evidence), zoom/reflow, voice control · **scope by unique template, not page count** (audit one of 1,000 blog posts — issues live in the template) · record tools+versions+browsers+AT in evaluation methods · gaps cluster in **new WCAG 2.2 criteria** (2.5.7 dragging, 2.4.11 focus obscured, 2.5.8 target size) — start with 2.0 core, work up · 4.1.1 Parsing: removed in 2.2 (drop from 2.2 tables; "Supports" when reporting 2.0/2.1).
+3. **Lifecycle:** update on **release-changing-features**, after remediation+retest (watch a row move Partially→Supports), on new platform/app, on standard shifts, on template versions · **annual refresh minimum** (buyers treat >2 years as stale; NASA 508: "every time your product is changed") · publish-now-then-update if fix cycles run long (case pattern: audit → non-conformance → fix → retest → full AA) · **human-completed by someone who understands accessibility — not AI-pasted scanner output** (buyers explicitly discount unvalidated ACRs) · known issues can be transparent (public issue tracker) rather than hidden.
+4. **Buyer-fit details:** state product **version + default configuration** (developer options can change the accessible experience) · scope boundaries in writing (third-party apps, OS surfaces) · pair the ACR with the audit report reference · enterprise vs state vs EU buyers hold different editions — ask which before writing.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -217,6 +226,7 @@ Capture → diff against committed baseline → review → approve (intentional)
 - semver.org: https://semver.org · Changesets: https://github.com/changesets/changesets · DTCG spec: https://tr.designtokens.org/format/
 - zeroheight Design Systems Report: https://www.zeroheight.com/blog · Figma, measuring design system value: https://help.figma.com/hc/en-us
 - Playwright screenshot assertions: https://playwright.dev/docs/test-snapshots · Chromatic: https://www.chromatic.com
+- ITI VPAT: https://www.itic.org/policy/accessibility/vpat · EN 301 549: https://www.etsi.org/deliver/etsi_en/301500_301599/301549/
 
 ## Deep reference
 

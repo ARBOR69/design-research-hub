@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.3"
+  version: "3.4"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -167,6 +167,15 @@ Every recording (face, voice, screen), interview note, survey response, card-sor
 3. **Re-identification traps:** clip tags ("P3 at 4:32") re-identify even after transcript anonymization · demographics + role + behavior signals identify individuals in **small B2B pools** — aggregate before sharing · anonymize *in findings*, accept that raw data is pseudonymized at best · secondary/future use needs its own explicit consent (or broad/dynamic consent for research programs — EDPB Guidelines 1/2026: broad consent allowed within a defined research area *if* the subject would reasonably expect that use + ethical safeguards; dynamic consent per-project is "often appropriate" for ongoing studies; **withdrawal has no research exemption** — delete straight away to keep processing).
 4. **Ops hygiene:** written record of processing activities (purpose, data categories, recipients, transfers, retention, security — inability to produce it is itself a violation) · GDPR consent ≠ research-ethics consent (they coexist but must be distinguishably asked) · notify on material changes (new partners, purpose shifts, retention extensions) · EU projects: check Horizon/ethics-board requirements alongside GDPR.
 
+### Usability benchmarking (the big three: completion, SEQ, time)
+
+A number without comparison says nothing — "72% success" only means something against an earlier version, another task, or a benchmark. Anchor values (MeasuringU, 1,189 tasks/115 tests): **average task completion 78%** · **average SEQ 5.5** · **SUS average 68** (top 10% ≥80.3) · SUM average 65%.
+
+1. **Task completion:** binary 1/0 coded against **objective criteria defined before the test** (not self-report; criteria take iteration to get right) · context rules: high-stakes (data/money/life) → 100% required; ≥90% covers top 30% of tasks · **small-n honesty**: 10/10 successes = 95% CI [75%, 100%] of the population — say "four of five managed it," not "80%" (NN/g: CIs only get meaningful ~n=40; qualitative rounds still n=5/group).
+2. **SEQ (Single Ease Question):** one item, **1 (Very Difficult) → 7 (Very Easy)**, endpoints labeled only, polarity never reversed (breaks benchmark comparison) · **administer immediately after each task** (succeeded or failed — no rationalization window; help requested = failure, move on) · interpretation bands: **6.5+ top-decile · 5.6–6.4 above average · 5.3–5.5 population average · 4.5–5.2 investigate · <4.5 bottom-decile/emergency** (note: real average sits *above* the scale midpoint 4 — 7-point scales cluster positive; midpoint 4 ≈ 25th percentile) · n≥10–12 per task (8 directional, 30+ for benchmarking) · report mean + 95% CI + % below 5; rank tasks by mean SEQ for friction hotspots; pair with completion for triangulation; add "What made it feel that way?" for the *why*.
+3. **Time on task:** timing = after task-reading through completion · **separate successes from failures** (an 8-minute give-up is unsuccessful, not slow) · times are skewed (2–10× spread) → **transform before means/CIs** · only compare across identically-configured tests (think-aloud slows everything) · best against a competitive task or external bar.
+4. **Study-level pairing:** SUS (or UX-Lite for usefulness+ease in fewer items) at session end — **SUS is not a percentage**, ×2.5 scoring · grade table: 80≈A−/88th pct, 68=C/50th, 55=D/20th · choose by job: draft/prototype → qualitative n=5 + SEQ per task (no percentages) · A/B two versions → completion+time+SUS with adequate n per arm (unmoderated 40/arm style) · benchmark over time → same tasks, same protocol, same populations, or the trend is noise.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -234,6 +243,7 @@ Every recording (face, voice, screen), interview note, survey response, card-sor
 - Braun & Clarke, thematic analysis: https://www.braunandclarke.com/topics/thematic-analysis · User Interviews affinity mapping: https://www.userinterviews.com/blog/affinity-mapping-ux-research-data-synthesis
 - Pew Research, survey question order: https://www.pewresearch.org · Krosnick & Fabrigar, scale design (1997)
 - EDPB Guidelines 1/2026 (research & GDPR): https://www.edpb.europa.eu · ICO research guidance: https://ico.org.uk
+- MeasuringU benchmarks: https://measuringu.com/ux-benchmarks/ · SEQ: https://measuringu.com/single-ease-question/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

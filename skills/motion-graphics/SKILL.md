@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.3"
+  version: "3.4"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -178,6 +178,15 @@ Custom scroll/drag feels wrong the moment its decay curve mismatches the platfor
 3. **Maturity trade-off:** Lottie mobile runtimes = ~a decade of production quirks documented · Rive runtimes solid but younger · AE→Rive editor is a learning curve for motion designers · Rive reaches Unity/Unreal/consoles; Lottie doesn't.
 4. **Shared obligations:** **neither respects `prefers-reduced-motion` by default** — wrap both: `matchMedia('(prefers-reduced-motion: reduce)')` on mount → static fallback (Rive teams: idle-frame SVG; Lottie: poster/first frame) · same wrapping pattern, implementation cost is yours · profile on low-end devices with realistic instance counts, not one mascot on a laptop.
 
+### Reduced motion (a design strategy, not a kill switch)
+
+The preference exists for vestibular disorders/migraine/sensitivity — large **peripheral** movement causes real harm. `prefers-reduced-motion: reduce` means **"less motion," not "no motion"**; the goal is *remove all non-essential motion*, not all change (abrupt state changes make interfaces harder to follow).
+
+1. **The essentiality test (WCAG 2.3.3, AAA):** interaction-triggered motion must be disableable **unless essential** — essential = removing it fundamentally changes information/functionality *and no conforming alternative conveys the same result*. Color/blur/opacity changes that don't alter perceived size/shape/position aren't "motion animation" under WCAG. Scorecard: loading spinner = essential *if* the only progress indicator (prefer pulsing dot/static bar) · determinate progress bar = essential (grow via width, no shimmer) · hover scale/page slide/parallax/scroll fly-ins/skeleton shimmer/error shake/confetti = **not essential** (color change, straight fade, static grey block, red border + `aria-describedby`) · route transitions (push/zoom/shared-element flight) = suppress in most products (direct swap or restrained fade) · **scrolling itself is essential; added parallax/scroll-linked zoom are separate effects** — and scroll-driven CSS animations count too (wrap in the query, `animation-timeline: none`).
+2. **Implementation patterns:** **additive/motion-safe-by-default** (preferred): author animations *inside* `@media (prefers-reduced-motion: no-preference)` — unknown-preference browsers get the calmer experience, no accidental motion · defensive override as fallback: zero-out durations globally (`0.01ms` not `0` — preserves `transitionend` for JS state machines) · **targeted replacements**: movement → opacity/color (compositor-safe both ways); if it must move, cut distance to ~10% · JS: `matchMedia(...).matches` + **listen for `change`** (user toggles mid-session) · library hooks (`useReducedMotion`) → `transition: {duration: 0}` · smooth scrolling → `auto` under reduce · **gate heavy JS scroll handlers** with `no-preference` checks, fall back to instant scroll.
+3. **Beyond the media query:** WCAG **2.2.2** autoplaying/looping content >5 s needs pause/stop/hide (media query doesn't cover continuous background motion) · **2.3.1** three-flashes threshold (separate check) · iOS/macOS HIG Reduce Motion: tighten springs (less bounce), keep gesture-coupled motion, avoid animated depth/blur-in, axis moves → fades · offer an **in-page motion toggle** on animation-heavy sites (some users never change system settings) · native: Android has no system-level reduce-motion API — ship in-app "Calmer motion" (per M3 Expressive finding); `animation: none` on pseudo-elements for web.
+4. **Process:** inventory motion by trigger (load/timer/scroll/hover/focus/route/drag/media, incl. third-party) → classify essential effect-by-effect → suppress non-essential (prioritize position/size/shape changes) → constrain retained essential motion (user-coupled, no overshoot, pause where applicable) → run 2.2.2/2.3.1/2.3.3 as **separate** checks (passing one ≠ others) → **test twice: setting off and on** · axe doesn't catch reduced-motion misses — write a custom assertion on animated elements.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -244,6 +253,7 @@ Custom scroll/drag feels wrong the moment its decay curve mismatches the platfor
 - Android predictive back: https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture · Compose PredictiveBackHandler: https://developer.android.com/develop/ui/compose/predictive-back
 - FlingAnimation: https://developer.android.com/develop/ui/views/animations/fling-animation · SpringAnimation: https://developer.android.com/develop/ui/views/animations/spring-animation
 - Rive vs Lottie: https://rive.app/blog/rive-as-a-lottie-alternative · dotLottie: https://lottiefiles.github.io/dotlottie-player/
+- WCAG 2.3.3: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html · MDN prefers-reduced-motion: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
 
 ## Deep reference
 

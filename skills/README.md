@@ -30,6 +30,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.3 deepening (round 14):** service worker strategies (per-resource-class matrix, update path, honest offline limits) · background work (WorkManager quotas, expedited policy, FGS 6-hour rules) · data tables (scale ladder, server-sort trap, semantic markup) · Rive vs Lottie (state machines, runtime/file weight, reduced-motion wrapping) · research ethics & consent (granular GDPR consent, erasure maps, re-identification traps) · visual regression (containerized baselines, changed-vs-all updates, two-tier approval) · multimodal vision (detail-mode cost, failure catalog, two-pass extraction).
 
+**v3.4 deepening (round 15):** web auth (OAuth 2.1 PKCE, passkey rollout, BFF token hygiene) · crash monitoring (release health, Vitals thresholds, symbolication pipeline) · platform navigation (tab/rail/drawer matrix, separate component sets, back-gesture contract) · reduced motion (essentiality test, motion-safe-by-default, WCAG 2.2.2/2.3.3) · usability benchmarking (SEQ bands, completion CIs, time-on-task hygiene) · VPAT/ACR (editions, four conformance terms, refresh lifecycle) · LLM feature UX (TTFT budgets, abort propagation, stream error events, agent-phase states).
+
 ## Index
 
 | Skill | Audience | One-line scope |

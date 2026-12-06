@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.3"
+  version: "3.4"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -174,6 +174,15 @@ Vision = patches → embeddings (~65 tokens low-res; high-detail tiles at 512 px
 3. **Patterns:** **interleaved multi-image** for state transitions ("image 1 before the click, image 2 after — did the modal appear?") vs stacked mega-image for pure visual comparison · few-shot vision works on interleaved-native models (example image→label pairs) · **document intelligence**: pass a *screenshot of the PDF page*, not just extracted text — the model can say "Total Amount $500, bottom-right of the primary table" · local models (Llama-class): privacy/no API cost, lower accuracy, English-leaning image understanding.
 4. **Model choice & guardrails:** Gemini-class for many images/long video context; GPT-class for OCR + instruction-following; Claude for document layout/table extraction (no image gen/video input) · **never the sole input for safety-critical or legal decisions** — validate critical outputs against ground truth · measure: OCR input boosts text-extraction scores meaningfully (SO-screenshot study: GPT-4o + OCR BLEU 0.46 vs without) — when text-in-image matters, run OCR *alongside* vision rather than trusting either alone.
 
+### LLM feature UX (streaming, interruption, honest states)
+
+Streaming is a **communication strategy**, not an optimization: partial output reassures in a way no progress bar can. TTFT budgets: inline/ghost text **<200 ms** (feels like the editor) · chat reply **<800 ms** (conversational) · long-form **<1.5 s with a status line** — and 200 ms TTFT + 10 s total *feels* faster than 3 s + 4 s.
+
+1. **Streaming mechanics:** SSE (auto-reconnect, text-only) vs streamed fetch (POST bodies, AbortController, you own reconnection) · **buffered markdown renderer** — fences/bold markers span chunks; re-parse the accumulated string per chunk (never render chunks in isolation; never `JSON.parse` mid-stream — tolerant preview, schema-validate only on close) · coalesce high-frequency chunks to one paint per animation frame (thrash guard) · **explicit `done` event** — absence of done + closed stream = failure (distinguish "done" from "died") · auto-scroll to latest with user-scroll escape · announce to screen readers **at sentence/block boundaries** (or stream visually, announce the completed answer once) · typewriter/cursor effects tone down under reduced-motion.
+2. **Interruption:** **Stop replaces Send, same position** — no hunting, no confirmation dialog (user already decided), Esc shortcut documented · stop must do **both**: halt UI *and* abort the request server-side (AbortController → provider call — otherwise you hide output while tokens bill) · respect abort in retry libraries (cancelled requests must not resurrect) · post-stop: partial stays visible, marked interrupted, with keep/edit-resend/discard · **Retry ≠ Regenerate**: retry = the request failed (same prompt, reliability); regenerate = answer was unsatisfying (quality tool) — both one-click, different placements · mid-stream errors: keep partial, append error affordance, **never silently truncate** — HTTP 200 already sent, so errors must arrive as **parsed stream events**, not status codes (the trap most stacks miss).
+3. **Error taxonomy (classification + message + recovery):** 429 → "Too many requests" + auto-backoff/countdown · network → retry, **keep the prompt in the input** · content policy → explain + rephrase suggestion · context overflow → "start new chat" (+optional summarize) · tool failure → tool-card failed state with retry/escalate · auto-retry transient (429/5xx) with backoff+jitter *before* bothering the user; surface only when retries exhaust.
+4. **Agent-phase states:** **Planning** → "Thinking…" + cancel (10 s OK; don't stream raw reasoning — leaks context) · **Acting** → tool card + cancel *the tool* (10 s needs progress: "Read 2 of 5 documents") · **Responding** → tokens + Stop (10 s with no tokens = failure) · status labels from **real backend stage events**, plain language ("Checking inventory," not `tool_call_3`), never stale >2–3 s, never faked on a timer · collapse completed steps into "Show steps" once the answer streams · **provisional vs completed styling** must be visually distinct (drafted reply vs done-with-timestamp) · write actions (system-of-record, external message, money) get **pre-execution confirmation**; queue-able actions → approval queue · show **which documents were read** while streaming (grounding = trust).
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -243,6 +252,7 @@ Vision = patches → embeddings (~65 tokens low-res; high-detail tiles at 512 px
 - Anthropic, extended thinking: https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking · OpenAI reasoning guide: https://platform.openai.com/docs/guides/reasoning
 - Martin Fowler, TDD: https://martinfowler.com/articles/practical-test-pyramid.html · Anthropic, effective agents: https://www.anthropic.com/research/building-effective-agents
 - OpenAI vision guide: https://platform.openai.com/docs/guides/vision · Gemini image understanding: https://ai.google.dev/gemini-api/docs/vision
+- Anthropic streaming: https://docs.anthropic.com/en/api/messages-streaming · NN/g response-time limits: https://www.nngroup.com/articles/response-times-3-important-limits/
 
 ## Deep reference
 
