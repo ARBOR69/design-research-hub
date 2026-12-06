@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "2.1"
+  version: "2.2"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -61,6 +61,17 @@ Flag → canary → watch crash-free sessions (≥99.5%) + the north-star event 
 - Physical-device pass with Larger Text 200% + Reduce Motion + Reduce Transparency ON; tablet/foldable emulator pass (Android 16 ignores orientation locks ≥600 dp).
 - Verify per beta — shipped docs have contradicted behavior.
 
+### Screen-reader accessibility pass (VoiceOver + TalkBack)
+
+Context: WebAIM Screen Reader Survey #11 (2026) — **72.2% use VoiceOver on mobile, 29.5% TalkBack**; test both on **real phones** (conformance-grade = current OS + one previous; simulators are dev convenience only).
+
+1. **Automated first, human for truth:** Xcode Accessibility Inspector (iOS) + Google Accessibility Scanner (Android) find missing labels, small targets, low contrast — they *cannot* tell whether a VoiceOver user can complete a purchase or whether swipe order makes sense.
+2. **Walk five journeys with the screen dimmed** (tester relies only on what's spoken): register → primary transaction → settings → error recovery → back. Log per problem: platform, screen, steps, *what was heard*, *what was expected*; rank by journey completion — a journey that can't finish is a blocker.
+3. **Per-screen audit:** meaningful name (not "button 4" or a filename) · reading order matches visual · focus lands where expected after screen changes and never sticks · roles/states announced (expanded/selected/on) · nothing depends on sight or gestures alone. 90-second structure audit: set TalkBack reading control to **Headings** — one h1, no skipped levels, outline alone should explain the page; then **Links** — every link must make sense out of context ("read more" ×N is the damning failure).
+4. **WCAG 2.2 mobile criteria that bite:** 2.5.1 pinch/path gestures need single-pointer alternatives (with TalkBack on, your swipe handler never fires — TalkBack took the swipe) · 2.5.2 act on lift not touch-down · 2.5.7 dragging needs tap alternatives · 2.5.8 targets ≥24×24 CSS px (aim 44 pt/48 dp) · 1.3.4 both orientations · 1.4.4 text to 200% (system largest setting) · 1.4.10 no 2-D scrolling at 320 px.
+5. **Dynamic changes must announce:** form errors on submit with TalkBack silent = 4.1.3 failure — render into `role="status"`/`aria-live="polite"` (or move focus to an error summary). Modal opens → focus moves in, stays in, returns to trigger on close.
+6. **Fix with platform APIs:** iOS `accessibilityLabel` matching visible text + correct trait (hide duplicate visible labels); Android `android:labelFor`, `contentDescription` only when spoken ≠ visible, `importantForAccessibility`. Prefer native semantics over custom workarounds; **never claim a screen compliant from a code/screenshot audit — device run required.**
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -114,6 +125,10 @@ Flag → canary → watch crash-free sessions (≥99.5%) + the north-star event 
 - Expo (Router, EAS Build/Update): https://docs.expo.dev · React Native New Architecture: https://react.dev/blog/2024/10/07/react-native-new-architecture
 - Flutter (Impeller, performance): https://docs.flutter.dev/perf · Dart: https://dart.dev
 - Offline-first patterns: Android guide https://developer.android.com/topic/architecture/data-layer/offline-first
+- WebAIM Screen Reader Survey #11 (2026): https://webaim.org/projects/screenreadersurvey11/
+- Apple VoiceOver practice: https://support.apple.com/guide/voiceover/turn-on-and-off-voiceover-vo36775/ios · Xcode Accessibility Inspector
+- Google TalkBack + testing guide: https://support.google.com/accessibility/android/answer/6151827 · Accessibility Scanner: https://support.google.com/accessibility/android/answer/9325012
+- BBC AT testing guide (minimum combinations): https://www.bbc.co.uk/accessibility/forproducts/guides/mobile-and-tablet/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

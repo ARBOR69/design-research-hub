@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "2.1"
+  version: "2.2"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -52,6 +52,15 @@ State matrix → squint-test hierarchy → APCA contrast → real strings/edge c
 5. **Empty states by cause** (not one state): first-use = name the missing thing + setup action; filtered-out = "No orders match these filters" (not "No orders yet" when orders exist); cleared-out = acknowledge the change; permission = plain language.
 6. **Loading:** name the operation + expected duration ("Generating report. Usually 20–40 seconds.") + Cancel. **Deletion test:** remove the line — if meaning, clarity, safety, or tone don't get worse, keep it removed.
 7. **Systemic signal:** when the same error fires for a large share of users, the copy is not the problem — redesign the interaction (a date picker that makes bad input impossible beats any "Invalid date format").
+
+### Focus, keyboard & live-region pass
+
+1. **DOM order = focus order.** Source order matching visual reading order makes 2.4.3 correct for free; CSS reordering (`order`, grid placement) does *not* move focus — mismatch is the classic failure. Prefer native `<button>`/`<a>`/`<input>` (focusable + operable with zero tabindex); `tabindex={0}` only for genuine custom controls *with* key handlers; **positive tabindex values are almost always a defect.**
+2. **Focus moves only on user action, only to visible things** (else 3.2.1 On Focus). Announce instead of moving with a live region. Rules: modal opens → focus in, Tab cycles inside, page behind inert, **Escape exits** (a trap with no keyboard exit fails 2.1.2), close → focus returns to trigger; delete a row → focus neighbor *before* DOM removal (`tabindex={-1}` container + live announcement); SPA route change → focus new page heading + update title.
+3. **Composite widgets = one Tab stop:** tabs/toolbars/menus/grids use **roving tabindex** (one item `tabindex="0"`, rest `-1`, DOM focus follows arrows) or `aria-activedescendant` when focus must stay in a text input (combobox). Follow APG key bindings exactly.
+4. **Focus visibility:** `outline: none` with no replacement is the #1 cause of failure — check links in text, buttons on colored banners, inputs in dark footers. WCAG 2.2 AA needs visible; AAA 2.4.13 (size + contrast) is a good target. New in 2.2: **2.4.11 Focus Not Obscured** — sticky headers must not fully cover the focused field (`scroll-margin-top`).
+5. **Live regions are precision instruments:** mount a *stable* region first, update its content later (same-tick insert may never announce — no standard fixed delay exists; never clear-and-reinsert on a timer). `role="status"`/`aria-live="polite"` for counts and saves; `role="alert"` **only for critical interruptions** — not routine validation. `aria-atomic="true"` when the whole phrase provides context. Region must never be `display:none`/`aria-hidden` while expected to announce; keep it narrow (announce "18 results found", not the whole results list). Session timeout needing a response → full `alertdialog` pattern, not an assertive toast.
+6. **Skip link** is the first focusable element (visually hidden until focused). Test matrix: Tab through everything → Enter/Space activates → Escape closes overlays → arrows drive dropdowns → focus cycles inside modals.
 
 ## Checklists
 
@@ -107,6 +116,9 @@ State matrix → squint-test hierarchy → APCA contrast → real strings/edge c
 - Baymard inline-validation research: https://baymard.com/blog/inline-validation
 - WCAG 3.3.1 Error Identification: https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html
 - W3C Design Tokens (DTCG): https://www.w3.org/community/design-tokens/ · Style Dictionary: https://styledictionary.com
+- ARIA Authoring Practices (APG) keyboard patterns: https://www.w3.org/WAI/ARIA/apg/patterns/
+- Focus management guide: https://accessibility.build/guides/focus-management · Live regions (WAI-ARIA): https://www.w3.org/WAI/ARIA/apg/practices/live-regions/
+- Inert/native dialog: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

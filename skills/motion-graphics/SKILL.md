@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "2.1"
+  version: "2.2"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -56,6 +56,13 @@ Ask one question: **does the animation need to know something the designer didn'
 - **CSS/SVG** for anything compositor-friendly: 0 KB, 120 fps at 50 instances, native a11y — Lottie's SVG renderer interpolates paths on the CPU; 20+ instances cause GC pauses.
 
 **Lottie authoring rules:** semantic layer names (`astronaut-body`, not `Shape 12` — unreadable JSON kills color theming); 30 fps for UI, trim empty head/tail frames; composition ≈ final screen size; run the **Feature Checker** before export (3D layers, standalone Gaussian blur, some blend modes, external-dependency expressions don't survive); optimize `.json` → `.lottie` (20–40% extra win); `useSubFrames={false}` when a 30 fps animation runs on a 60 Hz screen.
+
+### View Transitions implementation (2026 status)
+
+- **Same-document (SPA)** — `document.startViewTransition({ update })`: **Baseline Newly Available since Oct 14, 2025** (Chrome 111 / Safari 18 / Firefox 144). Safe to ship. Style via `::view-transition-old(root)` / `::view-transition-new(root)`; shared elements need the **same unique `view-transition-name`** on both sides (duplicates = transition skipped); `view-transition-name: match-element` auto-names list items; `view-transition-class` lets many elements share one animation; `types: ["backward"]` branches direction; promises: `ready` / `updateCallbackDone` / `finished`; skipped when page visibility is hidden.
+- **Cross-document (MPA)** — no JS trigger; both pages opt in with `@view-transition { navigation: auto; }` (must be in **outgoing and incoming** CSS). **Not Baseline** (MDN: limited availability — no stable Firefox until v162, ~Dec 8, 2026; still treat as progressive enhancement). Constraints: same-origin, user-initiated (link clicks + back/forward fire it; address bar/bookmarks/reload don't), **4-second timeout** (slow TTFB kills it silently), images distort by default → `::view-transition-old(hero), ::view-transition-new(hero) { object-fit: cover; }`. Lifecycle: `pageswap` (outgoing) / `pagereveal` (incoming) — guard `if (!event.viewTransition)`, use to assign names/types just-in-time; `:active-view-transition` (Baseline Jan 13, 2026) suppresses sticky toolbars/focus rings mid-transition; `:active-view-transition-type()` branches forward/back styling.
+- **Reduced motion is mandatory:** gate the opt-in — `@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }`.
+- **Decision:** SPA morphs → same-document VT (Baseline, default choice for detail/list transitions). MPA polish → cross-document VT as enhancement with a working non-animated path. Scroll choreography stays with scroll-driven CSS; pin/callback timelines stay GSAP.
 
 ## Checklists
 
@@ -110,6 +117,7 @@ Ask one question: **does the animation need to know something the designer didn'
 - Scroll-driven animations spec: https://drafts.csswg.org/scroll-animations/ · View Transitions: https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API
 - caniuse WebGPU: https://caniuse.com/webgpu · LoAF: https://developer.chrome.com/docs/devtools/performance/long-animations
 - Adobe AE animation basics: https://helpx.adobe.com/after-effects/using/animation-basics.html
+- View Transitions (MDN): https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API · `@view-transition`: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@view-transition · Baseline: https://web.dev/baseline
 
 ## Deep reference
 

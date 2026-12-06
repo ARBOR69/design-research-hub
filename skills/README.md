@@ -6,6 +6,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v2.1 deepening (round 2):** frontend testing layers + OWASP 2025 security pass · Flutter vs React Native stack decision · UX-writing/microcopy pass · Lottie-vs-Rive-vs-code delivery formats · product-analytics instrumentation review · Figma Make/MCP AI workflow · context engineering + MCP production playbook.
 
+**v2.2 deepening (round 3):** React 19/App Router production patterns · VoiceOver/TalkBack screen-reader pass (WebAIM #11) · focus-management + live-region rules · View Transitions 2026 implementation status · CSAT/NPS/CES survey design · component API design (compound/polymorphic/7-prop rule) · agent evals harness (capability vs regression, judge calibration).
+
 ## Index
 
 | Skill | Audience | One-line scope |

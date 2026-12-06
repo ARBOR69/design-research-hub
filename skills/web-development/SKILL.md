@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "2.1"
+  version: "2.2"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -62,6 +62,15 @@ Budget check → a11y pass (keyboard, SR, zoom 200%) → state-in-URL check → 
 - **CSRF** (now under A01): framework token first (`{% csrf_token %}` etc.), **HMAC-signed** double-submit for stateless APIs (plain double-submit proves nothing about *session*), SameSite=Lax as depth not sole control, reject `Sec-Fetch-Site: cross-site` on state-changing endpoints.
 - **A10 Exceptional Conditions** (new): fail closed, generic client message, detail logged server-side — stack traces never reach the user.
 
+### React 19 / App Router production patterns
+
+1. **Server by default, client islands deep.** Every App Router component is a Server Component unless `'use client'` — zero JS shipped, direct DB access. Push the client boundary down: a nav that renders links stays server; the dropdown that animates becomes the client leaf. Composition rule: Server wrapper passes **serializable** props/children into a Client leaf — never import a Server Component *inside* a client file.
+2. **Reads vs writes:** Server Components render (read-only); **Server Actions** (`'use server'`) mutate — no API-route + fetch + loading-state dance. A plain `<form action={save}>` works **before hydration** (progressive enhancement), then upgrades to optimistic streaming via `useActionState`/`useFormStatus`/`useOptimistic`. Heavy domain logic lives in `lib/domain/*`, called by both.
+3. **Caching mental model (four layers):** Request Memoization (per render tree — *not* per HTTP request; only dedupes `fetch`, wrap Prisma in `React.cache()`) · Data Cache · Full Route Cache · Router Cache. Since Next 15 the fetch default is **`no-store`** — declare caching explicitly (`cache: 'force-cache'`, `revalidate`, `unstable_cache` + `revalidateTag()`). With Cache Components: `'use cache'` + `cacheLife` for data/UI levels; fresh-per-request data gets `<Suspense>`, not `use cache`.
+4. **Streaming architecture:** break the page into independent sections, each with its own `<Suspense>` boundary — out-of-order streaming renders fallbacks early instead of blocking on the slowest query. Measured RSC migrations: **−38% JS, LCP −24%, TTI −31%, −15% DB round-trips**.
+5. **Error contract:** production Server errors surface as opaque digests — define typed error codes the client maps to user messages. `error.tsx` must be a Client Component and only catches its *subtree*, not the sibling layout.
+6. **Static-first:** `generateStaticParams` pre-renders parametric routes (200 posts → 200 static HTML, <10 ms at the edge vs on-demand ISR); dynamic (cookie/header) pages cost ~24 ms on cold requests. Keep heavy visual CSS client-side; server owns the data layer.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -116,6 +125,7 @@ Budget check → a11y pass (keyboard, SR, zoom 200%) → state-in-URL check → 
 - Testing: Testing Library principles https://testing-library.com/docs/guiding-principles · Playwright https://playwright.dev · Vitest browser mode https://vitest.dev/guide/browser · MSW https://mswjs.io
 - Security: OWASP Top 10:2025 https://top10.owasp.org/2025/ · Trusted Types https://developer.mozilla.org/en-US/docs/Web/Security/Trusted_Types · CSP https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
 - A11y: WCAG 2.2 https://www.w3.org/TR/WCAG22/ · axe-core https://github.com/dequelabs/axe-core
+- React 19: https://react.dev/blog/2024/12/05/react-19 · Next.js App Router caching: https://nextjs.org/docs/app/getting-started/caching · RSC: https://react.dev/reference/rsc/server-components
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

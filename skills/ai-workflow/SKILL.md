@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "2.1"
+  version: "2.2"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -61,6 +61,15 @@ Context is assembled **per node**, never one global prompt. Six layers: (1) syst
 - **Retrieval:** hybrid — deterministic/keyword where structure exists, semantic only where it doesn't; re-rankers enforce the budget by *choosing*, not appending. Ship prompt/retrieval changes behind an **eval gate** like any API change (missing-doc, conflicting-policy, prompt-injection, overlong-history cases).
 - **Logging per model call:** run id + node, instruction version, retrieval source IDs, token counts by section, validation failures, approval events — without leaking secrets.
 
+### Agent evals (the loop that replaces prompt-tweaking)
+
+1. **Two suites, different targets:** **capability evals** ("what can it do?") start *low* — a hill to climb; **regression evals** ("does it still do what it did?") sit near **100%** and run in CI on every change — a drop means something broke. Tasks graduate from capability to regression as they saturate; at 100% with no headroom, add harder cases (retire examples that saturate twice running).
+2. **Harness ≠ agent:** you're scoring model *and* scaffold together — same model can pass in one harness and fail in another. **Transcript ≠ outcome:** grade what the system looks like *after* (ticket status, tests green), not what the agent claimed. Grade outcomes, not routes — fixed tool-call sequences punish valid unexpected solutions; use partial credit (verified-customer-but-no-refund still beats stalled).
+3. **Grader ladder:** deterministic **code first** (unit tests, schema, end-state queries — free and traceable), **calibrated LLM judge** where code can't reach (rubric, one dimension per judge, allow "Unknown" to avoid hallucination), **humans** to calibrate judges and settle disputes. Judge hygiene: label 20–30 traces by hand → require **75–90% agreement**; different model than the agent; watch **position bias** (swap order, flip = tie) and **length bias** (state brevity is positive); re-calibrate on judge-model changes; judge never grades tasks it helped build.
+4. **Start small:** 20–50 real tasks harvested from production traces (enough for expensive multi-step agents); balance the set with *should-not-happen* cases (test only "searches when it should" → you get an agent that searches for everything); write a **reference solution** per task to prove solvability + grader correctness; 0% pass@100 usually = broken task, not incapable agent.
+5. **Report more than one number:** pass@1 (single-shot) and pass^k (all attempts — the bar for customer-facing agents) per slice, plus cost/latency (p50/p95); hold out **30%** never touched during prompt dev — train-up/held-down = overfitting. Quarantine flaky tasks (variance >1 across 3 reruns).
+6. **Close the loop:** every production failure becomes a task; datasets, rubrics, judge prompts, and graders live **in version control** beside code; wire the harness to CI and fail the build when a dimension regresses past baseline. Log traces, sample for review, route back. (Watch the tooling floor moving — e.g., OpenAI's hosted Evals platform retires Nov 30, 2026: keep harnesses programmable.)
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -115,6 +124,9 @@ Context is assembled **per node**, never one global prompt. Six layers: (1) syst
 - Context engineering guide (Sourcegraph): https://sourcegraph.com/blog/context-engineering
 - Anthropic agent skills docs: https://docs.claude.com/en/docs/claude-code/skills (client-agnostic patterns)
 - Thoughtworks Technology Radar (Nov 2026, instruction bloat → hooks): https://www.thoughtworks.com/radar
+- Anthropic: Demystifying evals for AI agents: https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
+- SWE-bench Verified (outcome grading): https://www.swebench.com · LangChain eval readiness checklist: https://blog.langchain.dev
+- LLM-as-judge calibration practices: https://arxiv.org/abs/2306.05685 (Judging LLM-as-a-Judge MT-Bench)
 
 ## Deep reference
 

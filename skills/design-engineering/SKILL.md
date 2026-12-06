@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "2.1"
+  version: "2.2"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -43,6 +43,15 @@ Context: Figma's **State of the Designer 2026** (906 designers) — 72% now use 
 2. **Know what each tool is for:** *First Draft* = sections/screens wireframe→hi-fi (Figma's own UI libs, not yours); *Replace content* = realistic copy instead of lorem; *Add interactions* = wire top-level frames automatically; *Make* = full prompt→interactive prototype with real data (Supabase) — but it lives in **its own environment**: outputs are prototypes, **not editable Design layers**, credits burn fast (free 500/mo, Pro 3,000), and brand application sometimes makes designs *worse*.
 3. **The handoff spine:** **Dev Mode AI** emits HTML/CSS/Tailwind/SwiftUI/Compose with layout-aware structure → **Code Connect** maps Figma components to code components (CLI supports slots + prop mapping) so AI hitting a component looks up the mapping first → **Figma MCP server** lets Claude Code/Cursor pull layers as code *and* push code back as editable layers ("Code to canvas").
 4. **Hard rule:** Make/Sites output is **prototype-grade** — known criticism includes inaccessible generated code. Human review for a11y, semantics, and production readiness before anything ships; the design system + Code Connect + MCP + human-engineered IDE loop is the robust path, not prompt-to-prod.
+
+### Component API design (the 3-year test)
+
+1. **>7–8 props = composition, not configuration.** Boolean variant props fail the day you need a new variant and permit illegal states (`isPrimary && isDanger`) — use TypeScript **union types** for mutually exclusive choices so illegal states are unrepresentable. Simple cases always become complex: configuration for the simple, composition for the complex.
+2. **Compound components** for multi-region structures (header/body/footer, Tabs, Accordion): parent owns state via context, children own rendering; namespace exports (`Tabs.List/Trigger/Content`); `useId()` for hydration-safe generated aria IDs; throw a helpful error outside the parent; expose a `useXContext()` hook for advanced consumers; memoize context value (inline objects re-render every subscriber). Don't wrap a plain Button in `<Button.Label>` — leaf/stable use cases stay prop-driven.
+3. **Controlled *and* uncontrolled with one mental model:** explicit `value`/`defaultValue`, `open`/`defaultOpen` — never both semantics half-implemented. State reducer (`dispatch` interception) lets consumers override transitions (Downshift/React Query style) without the library anticipating every case.
+4. **Polymorphism (`as`) narrow and typed:** `PolymorphicProps<E extends ElementType>` keeps TS inferring `href` for `as="a"` and rejects it on `button`. Use only for **primitives** (Button/Text/Box) where semantics genuinely vary — never DataTable/Modal (a Modal is always a dialog). `as="a"` for real links; breaking semantics = a11y bug.
+5. **Escape hatches always:** `className` + `...rest` spread onto the root (data-testid, aria-*, handlers without API churn). One level of slotProps beats leaking internals. Hierarchy 2026: **hooks for logic, composition for UI, render props almost never.**
+6. **Docs one-question-per-component:** what it solves, typical usage, a11y requirements, stable vs advanced props. **Test where failure is expensive:** Modal keyboard/focus trap, Form labels/errors/aria, Button disabled+focus — user-level assertions (roles/labels), not DOM structure. **Server-compatible by default:** Text/Box/Card ship zero JS; only interactive leaves (Dropdown/Dialog/Tabs) get `'use client'` — a design system where everything is client-only bloats every route.
 
 ## Checklists
 
@@ -93,6 +102,9 @@ Context: Figma's **State of the Designer 2026** (906 designers) — 72% now use 
 - Style Dictionary v4 (DTCG): https://styledictionary.com · DTCG explainer: https://zeroheight.com/learn/the-design-tokens-spec-dtcg-explained/
 - Tokens Studio: https://tokens.studio · Terrazzo: https://terrazzo.app
 - shadcn/ui: https://ui.shadcn.com · Radix primitives: https://www.radix-ui.com/primitives
+- React composition/patterns: https://react.dev/learn/describing-the-structure · React 19 `useId`/Context: https://react.dev/reference/react/useId
+- APG (accessibility the component must own): https://www.w3.org/WAI/ARIA/apg/patterns/
+- TypeScript discriminated unions: https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions
 
 ## Deep reference
 

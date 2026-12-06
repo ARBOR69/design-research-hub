@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "2.1"
+  version: "2.2"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -50,6 +50,22 @@ Hypothesis (falsifiable) → primary metric + guardrails → power analysis → 
 4. **Intent events** capture attempts (`share_attempted` with `success:false`) — attempt→completion gaps run **15–40%** and are invisible if you only track success. **TTFV/activation event**: atomic, leadership-defined (not engineer's judgment), carries `days_since_signup`, last step of the activation funnel.
 5. **Living tracking plan / event registry:** name, description, entity+action, schema, owner, added date. Audit quarterly: pull 30-day inventory (events fired ≥10×), flag PII in properties, naming drift, duplicates, undocumented events, and gaps — remediation backlog with owners.
 6. **Funnel drop playbook:** decompose *which step* → segment *who* → cross-check *is it a new cohort* → test hypotheses, don't guess. Largest single drop = where to focus first.
+
+### Survey design (CSAT / NPS / CES)
+
+| | CSAT | NPS | CES |
+|---|---|---|---|
+| Question | "How satisfied with **this** interaction?" | "How likely to recommend us?" | "How easy was it to do X?" |
+| Scale | 1–5 | 0–10 | 1–7 |
+| Moment | Immediately after an event (within ~60 min) | Quarterly relationship / 30–60 d pre-renewal | Right after a task (support, onboarding, checkout) |
+| Formula | (4s+5s)/all × 100 | %promoters(9–10) − %detractors(0–6) | mean or easy-share — **state which** |
+| Best at | Which touchpoint is weak | Trajectory + verbatims | Predicting friction/churn |
+
+1. **Trigger at the outcome moment, not the calendar:** ticket resolved → CSAT/CES; onboarding milestone → CES; relationship NPS quarterly or pre-renewal. Never survey the same customer with all three inside 30 days; suppress repeats (e.g., 14-day window for CES).
+2. **One rating question first** — every required field before the score suppresses completion; open-text "why" *after*, optional (10–30% response, but the themes often beat the number).
+3. **Wording is measurement:** neutral not leading ("How satisfied…" not "How much did you enjoy…"); never double-barreled ("fast *and* accurate?" → answer is "fast but wrong" → one number can't express it → they guess). Pew: small wording changes move responses — keep wording/scale **frozen** across time or run both and disclose.
+4. **Disclose the recipe:** scale, labels, top-box rule, denominator, exclusions, n and response rate. A score without n is unreadable (9 @ 89% ≠ 900 @ 71%). **Rising score + falling response rate = warning, not win** — at 5–15% response rates the quiet middle (where churn lives) is invisible; assume true satisfaction sits below measured.
+5. **Benchmarks are orientation, not targets:** match metric definition → population/event → design/field period *before* comparing; internal trend by touchpoint beats any industry average. Don't convert a 1–7 CES to 1–5 and call it comparable; don't compare relationship NPS to post-ticket NPS unlabeled.
 
 ## Checklists
 
@@ -104,6 +120,8 @@ Hypothesis (falsifiable) → primary metric + guardrails → power analysis → 
 - HEART framework (Google): https://services.google.com/fh/files/misc/hea_rit_paper.pdf
 - SUS (Usability Scale): https://measuringu.com/sus/ · System Usability Scale interpretation
 - WCAG 2.2 for research protocols: https://www.w3.org/TR/WCAG22/
+- AAPOR response-rate standards: https://aapor.org/standards-and-ethics/ · Pew question-design guidance: https://www.pewresearch.org/journalism/working-with-survey-questions/
+- Bain NPS method: https://www.netpromoter.com/know/ · Gartner CES origin: https://www.gartner.com/en/customer-service-support/insights/customer-effort-score
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
