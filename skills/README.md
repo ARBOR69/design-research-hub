@@ -54,6 +54,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.15 deepening (round 26):** server actions (public-endpoint rule, return-don't-throw, useActionState/useFormStatus, production races) · Android 16 behavior (edge-to-edge enforcement, predictive back migration, staged opt-out) · error messages (recovery taxonomy, next-safe-action copy, state matrix) · micro-interactions (trigger→feedback→loops, timing table, intensity matching) · cognitive walkthrough (four questions, believable-yes discipline, severity bands) · cross-platform parity (sharing spectrum, convention matrix, parity layer) · model routing (cascade economics, calibrated escalation, fallback chains).
 
+**v3.16 deepening (round 27):** View Transitions (same-doc Baseline vs cross-doc enhancement, name uniqueness, pageswap/pagereveal) · Gradle performance (configuration cache discipline, version catalogs, one-change-at-a-time) · content design (voice/tone axes, tone matrix, glossary governance) · scroll snap (mandatory vs proximity, peek carousels, escape rules) · personas (traceability, merge test, synthetic-persona fallacy) · Figma libraries (mode architecture, branches/versions, silent variable updates) · preference optimization (DPO default, RLHF control surface, RLAIF scale limits).
+
 ## Index
 
 | Skill | Audience | One-line scope |

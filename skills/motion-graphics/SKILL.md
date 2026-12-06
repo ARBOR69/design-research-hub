@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.15"
+  version: "3.16"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -281,6 +281,15 @@ NN/g: a **trigger** (user action or system-state change) paired with **feedback*
 3. **Hard constraints:** **`prefers-reduced-motion` non-negotiable** (WCAG 2.3.3 — vestibular disorders/migraines/seizures are real; replace with instant state or simple fade) · **never remove `:focus-visible`** (if click changes appearance, the focus ring stays for keyboard) · color never the sole state indicator (red border + message/icon) · `aria-live="polite"` for toasts and validation messages.
 4. **Don'ts:** **don't animate everything** (every element bouncing = circus; reserve motion for meaningful transitions) · **don't animate to hide slow performance** (fancy loader ≠ acceptable 10 s load — fix the performance) · **don't block interaction during animations** (click/scroll/navigate must work mid-transition) · design for INP: interaction latency is the budget that makes feedback *feel* connected — a 200 ms animation behind a 800 ms INP reads as broken, not delightful.
 
+### Scroll snap (mandatory vs proximity, carousels without JS)
+
+Baseline widely available since 2022 — no fallback needed (unsupported = free scrolling). Two elements: **container** gets `scroll-snap-type: <axis> <strictness>` (axis without strictness = **proximity** assumed) · **children** get `scroll-snap-align: start|center|end` (unset = `none` = un-snappable under mandatory → **element can't be scrolled into view**).
+
+1. **The strictness decision:** **`mandatory`** — must settle on a snap position whenever scrolling stops (carousels, fixed card decks, one-screen panels) · **`proximity`** — snaps only when the scroll ends *near* a point (page sections, long content) · **the trap**: mandatory on content taller than the snapport **traps readers** (a section with more text than fits gets yanked past; UA can't help when a child overflows its snap area — "never mandatory if children overflow the parent") · page-level: snap on **`html`, not `body`** · spec escape hatches: UAs must let users escape a snap (naïve nearest-snap can trap when the next point is >2 screens away); snap areas larger than the snapport allow free scrolling *within* them, resisting only outward — **use that for long sections inside mandatory parents** (nested top-snap sections with subsections: short ones snap, long ones scroll freely).
+2. **The supporting properties:** **`scroll-padding`** on the container (inset like padding — reserves space for fixed headers so snaps land *below* the 64 px bar; also fixes anchor jumps) · **`scroll-margin`** on children (per-item outset) · **`scroll-snap-stop: always`** = don't let a hard flick skip items (normal = may skip past; use when each item must be seen) · `scroll-padding-inline` + card widths < container (`flex: 0 0 85%`) = **peek the next card** (visible edge = "there's more to swipe"; a perfectly-fitted slide doesn't) · `overscroll-behavior-x: contain` on tracks (no pull-to-refresh fights).
+3. **Carousels (the JS-free kind):** snap carousels are just scrollable containers — **natural a11y advantage over JS carousels** (SR/keyboard use standard scroll mechanics, no custom ARIA roles/handlers) · add `role="region"` + `aria-label="Customer photos"`, keep slides as a list, **don't hide off-screen slides from SR** · prev/next buttons = `scrollBy({left: ±step, behavior:'smooth'})` where step = child width + gap; works with `scrollIntoView()`/anchor links too · **never autoplay without pause** (pause on hover/focus/touch) · hide scrollbars only for *supplementary* carousels (primary content keeps the visual cue) · keyboard: make the scroller focusable (`tabindex="0"` + name) so arrows scroll it.
+4. **Full-page section snapping:** looks great in demos, annoys readers when one section overflows → **proximity for page sections**, or guarantee every section fits `100svh` · `scroll-padding-top: header-height` + `min-height: calc(100svh - header)` panels · `scroll-behavior: smooth` **inside `@media (prefers-reduced-motion: no-preference)`** — but snapping itself is fine under reduce (it moves only as far as the reader asked) · content changes trigger re-snap (spec: UA re-evaluates when snapport content changes — watch dynamic content) · common bugs: `scroll-snap-type` on children instead of parent · parent doesn't actually overflow (needs `overflow-x:auto` + fixed size) · missing `scroll-snap-align`.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -359,6 +368,7 @@ NN/g: a **trigger** (user action or system-state change) paired with **feedback*
 - Vaul (sheet physics): https://github.com/emilkowalski/vaul · Material bottom sheets: https://m2.material.io/components/sheets
 - cursor property: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor · reduced motion: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
 - NN/g microinteractions: https://www.nngroup.com/articles/microinteractions/ · WCAG 4.1.3: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+- MDN scroll snap: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-snap · spec: https://drafts.csswg.org/css-scroll-snap/
 
 ## Deep reference
 
