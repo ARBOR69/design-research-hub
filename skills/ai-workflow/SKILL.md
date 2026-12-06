@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.14"
+  version: "3.15"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -273,6 +273,15 @@ In RAG, hallucination has a narrow testable meaning: **the answer contains a cla
 3. **Diversity & balance:** track domains/skills/difficulty/languages/formats; stratified sampling · **source caps** (≤20% from any single domain/generator — prevents one voice dominating) · **synthetic data**: bootstrap and rare-case coverage only — same quality gates + human review, watch ratio, paraphrase carefully (don't create semantic near-dups that evade dedup); generator bias amplifies · storage: JSONL shards ~50–200 MB, stable IDs, manifest with counts+hashes; **semantic versioning, never mutate released shards**.
 4. **The data card (non-negotiable):** purpose, collection process, preprocessing pipeline, known limitations, bias analysis, safety policy, takedown contact · metadata per row: id, source, license, domain, language, tokens, created_at, pseudonymous annotator, quality score, safety tags, split · **version + lineage** (content hash → reproducible runs, trace any example to its source) · pre-flight checklist: dedup exact+near across splits · leakage tests pass · coverage matches target · source caps enforced · templates documented · QA checklist run · data card published · version locked · common failure modes: incompatible role schemas in one dataset · eval contamination from paraphrased twins · **over-filtering that erases rare-but-important patterns** (tables, math, code fences, citations) · start-small-then-extend: if validation shows the pattern learned, you're done — before adding rows, check the ones you have are *consistent with each other*.
 
+### Model routing & cascades (cheap first, escalate on evidence)
+
+**Route** = pick a tier up front (rule-based by task type, or a learned classifier predicting small-model success). **Cascade** = cheap model first, **escalate only when a check fails**. RouteLLM-style routing: **~95% of frontier quality while routing ~85% of queries cheap → 45–85% cost cuts**. Cascade cost = `small + check + (escalation_rate × large)` — saves while below flat-large pricing; **escalated requests pay both models *serially***.
+
+1. **When small-first works (all three):** large price gap (frontier vs efficient ≈ 5×; Haiku 5.5 $0.10/$0.50 vs Sonnet $2/$10 vs Opus $4/$20 per M — note **>100K-token prompts hit 5× Haiku rates**, cutting the ratio to 4×) · **enough traffic stays cheap** (if >~50–60% escalates, savings shrink and latency grows; **below a few hundred K requests/month, upkeep can outweigh the saving**) · **mistakes are catchable cheaply** · skip when traffic is uniformly hard, the trigger can't be validated on labeled data, or router engineering > savings — **instrument first**: log what fraction the cheap model alone would get right.
+2. **Escalation triggers, strongest first:** **① structural signals** — schema check, tool args type-check, plausible length (a model out of its depth **fails structurally before semantically**; catches most extraction/tool-call cases for free) · **② self-reported confidence** — same call, one more field, but **LLMs are not calibrated out of the box**: treat as *ranking*, not probability; correlate against ground truth on *your* task before thresholding · **③ judge model** — most expensive, most flexible; inherits judge biases (position/length/self-preference) · **retrieval-coupled confidence**: poor retrieval quality → escalate regardless of model confidence · **early abstention** ("I don't know" → escalate): −13% cost, −5% errors for +4.1% abstention in research.
+3. **Calibration discipline:** **empirically calibrated thresholds are non-negotiable** — intuition-set thresholds are miscalibrated; measure *your* workload (fraction small gets right per confidence level) against your acceptable error rate · multi-tier: thresholds **interact** (tier-1 too low floods tier-2; those may not reach tier-3) — greedy per-tier tuning is the tractable approximation · **set thresholds per request type**, not one global number (some types never route cheap) · **threshold drift**: provider model updates, prompt changes, distribution shift silently move threshold↔accuracy — **re-validate on schedule and on any model/prompt/price change**, not just launch · A/B against control on a traffic slice (resolution rate, complaints, reopened tickets).
+4. **Economics & operations:** price the full ledger — *model saving − upkeep − (extra errors × cost per error)*; accept only with margin · measure **p50/p90/p99 latency, not mean** (a strategy cutting mean 10% while raising P99 50% is worse UX) · **cascade latency compounds exactly on the hard requests** — profile the budget before choosing cascade over direct routing (300 ms small + 800 ms large > 1 s on escalated) · every path needs a **fallback chain**: cheap fails → mid-tier; provider 429/5xx → compatible model *on another provider* (single-provider dependency breaks routing) · per-model prompt variants (tuned prompts don't transfer) · **prompt caches are per-model** — splitting traffic lowers each hit rate · monitor routing distribution in production (traffic drift shifts cost) · single-model alternative first: **effort levels within one model** — measure before building multi-model machinery · hybrid default: route first (avoid obviously mismatched tiers), cascade within tier.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -353,6 +362,7 @@ In RAG, hallucination has a narrow testable meaning: **the answer contains a cla
 - OpenAI structured outputs: https://platform.openai.com/docs/guides/structured-outputs · Pydantic: https://docs.pydantic.dev/latest/
 - Ragas faithfulness: https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/ · Anthropic hallucinations: https://docs.anthropic.com/en/docs/build-with-claude/reduce-hallucinations
 - Dedup paper (Lee et al.): https://arxiv.org/abs/2107.06499 · LIMA: https://arxiv.org/abs/2305.11206
+- RouteLLM: https://arxiv.org/abs/2406.18665 · model cascades: https://arxiv.org/abs/2306.06658
 
 ## Deep reference
 

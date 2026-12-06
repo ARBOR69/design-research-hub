@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.14"
+  version: "3.15"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -267,6 +267,15 @@ Server Components run only on the server (**no JS shipped**, async/await native,
 3. **The four layers (know which one bit you):** **① Request Memoization** (dedupe within one render tree) · **② Data Cache** (persists across requests; per-fetch revalidate/no-store) · **③ Full Route Cache** (HTML+RSC payload at build; `revalidate = 0` on the segment) · **④ Router Cache** (client-side navigation) · the classic trap: **`revalidate=0` on page.tsx does NOT constrain layout.tsx** — layout has its own cycle and can serve stale data under a fresh page · `cache:'no-store'` (this fetch) ≠ `revalidate=0` (this segment's full-route cache) · decision table: static → nothing extra · changes every N min → `revalidate = N` · fresh every request → `cache:'no-store'` · auth-dependent → `cookies()/headers()` forces dynamic · interactive → client component, only that leaf.
 4. **Client data libraries:** need shared browser cache/focus-revalidate/polling/optimistic updates → SWR/TanStack/Apollo · initial view needs server data → provide it via fallback props/`HydrationBoundary` (or stream through Suspense) · client-only fetch after hydration → `useSWR`/`useQuery` (inline loading states) vs suspense variants (boundary-coordinated reveal) · **three freshness policies can coexist** (server cache `cacheLife`, router cache, client library) — they needn't match, but **cache identities and mutation invalidation must stay coordinated**: after a mutation, update the browser cache *and* invalidate the server tag that seeded it (`updateTag` immediate / `revalidateTag(tag,'max')` stale-while-revalidate / `{expire:0}` for webhooks) · optimistic updates must **restore on failure** · verify server/client rendering with server logs (dev) or bundle analyzer (prod).
 
+### Server Actions & forms (public endpoints, return-don't-throw, progressive enhancement)
+
+Server Actions (`"use server"` — function or whole-module directive) are **RPC endpoints anyone can POST to**: treat them as public — **verify auth/authz inside every action**, even when the form renders on an authenticated page; **never trust hidden fields for user id/owner** (read session at the top, short-circuit).
+
+1. **The form contract:** `<form action={serverAction}>` calls it with FormData — **works without JavaScript** (Server Components: real progressive enhancement; Client Components: submissions queue until hydration) · this is the path `onClick` cannot give you · multi-field forms: `Object.fromEntries(formData)` (watch `$ACTION_`-prefixed extras) · extra args via **`bind`** (works both sides, PE-friendly) — hidden inputs end up unencoded in HTML · non-form triggers call the action like a normal function.
+2. **Validation:** **server-side is the source of truth** — Zod/Valibot `safeParse` (never throws; `flatten().fieldErrors` = field-keyed arrays) · client HTML attrs (`required`, `type=email`) only as fast pre-checks; **`noValidate` on the form** so your styled, translatable messages replace native popups · validate the current step/field, return early with errors · **schema-first**: same Zod object validates at the boundary and types the response.
+3. **useActionState vs useFormStatus vs useReducer:** `useActionState(action, initialState, permalink?)` → `[state, formAction, isPending]` — action signature gains **`prevState` first** (React 19 renamed from `useFormState`, moved `react-dom`→`react`) · **permalink** = hidden-field URL for no-JS fallback · `useFormStatus` reads the nearest parent form's pending — **must live in a child rendered inside `<form>`** (same level as the tag = always `pending:false`); React 19 adds `data/method/action` · `useActionState` wins when next state depends on the server response; `useReducer` wins for client-only multi-branch machines · **return typed state on every path** (a code path returning `undefined` renders silently nothing).
+4. **Errors & the production gaps:** **expected errors → return state objects** (validation, duplicate, rate limit — keeps the form mounted); **unexpected → throw** to the error boundary (DB down, timeout — but throwing unmounts the tree) · never try/catch-and-swallow expected errors · **timeout wrapper required** (React won't clear `isPending` on a hung action — button disabled forever) · **double-submit race**: React batches state but doesn't dedupe concurrent action calls — disable on `isPending` + client dedupe + server request-id/idempotency key · **session expiry** → detect 401 in state, `redirectTo` login (not a generic error) · form reset: no built-in — ref `.reset()` on success flag or replace the form with success UI · optimistic: `useOptimistic` (or action returns desired state early; failure returns original data for rollback) · **cache coherence**: mutations must invalidate — `updateTag` (Cache Components: immediate, read-your-writes) / `revalidateTag(tag,'minutes')` (eventual) / `revalidatePath` (route) — tag what you cache so one call busts it · offline: experimental `useOffline` keeps interrupted actions pending until reconnect.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -345,6 +354,7 @@ Server Components run only on the server (**no JS shipped**, async/await native,
 - Apple HLS authoring: https://developer.apple.com/documentation/http-live-streaming/hls-authoring-specification-for-apple-devices · hls.js: https://github.com/video-dev/hls.js
 - postMessage MDN: https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage · iframe sandbox: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/iframe#sandbox
 - Next.js caching: https://nextjs.org/docs/app/building-your-application/caching · client-side data fetching: https://nextjs.org/docs/app/guides/client-side-data-fetching
+- Server Actions forms: https://nextjs.org/docs/app/guides/forms · mutating data: https://nextjs.org/docs/app/getting-started/mutating-data
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

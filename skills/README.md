@@ -52,6 +52,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.14 deepening (round 25):** RSC caching (four-layer mental model, server wrapper/client leaf, request memoization limits) · App Review readiness (pre-flight checklist, privacy manifest machinery, rejection response flow) · onboarding & empty states (pattern choice, empty-state anatomy, activation vs retention) · custom cursors (native-first, 32 px rules, gated followers) · interview questions (last-time anchoring, non-leading probes, 80/20 ratio) · adoption playbook (derisk→enable→finish, contribution tiers, rollout phases) · fine-tuning data prep (split-before-clean, dedup ladder, rubric agreement, data cards).
 
+**v3.15 deepening (round 26):** server actions (public-endpoint rule, return-don't-throw, useActionState/useFormStatus, production races) · Android 16 behavior (edge-to-edge enforcement, predictive back migration, staged opt-out) · error messages (recovery taxonomy, next-safe-action copy, state matrix) · micro-interactions (trigger→feedback→loops, timing table, intensity matching) · cognitive walkthrough (four questions, believable-yes discipline, severity bands) · cross-platform parity (sharing spectrum, convention matrix, parity layer) · model routing (cascade economics, calibrated escalation, fallback chains).
+
 ## Index
 
 | Skill | Audience | One-line scope |

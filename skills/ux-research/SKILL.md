@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.14"
+  version: "3.15"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -265,6 +265,15 @@ Interviews surface **why** — motivations, frustrations, mental models — the 
 3. **Probing:** "What do you mean by that?" (never interpret a vague answer yourself) · "Can you give me a recent example?" · "What happened next?" · "Who else was involved?" · **Five Whys** toward root cause (5 = guideline; stop when answers stop revealing) · **echo** the last few words as a question · **silence 3–5 s** after they finish (the most honest detail often comes in the pause) · **ask for stories** ("walk me through exactly what happened") over "why did you do that?" · **follow the energy** — animated topic beats the guide · **gentle redirect**: "That's interesting — I want to come back to something you mentioned earlier…" · **don't rephrase their words back** (you'll lead them to your interpretation — use theirs) · no enthusiastic nodding/"great answer" (signals which answers please you).
 4. **Ratio & capture:** **~80% participant talking, 20% you** · dedicated note-taker (you can't listen while typing; solo = record + sparse timestamps) · capture **direct quotes in quotation marks** (with timestamps), hesitation/confusion, **behaviors not just words**, mark interpretations distinctly from what was said · sentiment matters for prioritization (frustrated pain point > matter-of-fact same feature) · **5–8 participants per segment** · immediately post-session: 2–3-sentence summary while memory is sharp · synthesis: one observation per sticky → affinity groups; repository tags by participant/theme; **one person saying something = interesting, five independently = a finding** · recruit **strangers** (friends/family know your thinking and tell you what you want to hear) · the guide is not a checklist — genuinely interesting detours get followed · don't share findings before synthesis.
 
+### Cognitive walkthrough (learnability, four questions, no users needed)
+
+Expert review of **learnability**: can a first-timer work out what to do at each step *without knowledge they don't have*? Cheap, no participants — but findings are **predictions, not observed difficulties**; use it to strip likely problems early, then usability-test the high-risk assumptions.
+
+1. **Setup (answer before the session):** **whose perspective** (relevant prior knowledge, motivation, vocabulary, accessibility needs — recorded, not hand-waved) · **which task** — one critical, bounded journey ("create and send an invitation", not "manage team access" — whole-product reviews produce broad unactionable observations) · **the correct action sequence** (the happy path, step list) · **which artifact version** (freeze the prototype — otherwise findings differ because screens changed, not judgments) · **2–5 evaluators** (UX/product/design/support/domain) with a shared worksheet: step · expected action · answer per question · **interface evidence** · issue · severity · recommendation · roles: facilitator presents, recorder captures determinations + reasons.
+2. **The four questions at every step:** **① will users try to achieve the right result?** (is it clear *some* action is needed and what for?) · **② will they notice the correct action is available?** (visible/prominent/recognizable *right now*) · **③ will they associate the action with the result they want?** (does the label/Icon connect to *their* goal — "Provision" fails a persona who doesn't know the word) · **④ after acting, will they see progress?** (feedback confirms it worked and what's next — **"Saved" doesn't say whether the invitation was sent, drafted, or blocked; "Invitation sent to name@…" does**) · step passes only on **four yeses**; **one no = failure** · (Spencer's pared version: *know what to do?* + *know you did it right?*)
+3. **The disciplined walk:** facilitator introduces task + predefined sequence; group walks action-by-action · **if a step fails, record it, then continue *as if it succeeded*** (assume the system gave correct feedback — keeps later steps analyzable) · every "yes" must be **believable** — challenge it to unearth assumptions ("yes, because…" exposes what the team believes about users) · record **why** for every determination · **no design defense, no solution brainstorming during the walk** (solutions in a separate session after) · laptops closed · capture evidence, never vibes: **"users will be confused" is banned** → *"a first-time admin may not select 'Provision': the label is absent from the scenario's vocabulary and sits beside unrelated account actions"*.
+4. **Output:** separate **confirmed defects** (missing accessible name on an essential control) from **assumptions needing research** (consequential predictions still get validated) · severity: **blocker** (prevents completion) / **serious friction** (critical action unreliable) / **moderate friction** (slows, misdirects) / **minor improvement** · multiple "no"s on one step = highest priority; task-completion "no" = blocker first · recommendations **as narrow as the evidence** ("clarify the relationship between workspace selection and invitations" beats prescribing a redesign) · each finding gets an **owner + validation method**, then retest · vs usability testing: walkthrough = likely learnability issues, fast, early-prototype-friendly; testing = observed behavior, performance measures, unanticipated strategies — walkthrough **cannot establish prevalence**.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -343,6 +352,7 @@ Interviews surface **why** — motivations, frustrations, mental models — the 
 - NN/g portfolio advice: https://www.nngroup.com/articles/what-ux-managers-look-for-in-ux-portfolios/
 - NN/g service blueprints: https://www.nngroup.com/articles/service-blueprints-definition/
 - NN/g interviews: https://www.nngroup.com/articles/interviewing-users/ · qualitative analysis: https://www.nngroup.com/articles/which-ux-research-methods/
+- NN/g cognitive walkthrough: https://www.nngroup.com/articles/cognitive-walkthrough-workshop/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

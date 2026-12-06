@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.14"
+  version: "3.15"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -272,6 +272,15 @@ Sheets/drawers/swipes that track the finger. **Rules:** (1) **1:1 means 1:1** �
 2. **JS follower (only for trails/morph/blend):** `pointer-events: none` **first** (a follower div otherwise eats every click — the bug that makes a site unusable) · `position: fixed` (viewport-aligned) · **`transform: translate3d`, never top/left** (layout recalc per frame = stutter) · rAF interpolation loop, ease **0.05 (heavy drag)–0.3 (near-instant)** — never throttle mousemove for position, let rAF cap updates at 1/frame · no large box-shadow blurs (paint bottleneck); `will-change` only if jank appears · trails: **<20 DOM nodes** total · test in incognito/clean profile.
 3. **Gating:** `@media (pointer: fine) and (hover: hover)` — followers on touch are worse than useless (frozen corner or last-tap jump); `(pointer: coarse)` is the 2026 detection standard · **`prefers-reduced-motion`: restore the real cursor** (the OS cursor is an assistive feature users enlarge — hiding it for a thinner decorative circle is a downgrade; a lagging follower is exactly what reduce-motion exists for) · **never `cursor: none` on form fields** (I-beam/caret) · hybrid devices need non-hover paths for any hover-only action (button/long-press/focus/persistent) · iframes/video overlays break the illusion · provide a disable toggle if it's a signature effect · `cursor: none` outside games/drawing tools = strongly discouraged.
 
+### Micro-interactions (trigger → rules → feedback → loops)
+
+NN/g: a **trigger** (user action or system-state change) paired with **feedback** (small, contextual response). Four design questions: **① trigger** — what starts it (tap/keystroke/timer/server event)? visible? reachable by keyboard and screen reader? · **② rules** — what happens, in plain words; **write the states down: idle, pressed, loading, success, error, disabled** (plus data states: empty/loading/partial/populated/error/stale; process states: idle/in-progress/success/failure/partial-success) · **③ feedback** — what's seen/heard/felt per state; **every state needs a visual, none color-alone** · **④ loops & modes** — the second time? the hundredth?
+
+1. **Timing budgets (Nielsen's limits, still cited):** **0.1 s** = feels instantaneous (no feedback needed) · **1 s** = flow of thought uninterrupted (simple indicator) · **10 s** = attention held (progress %/skeleton) · beyond = abandonment risk (progress + explanation) · interaction-specific starting points: hover **100–150 ms** · button press **~100 ms** (must feel connected to the physical action) · toggle **150–200 ms** · modal open **200–250 ms** (reorientation), close **150–200 ms** (exits faster than entrances) · element fade-in **200–300 ms** · toast **300 ms in / 200 ms out** (entrance needs attention, exit doesn't).
+2. **Match feedback intensity to significance:** trivial (hover/focus) → subtle change, 100–150 ms · reversible (toggle/select) → clear change, 200–300 ms · significant (submit/save) → strong feedback + loading + confirmation · destructive → confirmation + **undo** + unmistakable visual · **status change that appears visually must reach AT** (WCAG 4.1.3: live region announces "Saved"/"3 results" without stealing focus) · haptics = a microinteraction channel, easy to overuse: **system patterns by documented meaning, tied to a clear cause** (Apple HIG) — reserve for confirmations users can't see well (payment success, drag snap, completed destructive action).
+3. **Hard constraints:** **`prefers-reduced-motion` non-negotiable** (WCAG 2.3.3 — vestibular disorders/migraines/seizures are real; replace with instant state or simple fade) · **never remove `:focus-visible`** (if click changes appearance, the focus ring stays for keyboard) · color never the sole state indicator (red border + message/icon) · `aria-live="polite"` for toasts and validation messages.
+4. **Don'ts:** **don't animate everything** (every element bouncing = circus; reserve motion for meaningful transitions) · **don't animate to hide slow performance** (fancy loader ≠ acceptable 10 s load — fix the performance) · **don't block interaction during animations** (click/scroll/navigate must work mid-transition) · design for INP: interaction latency is the budget that makes feedback *feel* connected — a 200 ms animation behind a 800 ms INP reads as broken, not delightful.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -349,6 +358,7 @@ Sheets/drawers/swipes that track the finger. **Rules:** (1) **1:1 means 1:1** �
 - DTCG format: https://tr.designtokens.org/format/ · Material motion tokens: https://m3.material.io/styles/motion/easing-and-duration/tokens
 - Vaul (sheet physics): https://github.com/emilkowalski/vaul · Material bottom sheets: https://m2.material.io/components/sheets
 - cursor property: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor · reduced motion: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
+- NN/g microinteractions: https://www.nngroup.com/articles/microinteractions/ · WCAG 4.1.3: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
 
 ## Deep reference
 
