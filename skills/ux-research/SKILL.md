@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.11"
+  version: "3.12"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -239,6 +239,14 @@ Participants complete tasks alone on their own schedule; the platform records sc
 3. **Pipeline:** Discovery (**generative only** — nothing to test yet) → Concept (generative + light concept tests) → Design/prototype (evaluative dominates; generative for new segments) → Launch (evaluative: beta, metrics) → Post-launch evaluative → **findings restart generative cycles** · continuous light generative + periodic evaluative at decision points; early-stage teams lean generative, scaled products shift but never eliminate it · **generative findings must define your evaluation criteria** (metrics grounded in what users said matters).
 4. **Failure modes:** one study doing both — a usability test with a long "why" section at the end is *efficient* but **a study designed to evaluate that also explores usually yields shallow insights on both fronts** — run separate focused studies · **synthesis bottleneck**: manual analysis after a big generative study takes days/weeks and **misses the decision window** (product ships on available evidence, not collected evidence) — plan analysis capacity up front · **learning goals not business goals** ("understand how X currently handles Y" vs "prove we fit this market") · ask people to **narrate past behavior**, never predict future ("would you ever…" lies) · every insight links to a timestamped clip/quote — stakeholders distrust what they can't trace · interviews capture perception, not behavior — pair with observation.
 
+### Case studies & portfolio (the 30–60 second scan)
+
+Hiring teams skim dozens of portfolios in a **30–60 second window** per first pass. **2–4 deep case studies beat 10 shallow ones** — each demonstrating a different strength, all recent. Structure every case with the **same six beats in the same order** so a reviewer never hunts: **① problem** (1–2 sentences — specific, not "bad UX": *"60% abandoned checkout at step 3 of 5, mostly mobile"*) · **② your role** (named, team size, exact remit — vagueness about team work reads as overclaiming: *"Team of five. I owned checkout research and interaction design; visual design led by brand"* — senior portfolios differ by showing **judgment under constraint**: the compromise you chose and why) · **③ outcome — yes, this early** (number near the top) · **④ process** (what you did, why, what you ruled out) · **⑤ artefacts** (2–3 that show *thinking*, not twenty screens — a decision that changed the product proves you know the job; a persona board only proves you know the ritual) · **⑥ what you learned**, including what you'd do differently.
+
+1. **The credibility rules:** state **constraints** (deadline, compliance, legacy system) — omitted everywhere and the single biggest credibility adder; a two-week project validated with five users beats a "revolutionized everything" claim · **key decisions**: 5–7 that shaped direction, each = what you decided + why + **which alternative you ruled out and why** ("prioritizing loading speed we cut complex animations: gained mid-range performance, lost interaction polish") · **2–3 documented trade-offs minimum** · annotate v1→v2 with the **insight** ("users missed the upload step, so I isolated it"), not the change ("added a screen") — every arrow traces to something a real user did/said · name **success metrics before showing screens** (signals accountability: behavior to change + friction measure tied to the business goal you claimed).
+2. **Evidence without a launched product:** never invent metrics ("conversion +250% in 3 weeks" without baseline/sample = instant distrust) · legitimate proxies: task success "4 of 5 completed unaided vs 2 of 5 before", time-on-task deltas in tests, before/after usability scores, quotes showing confusion→confidence, "findings killed the feature we were about to build" · specific scope sells: "in tests with twenty users, flow time dropped 5→2 minutes" · process visuals (sketch→flow, test-session photo, prototype GIF) woven in, not dumped at the end · **read time 3–5 minutes** (UXPin) / scannable in 3, deep in 8–15 — short paragraphs, bold key insights, summary bullets at top for the 5-minute CEO, detail below for the curious · avoid bootcamp-template structure (Empathize/Define/Ideate on every case — tailor the structure to the project) · no heavy PDFs unless asked; Notion/Framer/Webflow hosting · group projects fine — just be explicit about your slice.
+3. **Common failure modes:** case opens with the solution (no problem block → add three paragraphs: what broke, who it affected, why it matters — if you can't write them, the case isn't ready) · no process (problem → final screens jump; add the key-decision block + at least one intermediate wireframe) · laundry-list methods without context ("we did five interviews" → say *what they revealed and what changed*) · metrics unlinked to the stated problem (claimed lost revenue, measured "users said it looked nicer") · hiding iterations — reviewers **trust designers who revise**: show one thing testing broke and how you fixed it · polish over judgment: a hireable case = clarity of problem, **traceable decisions**, explicit trade-offs, minimal-but-real validation.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -314,6 +322,7 @@ Participants complete tasks alone on their own schedule; the platform records sc
 - HEART paper (CHI 2010): https://research.google/pubs/pub36299/ · GSM: https://research.google/pubs/pub36299/
 - NN/g usability testing 101: https://www.nngroup.com/articles/usability-testing-101/ · MeasuringU think-aloud: https://measuringu.com/blog/think-aloud-remote/
 - UX research field guide: https://www.userinterviews.com/ux-research-field-guide-chapter/user-research-types
+- NN/g portfolio advice: https://www.nngroup.com/articles/what-ux-managers-look-for-in-ux-portfolios/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

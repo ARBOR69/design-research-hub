@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.11"
+  version: "3.12"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -223,6 +223,15 @@ The lifecycle that scales: **Stable → Deprecated → Sunset → Removed**, eac
 3. **Codemods:** priority matrix — **high**: prop/component rename, value changes, deprecated-API removal (mechanical, enforce the deadline) · **medium**: API restructuring (ship with major) · **low**: behavior changes (human judgment) · test codemods **as rigorously as components** — before/after snapshot fixtures · jscodeshift the usual toolkit; a rename codemod turns the window from a to-do into a command.
 4. **Measure lag, not releases:** track **how many consuming apps still sit on the previous major at each quarter's end** — if it doesn't fall during the window, the window is too short or the codemod doesn't exist; **a longer announcement won't fix either** · lifecycle map with a **named owner per stage** (propose/review/build/document/release/measure/deprecate — no name = governance gap) · exceptions register with review dates → promote/migrate/deprecate at the review · CI blocks breaking changes lacking doc updates · audits quarterly (monthly during active migration) · migration guides: description + before/after code, sourced from `@deprecated` tags (`@deprecatedSince` for the two-version rule) · no replacement exists? Validate deprecating is right; else **build `Next`-prefixed** (NextDetailPage), deprecate old with guide to it, delete old + drop prefix next major.
 
+### Token pipeline (Figma → DTCG → Style Dictionary → platforms)
+
+The exchange layer is **DTCG JSON** (stable v2025.10; W3C Community Group report — stable-but-evolving, tools implement different slices: aliasing syntax and composites like typography/shadow are where the gaps are; **two DTCG exporters won't produce byte-identical files**). Roles: **Figma Variables** = storage in design files (aliases, modes, per-platform code syntax) · **Tokens Studio** = plugin syncing token JSON to Git (Pro for themes-as-modes; two-way sync with Variables exists but enabling mid-project can overwrite values) · **Style Dictionary** = the build (DTCG since v4, async ESM API; **SD earns its place the moment you have >1 platform, >1 output format, or a token set too big to hand-sync** — one web app may need nothing but exported CSS vars).
+
+1. **The routes:** **native export** (right-click collection → Export modes; DTCG JSON per mode; needs a person) · **Plugin API** (a plugin you write) · **REST API** (`/v1/files/:key/variables/local` — **Full seat in an Enterprise org** for `file_variables:read/write`; unavailable on Professional/Org → plugin path) · **Tokens Studio** (Git sync from the Figma save = a commit) · Figma's own `variables-github-action-example` (pull → PR; push back → needs Enterprise; **neither deletes removals; push matches by name — test file first**) · Figma's DTCG import accepts **px only** — transform if CSS uses rem · Figma's API returns *its own* schema, not DTCG — reshape before Style Dictionary.
+2. **The build:** `sd.config.mjs` with platforms → `css/variables` (selector per mode: `:root` vs `[data-theme="dark"]`/`.dark`) + JS/Swift/Android outputs · **filter primitives out of mode files** (or every mode repeats the whole palette) · modes as separate sources + `options.selector`, or the **2025.10 Resolver** (`.resolver.json`: sets/modifiers/theme contexts + `resolutionOrder`) · register custom transforms before `buildAllPlatforms()` · **Tailwind v4**: generated files import into CSS `@theme` — utilities (`bg-surface-default`) read the same custom properties, dark mode = root attribute · chain: `fetch-tokens → transform → sd build` as one script.
+3. **Naming & hygiene:** lowercase-hyphen segments, **no spaces/emoji** (Figma normalizes `Blue 0000FF` → `--blue-0000FF` matching nothing) · set **code syntax per platform** on each variable (Dev Mode then shows the exact code name) · **mode lives in the selector, not the token name** (`color.text.primary-dark` = a second token pretending to be a mode) · groups/dots in source, let the build hyphenate per platform · DTCG names can't contain `{ } .` or start with `$` · primitives hold one value; semantic aliases (`color.background.primary → blue.500`); component-scoped last (`button.padding.horizontal`).
+4. **The sync workflow (the part that actually matters):** export changed modes → **normalize** (sort keys, drop tool metadata so the diff shows real changes) → **PR**: designer approves values, engineer approves adds/removes/renames → build + **render key components in every mode against last approved screenshots** → **publish together** (merge code, then Figma library publish with a description linking the PR) · CI: rebuild on `tokens.json` change, commit `dist/**`, **fail loudly if token JSON doesn't parse** (never emit a half-built stylesheet) · **commit generated output if any consumer outside your repo eats it** (a downstream team shouldn't need your toolchain to get a variable) · hand-write schema validation against provider examples (SD docs: full 2025.10 support still in progress for v5 — test the types you rely on) · keep **one token source** — mixing Variables and Tokens Studio without a sync strategy is the common pitfall.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -296,6 +305,7 @@ The lifecycle that scales: **Stable → Deprecated → Sunset → Removed**, eac
 - Tailwind v4: https://tailwindcss.com/docs/theme · vanilla-extract: https://vanilla-extract.style/
 - Strangler fig (Fowler): https://martinfowler.com/bliki/StranglerFig.html · Branch by abstraction: https://martinfowler.com/bliki/BranchByAbstraction.html
 - USWDS lifecycle: https://designsystem.digital.gov/components/lifecycle/ · Polaris deprecation: https://polaris.shopify.com/components/deprecated
+- Style Dictionary: https://styledictionary.com/ · Tokens Studio: https://tokens.studio/
 
 ## Deep reference
 

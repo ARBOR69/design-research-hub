@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.11"
+  version: "3.12"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -250,6 +250,15 @@ When a **value changes at runtime** — KPIs, checkout totals, leaderboards, lan
 3. **Accessibility contract:** rolling digit wheels **`aria-hidden`**; expose the **final formatted value once** as a single unit (`role="img"`+aria-label, or a separate `role="status"` holding only the final value) · **never an aria-live ticking at frame rate** — dozens of queued announcements (rapidly-changing region → `off`) · gate everything in `prefers-reduced-motion` (instant update; note WAAPI/`el.animate` **ignores the media query — the check must live in your script**) · `respectMotionPreference` defaults on in library components.
 4. **Avoid:** bounce/overshoot, animating the whole metric card, blur/scale gimmicks, counting every intermediate integer, animating unchanged digits, layout movement when digit count changes (fixed card dimensions), replaying old animations when returning to a screen (if nothing changed, do nothing), stale animations after rapid navigation (cancel + snap to target on disappear).
 
+### Motion tokens (durations, easings, semantics — no custom numbers in review)
+
+A motion system needs exactly three things: **4–6 base durations**, **3 easing curves**, and **rules pairing them to interaction types**. Scale it like typography: pick a base (100 ms), multiply (1.5× rounded) → e.g. instant 80 · fast 160 · base 240 · medium 360 · slow 520 · glacial 800 ms. **Code-review rule: no animation gets a custom duration** — if it doesn't fit, argue about the *bucket*, not the number (W3C DTCG spec explicitly allows duration and cubic-bezier token types).
+
+1. **Three tiers, one direction:** **primitives** (raw: `--ms-200`, `--ease-out-expo`) never ship to components — a button referencing `--ms-200` leaks the primitive layer and you can't change motion language without grepping the codebase · **semantic** (intent: `--motion-modal-in`, `--motion-toast-out`, `--duration-modal-enter`) — the **only tier components consume**; this layer owns **direction asymmetry** (modal slides in, fades out = `modal-in-transform` vs `modal-out-opacity` here, not in component CSS) · **component** aliases (`--motion-button-loading`) only when a component genuinely overrides — don't pre-create 40 · compose duration+easing as one token pair: `--motion-toast-in: var(--ms-200) var(--ease-out-expo)` · Style Dictionary generates CSS + JS exports from one JSON source.
+2. **The pairing table (duration × easing by interaction):** hover/focus → instant + move · toggle → fast + move · button press→result → base + exit-then-enter · modal **open → medium + enter, close → base + exit** (**close faster than open ≈ 2:3** — users tolerate slow reveals, resent slow dismissals; some systems encode `exit = base × 0.75` as a ratio token) · page transition → slow + enter · easing roles: **enter = decelerating** (`cubic-bezier(0.16,1,0.3,1)` — arrives and settles) · **exit = accelerating** (leaves with intent) · **move = symmetric** for state-to-state travel · named curves beat raw `ease-in-out` (naming gives meaning: `--ease-snap` = settle without bounce, `--ease-out-back` = confirmation chips) · **stagger = ~base/6 (40 ms)** per index · springs are unitless physics (stiffness/damping/mass) — settle emerges, no duration token.
+3. **Out of the token system (on purpose):** **direct manipulation** — drag motion is 1:1 with input, no easing/duration; the system kicks in only on release · **loading/progress** — skeletons/spinners follow perceived-performance logic, not aesthetic ratios · **marketing pages** — hero/scroll storytelling has different goals; product tokens shouldn't constrain it (and vice versa) · when inheriting chaos: **one PR adding a motion token file with six durations and three easings**; don't try to fix durations and easings simultaneously — durations first (easier to compare).
+4. **Reduced motion done right:** **not a kill switch** — zeroing every duration loses the timing language that says "state changed" (toasts popping instantly look like bugs) · instead **override the semantic tier with shorter, gentler tokens** (100 ms fades) or **reduce distance/scale while keeping a short fade** (branch variants in code: `useReducedMotion()` → `{opacity}` vs `{opacity, y:12}`) · keep causality: something must still acknowledge the input · the `* { animation-duration: 0.01ms }` blanket is the blunt instrument; token-level override is the precise one.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -324,6 +333,7 @@ When a **value changes at runtime** — KPIs, checkout totals, leaderboards, lan
 - Material motion durations: https://m3.material.io/styles/motion/easing-and-duration · WCAG 2.2.2: https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
 - Scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations · web.dev parallax: https://web.dev/articles/website-with-parallax
 - SwiftUI numericText: https://developer.apple.com/documentation/swiftui/contenttransition/numerictext() · tabular nums: https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric
+- DTCG format: https://tr.designtokens.org/format/ · Material motion tokens: https://m3.material.io/styles/motion/easing-and-duration/tokens
 
 ## Deep reference
 

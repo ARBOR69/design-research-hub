@@ -46,6 +46,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.11 deepening (round 22):** schema migrations (expand–contract six steps, keyset backfill, lock timeouts) · Compose performance (skippability reports, keys/contentType, derived state, backwards writes) · web fonts (byte budgets, font-display swap/optional, metric-matched fallbacks, CLS <0.05) · animated numbers (digit-wheel model, tabular-nums, single aria announcement) · generative vs evaluative (decision-first choice, sample shapes, synthesis bottleneck) · deprecation lifecycle (stage signals, codemod-with-deprecation, lag measurement) · agent memory (three tiers, hybrid retrieval, summarization drift, namespaces).
 
+**v3.12 deepening (round 23):** adaptive streaming (HLS/DASH device matrix, ABR ladder spacing, LL-HLS part economics) · SwiftUI navigation (typed route enums, path-bound stack traps, deep links as path-building) · multi-step wizards (indicator choice, never-wipe rules, resume, per-step instrumentation) · motion tokens (primitive/semantic/component tiers, close-faster-than-open, gentle reduced-motion) · case studies (six-beat structure, trade-off evidence, proxy metrics) · token pipeline (DTCG exchange, Figma routes, normalize→PR→publish-together) · structured extraction (four layers, strict-mode traps, retry hints, typed failures).
+
 ## Index
 
 | Skill | Audience | One-line scope |

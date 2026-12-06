@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.11"
+  version: "3.12"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -246,6 +246,15 @@ Streaming is a **communication strategy**, not an optimization: partial output r
 3. **Failure modes:** **summarization drift** — each compression loses fidelity; after cycles the agent "remembers" events that never happened (counter: ground-truth-preserving storage, MemMachine-style, at higher storage cost) · **stale index** — you retrieve an old belief confidently and only discover the error downstream (worse than static-RAG silent drops) · scoring recency/importance/relevance to route writes · **permissions**: stricter controls on agent-written memories about the user than user-stated prefs; separate system-rule memory from preference memory; **audit what's retrieved and what it triggers** (retrieved memory influencing tool choice = privileged path, design it like one) · chunking splits reasoning / embedding re-renders nuance — retrieval returns off-target fragments.
 4. **Build path:** **Phase 1 (MVP)**: conversation buffers + one SQL/NoSQL store + in-process vectors (Chroma/pgvector) — covers most single-tenant agents through year one · **Phase 2**: dedicated framework (Mem0/Zep) or managed vector DB — trigger is **performance regression + hit-rate drop**, not a raw entry count (~100K is a rough guide) · frameworks: LangGraph checkpointers (session) + cross-thread stores (long-term), ConversationSummaryBufferMemory (two-buffer: raw K turns + rolling summary) · operations loop: receive → memory read → reason → act → observe → **memory write** → loop.
 
+### Structured extraction (four layers: schema → enforcement → validate → fail typed)
+
+Reliable JSON = **four layers in order**: a schema shaped so the model can follow it · the strongest enforcement the provider offers · **runtime validation at the boundary before anything downstream reads the object** · a decided path for the record that fails anyway. **Never trust a raw parse** — even native provider enforcement can be interrupted by length caps and refusals.
+
+1. **Schema shape:** define **once in code** (Pydantic/Zod → derive JSON Schema; request constraint and response validator share one source, can't drift) · **flat** — every nesting level is structure the model must hold open (OpenAI caps ~5,000 properties/10 levels; Anthropic caps 24 optional + 16 union params per request; Gemini just rejects "very large") · **minimal required fields** (each required field invites a hallucinated value — make "unknown" a valid optional state; OpenAI strict requires *everything* in `required` → model optionals as `string|null` + required, and **every object needs `additionalProperties: false`** or the API rejects at the boundary) · **enums over free strings** (`"approved"|"rejected"|"pending"` beats an open string you normalize later) · **version schemas like breaking API changes** (adding a required field fails old caches/retries).
+2. **Enforcement menu:** **JSON mode = syntax only** (can return `{}`) · **strict schema-constrained generation** (OpenAI `json_schema`+`strict:true`, Anthropic tool/`output_config.format`, Gemini `response_schema`) = strongest without a second pass — happens *during* generation · keyword subsets differ and violations are usually **rejected, not ignored** (OpenAI enforces pattern/format/bounds; Anthropic 400s on min/maxLength (SDKs may strip into descriptions); Gemini has no `pattern`) · **constrained-grammar decoding** for self-hosted (vLLM `structured_outputs`, Outlines/XGrammar: logit masking — by-construction valid, +10–40% latency, finite grammar only, can deadlock on bad schemas) · **5,000-value enums** compile to multi-MB regex (memory + seconds/call) → two-step extraction (category, then constrained values) or fuzzy post-processor · multi-provider: strict on one may be loose/absent on your failover — validate everywhere.
+3. **Validation & retry:** validate on receipt (Zod/Pydantic) — **business rules (ranges, enums, dates) live here regardless of provider guarantees** · **collect every error, not the first** (one retry fixing one field then failing the next costs two round trips) · retry showing the **exact validator output** ("failed validation: X — fix and return JSON only"), not a bare re-roll · **cap 1–3 attempts** — after that the model has dug in; repeated failures on one field = **schema problem, not luck problem** (flatten/add example/split the extraction) · **never retry a `length` finish reason with the same prompt** — raise the token limit or shrink the schema (check **finish reason before the body**) · **log every retry** — retry-rate dashboards catch schema bugs and post-model-change regressions (fraction-of-a-percent → several percent = regression signal) · syntax repair (strip fence/close brace) is fine if **counted and logged**; **semantic repair is not** (coercing unknown→"other" turns a visible failure into a wrong row).
+4. **Failure paths (decide before production):** **dead-letter** (raw text + schema version + validator errors + model id, mark failed, continue batch — best when humans requeue) · **fail the whole run** (downstream treats batch as complete — quietly missing rows is worse than none) · **typed failure row** (`status = extraction_failed` keeps joins intact) · third failure → safe default or human-review queue, never a broken state to users · refusals don't follow schemas — detect them separately · first request with a new schema has extra latency (subsequent identical-schema calls don't).
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -323,6 +332,7 @@ Streaming is a **communication strategy**, not an optimization: partial output r
 - BIRD-SQL: https://bird-bench.github.io/ · dbt Semantic Layer: https://docs.getdbt.com/docs/build/about-metricflow
 - BBQ: https://github.com/nyu-mll/BBQ · GOV.UK fairness: https://www.gov.uk/guidance/equality-and-fairness-in-data-and-ai
 - Mem0 paper: https://arxiv.org/abs/2504.19413 · Letta (MemGPT): https://docs.letta.com/
+- OpenAI structured outputs: https://platform.openai.com/docs/guides/structured-outputs · Pydantic: https://docs.pydantic.dev/latest/
 
 ## Deep reference
 

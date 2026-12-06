@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.11"
+  version: "3.12"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -242,6 +242,15 @@ Each platform has its own a11y API — fixes must use **platform properties**, a
 3. **Read state as late as possible:** `derivedStateOf`/`computedStateOf` so downstream recomposes only when the **derived result flips** (scroll-to-top button: without it, every pixel; with it, one boolean flip) — **Compose 1.13+: `computedStateOf` for simple checks/fast-changing inputs** (cheaper invalidation), `derivedStateOf` for heavy multi-read calcs; <1.13 use derivedStateOf · **defer reads to layout/draw**: lambda modifier versions (`Modifier.offset { }`) read scroll state in the layout phase → **composition phase skipped entirely** · hoisted state read in a child → wrap the read in a lambda.
 4. **The cardinal sin — backwards writes:** Compose assumes you **never write state already read in the same pass** (read→write across composition/layout/draw = infinite recomposition loops, first-frame popping) · **never write state in Composition** — only in event lambdas (`onClick`) · don't wrap sync values in `mutableStateOf` just to overwrite them at the top (slot-table overhead, invites the bug) · verify: release build + R8 (debug exaggerates jank — chasing debug-only jank is a classic dead end), Layout Inspector recomposition counters, CPU profiler phase bars, custom debug `SideEffect` counters, real mid-range device · Baseline Profile ≈ 20–40% startup/scroll gains for free — standard practice, not a last resort · leave smooth screens alone.
 
+### SwiftUI navigation (typed paths, one owner, deep links as path-building)
+
+**`NavigationStack(path:)` + `.navigationDestination(for:)` is the 2026 standard** (never deprecated `NavigationView`). Bugs cluster around deep links, back navigation, and tabs — because navigation logic is scattered. **Views say *where*; a router decides *how*.**
+
+1. **The architecture:** **route enum, Hashable**, cases = destinations with **lightweight associated values only (IDs, not whole models)** — compiler forces every destination handled everywhere, no stringly routes · an **`@Observable AppCoordinator` owns `path: [Route]`** at the root, provided via environment; children call `coordinator.navigate(to:)` · **path = single source of truth** — deep links/state restoration work by mutating the array · testable: push a route, assert the path, no UI test needed · isolate flows (onboarding/auth/feature each get their own coordinator) so one team's change can't break another's navigation · **never mix `NavigationLink` with programmatic navigation on one path-bound stack** — they fight over ownership · **never mutate the path during a view update** (body/computed) — only from actions/`onAppear`/`task` · keep important state in the coordinator, **not destination views** (push creates new instances) · reference-type routes need Hashable on a **stable identifier**, not object identity (else the same item stacks as "different").
+2. **The path-bound stack traps:** **never `NavigationLink(destination:)` on a path-bound stack** — an *active* view-destination link re-asserts its push on every path change → duplicate destinations, **pushed-order inversion** (back button shows the wrong title), invalidation storms (27k renders/view freezes), or eternal main-thread spin in dev · **push values** (`NavigationLink(value:)`) + register **`navigationDestination` statically at the stack root** — a registration inside a pushed view re-registers per render and shuffles order · convert **every** link in the flow — one straggler poisons every push below it · unbound stacks (sheet with its own stack) tolerate view-destination links, but a flow born on the path-bound root must not rely on that · `NavigationLink` inside `List/LazyVStack` with destinations = **all destinations initialize immediately** (perf) · diagnose with `Self._printChanges()` (repeating lines name the loop participants), simulator `sample <pid>` for storms; **UI-test the real hierarchy** (assert post-push interaction, not appearance).
+3. **Deep links = instructions to build a valid path, not a teleport:** parse URL → load minimal data → **append prerequisite steps first**, then the target (`pathForDeepLink`: start → profile if missing → verifyEmail if unverified → approve(id)) · missing prerequisites → **send to the earliest step that can collect them**, never dump on step 3 with an error and no way forward · back stack must tell a coherent story · replace (not append) the whole path when building an itinerary from a URL · path stores **route + small IDs only** (large mutable models make restores fragile).
+4. **Wizards on stacks:** linear advance = append exactly one route; jump-back = trim to a known index (Back = one tap = one step) · don't recreate `NavigationPath` in a re-rendering view (resets to step 1 mid-typing) · one stack per flow — nested stacks inside tabs/sheets = confused back behavior · body hygiene: extract subviews past ~5 modifiers/30 lines (faster previews, avoids type-check failures) · `@Observable` over `ObservableObject` for new code (per-property tracking) · `#Preview` must exercise loading/empty/error with inline stubs (network previews are flaky).
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -321,6 +330,7 @@ Each platform has its own a11y API — fixes must use **platform properties**, a
 - Baseline Profiles: https://developer.android.com/topic/performance/baselineprofiles/overview · App startup: https://developer.android.com/topic/performance/appstartup
 - Android a11y principles: https://developer.android.com/guide/topics/ui/accessibility/principles · Accessibility Inspector: https://developer.apple.com/documentation/xcode/accessibility-inspector
 - Compose performance: https://developer.android.com/develop/ui/compose/performance · compiler metrics: https://developer.android.com/develop/ui/compose/performance/compiler-reports
+- NavigationStack: https://developer.apple.com/documentation/swiftui/navigationstack · Observation: https://developer.apple.com/documentation/observation
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.11"
+  version: "3.12"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -231,6 +231,14 @@ Set the **loading budget in bytes before choosing a typeface**: ~100 KB body, ~1
 3. **The verification loop:** DevTools Slow-3G throttle → watch FOUT/shift timing · cache disabled = first visit · **CLS overlay** (Layout Shift Regions) on swap · target **CLS < 0.05** (0.1+ = broken fallback, re-tune) · test **Chrome + Safari on a Mac, Chrome + Edge on Windows** (font-matching + descriptor interactions surprise) · measure real-device throttled CLS, not devtools-on-fiber.
 4. **Common mistakes:** `font-display: block`/auto (invisible text ≤3 s) · six statics where one variable fits, or a variable where two statics suffice · multiple variable fonts when one family covers it · preloading everything · missing `crossorigin` · email clients: no `@font-face`/variable — system fonts only · fallback chain incomplete (metric-matched layer missing → generic last resort) · decorative count-up/`@property` counter text is `content` — invisible to find-in-page, so keep a visually-hidden real number for AT.
 
+### Multi-step wizards (progress, validation, resume, honest branches)
+
+**Show the total scope up front** — hidden/ambiguous step counts raise abandonment. Indicator choice: **numbered "Step 2 of 5"** for 3–7 fixed steps (beyond 7 numbers overwhelm) · **progress bar** for long/variable/branching flows (label by *remaining* questions when branching — a fixed "2 of 4" lies when an answer adds screens) · **step labels** (Account > Billing > Confirm) for checkout/onboarding, too wide for mobile · three visually distinct states (completed=check, current=emphasized, future=visible but de-emphasized) with **text/icons, never color alone** · **never make future steps clickable** (implies jumpability, breaks logic) · **1–4 fields per step, one kind of information per step** (mixing personal+payment = context-switch errors); group by decision; name steps in user language; **5–7 steps sweet spot, >10 abandons**; final step = **review/summary with edit links**.
+
+1. **Navigation & data rules:** visible **Back** (not just browser back, which wipes data) · **back never wipes entered data** — the classic interview fail · validate **only the current step on Next** (don't block on fields they haven't reached), move focus to first error, error summary at top + inline markers · **never clear the form on validation failure** · going back preserves everything; going forward again doesn't re-ask · cross-step dependencies minimized; when unavoidable: contextual message ("Based on the account type from step 1, enter a business tax ID") + one-tap link to the fixing step; changed earlier answers → **show which dependent answers were reset** rather than leaving the old path looking valid · a **"review and fix" step** for multi-step error sets: every issue listed with direct links to step+field · async validation (username/coupon) = pending state on Next, failure must not trap · block double-submit with a flag, not just a spinner; success → redirect + **clear the draft** so back-nav can't resubmit; failure → map server field errors back to their steps.
+2. **Validation timing:** **inline onBlur**, not per-keystroke (mid-typing = false errors, feels accusatory) · green check on valid, specific messages ("email like name@domain", not "Invalid input") · disabled Next is fine **only if you explain why** · auto-format phone/card/date on the fly.
+3. **Resume & abandonment:** **auto-save every step** (serialize whole form object on step change, not per keystroke) · localStorage for most, **server draft for high-value flows**, URL query param for step on long flows · resume = **exactly where they left off** (last incomplete step, prior steps pre-populated) + **"welcome back" orientation** (what's done, what remains) — not step 1, not silent rehydration of stale data (offer "continue?" with timestamp; clear drafts after success/expiry) · Save Draft as secondary action · >5-minute flows: save is essential · abandonment-recovery email link resumes exactly (checkout/signup) · **instrument per-step: start, validation failure, backtracking, abandonment, completion from day one** — total conversion hides one broken step; step-level drop-off names it · each step defines idle/invalid/submitting/skipped/expired states with preservation rules.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -309,6 +317,7 @@ Set the **loading budget in bytes before choosing a typeface**: ~100 KB body, ~1
 - Material settings: https://m2.material.io/design/components/lists.html · Android settings pattern: https://developer.android.com/design/ui/mobile/guides/patterns/settings
 - NN/g confirmation dialogs: https://www.nngroup.com/articles/confirmation-dialog/ · WCAG 4.1.3: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
 - Fontaine (metric fallbacks): https://github.com/seek-oss/fontaine · web.dev font loading: https://web.dev/articles/font-best-practices
+- NN/g wizards/steppers: https://www.nngroup.com/articles/ten-better-designs-for-multi-step-flows/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
