@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.13"
+  version: "3.14"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -247,6 +247,14 @@ Dark mode is a **first-class theme, not an inversion** — consumer apps all shi
 2. **Elevation flips:** shadows vanish — **lighter surfaces = higher elevation**: canvas → surface-1 (cards) → surface-2 (popovers/modals) → surface-3 (tooltips), **4–6 lightness points per step** · borders do the separating light mode gets from lightness: **alpha bumps per level (0.09/0.14/0.22)**, semi-transparent white borders (`white/0.08`) over solid grays · inputs sit *slightly above* canvas with a lighter-still border · glows/shadows get **per-theme values** (deeper/tighter in dark, softer/wider in light).
 3. **Tokens & the traps:** **semantic tokens only** (`--background/--foreground/--primary`), values swap per theme — components never see hex · contrast is **asymmetric**: 5:1 in light may be 4.1:1 in dark (and vice versa) — **check both directions, automate in CI on every token-file PR** (AA 4.5:1 body / 3:1 large+UI; AAA 7:1 where claimed) · **text hierarchy must stay monotonically ordered in both themes** (common bug: tertiary lighter than secondary) · status colors need dark variants (success `#22C55E→#4ADE80`, warning, error, info) · brand **gradients rebuilt** for dark (more black in stops) · transparent-background images/logos need backdrop tokens or dark variants · **disabled = real token (~2.5:1)**, not opacity (disappears on dark) · **categorical chart palettes need a full second set** (opacity tricks kill small marks) · focus ring flips with theme · override autofill styling · default to `prefers-color-scheme` + manual override persisted; ~**200 ms cross-fade** between themes (hard flash feels broken) · group/hierarchy must lean on proximity/alignment since shadow cues are gone · test both themes with **real tasks 30+ min** (watch users cranking brightness = theme fighting them), OLED *and* LCD, simulated vision conditions; verify color-coded info still distinguishable.
 
+### Onboarding & empty states (the empty state IS the onboarding)
+
+Goal = **shortest credible path to the first "aha"**, not the most thorough tour. **Default to skippable** (autonomy): every tip dismissible, tours escapable, never shown twice after demonstrated competence · **no pre-use feature tours** — showing features users have no context for means they won't remember; explain at the moment of encounter (**contextual onboarding**: first-use tooltip, helper text, guided highlight) · progressive setup: **collect preferences through use**, not a 12-screen questionnaire — if setup is unavoidable, show progress and explain each ask's benefit ("so we can find matches near you") · a short quiz earns its drop-off **only if answers visibly change the very next screen** (feed/plan/sizing) — else it reads as data harvesting; cut any question you could infer from behavior.
+
+1. **Pattern choice:** **checklist** when there's a genuine setup phase: **3–7 discrete steps**, any order, some optional/deferred — first item completable **in <60 s** (momentum); fails at 8+ items (homework) or when tasks aren't actually needed for value · **guided setup** only when the product *cannot* be useful without it (plan, core prefs) — never to delay access while explaining unencountered features · **blank-slate**: every empty state designed intentionally — one blank page anywhere = a stall point · Slack pre-seeds channels with prompts/suggested first actions; Notion answers every empty page with a template gallery — both convert "nothing here" into "here's your first move."
+2. **First-use empty state anatomy (temporary, opportunity-rich):** illustration/icon suggesting the content type · short heading ("No projects yet") · one explanatory sentence · **one primary CTA** ("Create your first project") — not a feature list · three empty states to design: **first use** (what lives here + start action + optional sample content — *learning by editing beats blank-canvas paralysis*) · **user-cleared** (inbox zero: celebrate/confirm, suggest next step) · **no results** (state what was searched, offer fixes — spelling, filters, broader query — **never a dead end**).
+3. **Activation discipline:** track **time-to-value alongside conversion** (same activation in 2 min vs 2 days retains differently) · checklists work via Zeigarnik + goal-gradient (consider one pre-completed item = endowed progress) · re-engagement deep-links **straight to the incomplete step** · **mandatory fields that aren't genuinely necessary** = abandonment fuel — require only what delivers the first experience, collect the rest later when trust exists · **"You're all set!" ≠ activation** — celebrating setup completion before value delivery confuses finishing with achieving · beware optimizing activation at retention's expense (nagging users into an event they didn't value inflates the metric, not the habit).
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -327,6 +335,7 @@ Dark mode is a **first-class theme, not an inversion** — consumer apps all shi
 - Fontaine (metric fallbacks): https://github.com/seek-oss/fontaine · web.dev font loading: https://web.dev/articles/font-best-practices
 - NN/g wizards/steppers: https://www.nngroup.com/articles/ten-better-designs-for-multi-step-flows/
 - Material dark theme: https://m2.material.io/design/color/dark-theme · WCAG contrast: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+- NN/g onboarding: https://www.nngroup.com/articles/progressive-onboarding/ · empty states: https://www.nngroup.com/articles/empty-state-interface-design/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

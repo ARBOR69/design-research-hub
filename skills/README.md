@@ -50,6 +50,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.13 deepening (round 24):** embeddable widgets (iframe vs Web Components matrix, postMessage origin hardening, sandbox tokens) · background work (WorkManager API matrix, expedited quota/Android 16 demotion, backoff) · dark mode (halation canvas, elevation flip, asymmetric contrast CI) · gesture dismissal (1:1 tracking, rubber bands, distance-or-velocity, grab-surface rules) · service blueprints (5×3 structure, line-of-visibility analysis, gap table) · documentation structure (generated vs authored split, page anatomy, AI-readable rules) · hallucination grounding (citation ladder, faithfulness vs correctness, deceptive grounding).
 
+**v3.14 deepening (round 25):** RSC caching (four-layer mental model, server wrapper/client leaf, request memoization limits) · App Review readiness (pre-flight checklist, privacy manifest machinery, rejection response flow) · onboarding & empty states (pattern choice, empty-state anatomy, activation vs retention) · custom cursors (native-first, 32 px rules, gated followers) · interview questions (last-time anchoring, non-leading probes, 80/20 ratio) · adoption playbook (derisk→enable→finish, contribution tiers, rollout phases) · fine-tuning data prep (split-before-clean, dedup ladder, rubric agreement, data cards).
+
 ## Index
 
 | Skill | Audience | One-line scope |

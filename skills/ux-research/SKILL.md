@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.13"
+  version: "3.14"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -256,6 +256,15 @@ A journey map says where the experience hurts; a blueprint asks **why it breaks 
 3. **The analysis:** trace each user-visible failure **downward through the line of visibility** to root cause · four recurring gap archetypes: **backstage dependency with no SLA** (variable delivery the user feels) · **manual handoff where automation is assumed** (person copying between tools = delay + error) · **data exists but is never surfaced frontstage** (back-office has it, no mechanism delivers it) · **third-party support process with no contractual quality lever** (single point of failure, no remediation route) · also: wait points (user waiting without knowing why — often the line-of-visibility failures), handoffs (where information is lost), redundancies.
 4. **Deliver as a gap table, not just a diagram:** **touchpoint | gap type | root lane | owner | recommended action** — significantly more useful to stakeholders than a visual they must interpret · scope tightly (one journey — first three months, referral→first session; not the whole organization) · **living document**: update on process change, redesign, or to preview a proposed change; some teams revisit quarterly · a blueprint's line-of-visibility choices are also design choices: making backstage preparation *visible* can build trust; sometimes hiding the machinery is kinder.
 
+### Interview questions (decide first, anchor in the last time, probe the wrappers)
+
+Interviews surface **why** — motivations, frustrations, mental models — the why analytics/surveys/usability can't. **Use them for:** current solutions (with or without you), mental models, motivation · **don't** use them to validate designs (usability testing's job) or to collect feature requests (users are experts in their context, not your solution strategy — "what features do you want?" is lazy).
+
+1. **Before writing:** **3–5 research goals max** (more = too long or too shallow), each **tied to a decision** — "if the answer is X, we'll do Y"; if you can't articulate the change, refine the goal · **8–12 questions for the decision at hand**, not 50 · four-part arc: **warm-up (role/context, ~5 min) → recent behavior → decision mechanics → reflection** · organize by **topic, not priority**; per topic: one primary opener + 2–3 probes + a closing "anything we haven't covered?".
+2. **Question craft:** **open-ended** (who/what/when/why/how) · **specific past behavior, not hypotheticals** — "tell me about the **last time** you…" (real memory: nouns, constraints, stakes) beats "what would you…" (a guess) — *ask about the last time, not the usual time* · **never leading**: "How frustrated were you with onboarding?" assumes frustration → "How was your onboarding experience?"; "Would it be helpful if we added a dashboard?" → "What would make that easier?" · **never compound** (two questions = one answer) · **don't ask users to design the solution or predict what they'd pay** · broad adjectives ("confusing", "easy", "powerful") are **wrappers, not evidence** — always probe them · good answers have sequence, specificity, tension, trade-offs (team size, deadlines, other systems, who was involved); bad answers are smooth, generalized, suspiciously coherent · one goal per guide (onboarding/churn/adoption/discovery guides differ; flattening them is failure mode #2).
+3. **Probing:** "What do you mean by that?" (never interpret a vague answer yourself) · "Can you give me a recent example?" · "What happened next?" · "Who else was involved?" · **Five Whys** toward root cause (5 = guideline; stop when answers stop revealing) · **echo** the last few words as a question · **silence 3–5 s** after they finish (the most honest detail often comes in the pause) · **ask for stories** ("walk me through exactly what happened") over "why did you do that?" · **follow the energy** — animated topic beats the guide · **gentle redirect**: "That's interesting — I want to come back to something you mentioned earlier…" · **don't rephrase their words back** (you'll lead them to your interpretation — use theirs) · no enthusiastic nodding/"great answer" (signals which answers please you).
+4. **Ratio & capture:** **~80% participant talking, 20% you** · dedicated note-taker (you can't listen while typing; solo = record + sparse timestamps) · capture **direct quotes in quotation marks** (with timestamps), hesitation/confusion, **behaviors not just words**, mark interpretations distinctly from what was said · sentiment matters for prioritization (frustrated pain point > matter-of-fact same feature) · **5–8 participants per segment** · immediately post-session: 2–3-sentence summary while memory is sharp · synthesis: one observation per sticky → affinity groups; repository tags by participant/theme; **one person saying something = interesting, five independently = a finding** · recruit **strangers** (friends/family know your thinking and tell you what you want to hear) · the guide is not a checklist — genuinely interesting detours get followed · don't share findings before synthesis.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -333,6 +342,7 @@ A journey map says where the experience hurts; a blueprint asks **why it breaks 
 - UX research field guide: https://www.userinterviews.com/ux-research-field-guide-chapter/user-research-types
 - NN/g portfolio advice: https://www.nngroup.com/articles/what-ux-managers-look-for-in-ux-portfolios/
 - NN/g service blueprints: https://www.nngroup.com/articles/service-blueprints-definition/
+- NN/g interviews: https://www.nngroup.com/articles/interviewing-users/ · qualitative analysis: https://www.nngroup.com/articles/which-ux-research-methods/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
