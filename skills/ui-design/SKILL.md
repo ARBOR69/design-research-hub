@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.12"
+  version: "3.13"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -239,6 +239,14 @@ Set the **loading budget in bytes before choosing a typeface**: ~100 KB body, ~1
 2. **Validation timing:** **inline onBlur**, not per-keystroke (mid-typing = false errors, feels accusatory) · green check on valid, specific messages ("email like name@domain", not "Invalid input") · disabled Next is fine **only if you explain why** · auto-format phone/card/date on the fly.
 3. **Resume & abandonment:** **auto-save every step** (serialize whole form object on step change, not per keystroke) · localStorage for most, **server draft for high-value flows**, URL query param for step on long flows · resume = **exactly where they left off** (last incomplete step, prior steps pre-populated) + **"welcome back" orientation** (what's done, what remains) — not step 1, not silent rehydration of stale data (offer "continue?" with timestamp; clear drafts after success/expiry) · Save Draft as secondary action · >5-minute flows: save is essential · abandonment-recovery email link resumes exactly (checkout/signup) · **instrument per-step: start, validation failure, backtracking, abandonment, completion from day one** — total conversion hides one broken step; step-level drop-off names it · each step defines idle/invalid/submitting/skipped/expired states with preservation rules.
 
+### Dark mode (tokens, elevation flip, contrast asymmetry)
+
+Dark mode is a **first-class theme, not an inversion** — consumer apps all ship it in 2026; enterprise lags. Eye-strain honesty: AAO says screens/blue light aren't the primary cause of digital eye strain (blink rate, distance, focus duration are) — dark mode is **one part** of a system with lower night brightness, sane sizes, adjustable contrast.
+
+1. **The canvas:** **never pure `#000`** — OLED halation (text bleeds light, looks fuzzy; worse with astigmatism — a meaningful share of adults — and presbyopia after 45 needs *more* contrast, not less) · near-black with a slight hue bias: **~8–12% HSL lightness** (`#0d0e12` cool brands, `#121110` warm, Material's long-standing `#121212–#1E1E1E`) · **body text ~92–95% off-white** (`#E0E0E0/#F0F0F6`), reserve pure white for headings (halation hits white hardest) · slightly **thinner** weights (text renders heavier on dark), marginally more letter-spacing · don't invert blindly: reds/oranges go muddy → boost saturation slightly, shift hue; **drop saturation 15–25% for large fills** (saturated brand blue "vibrates" on near-black; small accents/badges may keep more).
+2. **Elevation flips:** shadows vanish — **lighter surfaces = higher elevation**: canvas → surface-1 (cards) → surface-2 (popovers/modals) → surface-3 (tooltips), **4–6 lightness points per step** · borders do the separating light mode gets from lightness: **alpha bumps per level (0.09/0.14/0.22)**, semi-transparent white borders (`white/0.08`) over solid grays · inputs sit *slightly above* canvas with a lighter-still border · glows/shadows get **per-theme values** (deeper/tighter in dark, softer/wider in light).
+3. **Tokens & the traps:** **semantic tokens only** (`--background/--foreground/--primary`), values swap per theme — components never see hex · contrast is **asymmetric**: 5:1 in light may be 4.1:1 in dark (and vice versa) — **check both directions, automate in CI on every token-file PR** (AA 4.5:1 body / 3:1 large+UI; AAA 7:1 where claimed) · **text hierarchy must stay monotonically ordered in both themes** (common bug: tertiary lighter than secondary) · status colors need dark variants (success `#22C55E→#4ADE80`, warning, error, info) · brand **gradients rebuilt** for dark (more black in stops) · transparent-background images/logos need backdrop tokens or dark variants · **disabled = real token (~2.5:1)**, not opacity (disappears on dark) · **categorical chart palettes need a full second set** (opacity tricks kill small marks) · focus ring flips with theme · override autofill styling · default to `prefers-color-scheme` + manual override persisted; ~**200 ms cross-fade** between themes (hard flash feels broken) · group/hierarchy must lean on proximity/alignment since shadow cues are gone · test both themes with **real tasks 30+ min** (watch users cranking brightness = theme fighting them), OLED *and* LCD, simulated vision conditions; verify color-coded info still distinguishable.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -318,6 +326,7 @@ Set the **loading budget in bytes before choosing a typeface**: ~100 KB body, ~1
 - NN/g confirmation dialogs: https://www.nngroup.com/articles/confirmation-dialog/ · WCAG 4.1.3: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
 - Fontaine (metric fallbacks): https://github.com/seek-oss/fontaine · web.dev font loading: https://web.dev/articles/font-best-practices
 - NN/g wizards/steppers: https://www.nngroup.com/articles/ten-better-designs-for-multi-step-flows/
+- Material dark theme: https://m2.material.io/design/color/dark-theme · WCAG contrast: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

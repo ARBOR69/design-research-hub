@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.12"
+  version: "3.13"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -251,6 +251,14 @@ Each platform has its own a11y API — fixes must use **platform properties**, a
 3. **Deep links = instructions to build a valid path, not a teleport:** parse URL → load minimal data → **append prerequisite steps first**, then the target (`pathForDeepLink`: start → profile if missing → verifyEmail if unverified → approve(id)) · missing prerequisites → **send to the earliest step that can collect them**, never dump on step 3 with an error and no way forward · back stack must tell a coherent story · replace (not append) the whole path when building an itinerary from a URL · path stores **route + small IDs only** (large mutable models make restores fragile).
 4. **Wizards on stacks:** linear advance = append exactly one route; jump-back = trim to a known index (Back = one tap = one step) · don't recreate `NavigationPath` in a re-rendering view (resets to step 1 mid-typing) · one stack per flow — nested stacks inside tabs/sheets = confused back behavior · body hygiene: extract subviews past ~5 modifiers/30 lines (faster previews, avoids type-check failures) · `@Observable` over `ObservableObject` for new code (per-property tracking) · `#Preview` must exercise loading/empty/error with inline stubs (network previews are flaky).
 
+### Background work (WorkManager, expedited quotas, the right API per job)
+
+**Pick by guarantee:** **WorkManager** = deferrable, *guaranteed* work persisting across process death/reboots (uploads, syncs, image processing; API 23+ over JobScheduler/AlarmManager) — jobs <10 min · **immediate, doesn't survive process death** → coroutines · **user-initiated transfer with progress** → User-Initiated Data Transfer Job (starts on tap, user-visible, interruptible-by-design) · **truly time-sensitive user-facing** (active upload, live audio) → foreground service (don't dodge the notification — that's the correct primitive) · **exact clock times** (alarms, medication) → AlarmManager `setAlarmClock` · **WorkManager ≠ AlarmManager**: deferrable constraints vs exact timing.
+
+1. **Constraints & scheduling:** network (CONNECTED/UNMETERED/METERED/NOT_ROAMING; 2.10+ raw `NetworkRequest`), battery-not-low, charging, storage-not-low, idle — **all must hold**; a constraint unmet mid-run stops the worker (retries when met) · combine *similar* tasks into one request (one wake, all pending syncs) but **never a do-it-all monster** — unrelated tasks keep their own constraints; low-priority = idle+charging · `enqueueUniqueWork`: **KEEP** = ignore new if same name exists (uploads — duplicates waste bandwidth) vs **REPLACE** = cancel and restart (syncs — only latest matters) · periodic: `repeatInterval` + **flex window** when timing-sensitive; roughly-on-time, never exact · chains: `beginWith()/then()`; initial delay inexact by design.
+2. **Expedited work (and the Android 16 ceiling):** `setExpedited()` for **time-sensitive, user-visible-impairing** tasks (high-priority FCM handling is canonical) — runs immediately-ish, dodges Battery Saver/Doze · **quota**: system-level, based on App Standby Buckets — when exhausted, choose `RUN_AS_NON_EXPEDITED_WORK_REQUEST` (eventually, normal priority — correct for sync/prefetch/refresh) or `DROP_WORK_REQUEST` (stale = worse than never — TTL'd push payloads) · **Android 16 enforces ~10 expedited starts/app/24 h** with recharge by interaction/foreground — silent demotion, **no error in the callback**: monitoring completion rates alone misses it — **watch latency distributions**; `setForeground()` inside expedited work counts against quota on 16 · audit *when* you enqueue (most violators schedule speculatively) · FCM data-message bursts interact cleaner than proactive enqueuing · diagnose: `adb shell cmd jobscheduler get-job-state`, saturate quota in a device farm before release; test under Restricted background mode.
+3. **Retries & resilience:** `Result.retry()` → backoff (min **10 s**; LINEAR vs EXPONENTIAL — exponential doubles to a 5 h cap; 2.11 `setBackoffOnSystemInterruption(true)` backs off even when *the system* stopped you) · **design for cancel-and-retry cycles** (user powers off mid-run; WorkManager persists requests in Room and resumes) · CoroutineWorker `doWork()` runs on `Dispatchers.Default` — `withContext` to switch · long-running → foreground-service workers (same restrictions; >10 min jobs rescheduled) · Android 16 also tightened exact alarms and `setForeground` semantics — inherited automatically through WorkManager.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -331,6 +339,7 @@ Each platform has its own a11y API — fixes must use **platform properties**, a
 - Android a11y principles: https://developer.android.com/guide/topics/ui/accessibility/principles · Accessibility Inspector: https://developer.apple.com/documentation/xcode/accessibility-inspector
 - Compose performance: https://developer.android.com/develop/ui/compose/performance · compiler metrics: https://developer.android.com/develop/ui/compose/performance/compiler-reports
 - NavigationStack: https://developer.apple.com/documentation/swiftui/navigationstack · Observation: https://developer.apple.com/documentation/observation
+- Data transfer options: https://developer.android.com/develop/background-work/background-tasks/data-transfer-options · battery optimization: https://developer.android.com/develop/background-work/background-tasks/optimize-battery
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

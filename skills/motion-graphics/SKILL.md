@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.12"
+  version: "3.13"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -259,6 +259,11 @@ A motion system needs exactly three things: **4–6 base durations**, **3 easing
 3. **Out of the token system (on purpose):** **direct manipulation** — drag motion is 1:1 with input, no easing/duration; the system kicks in only on release · **loading/progress** — skeletons/spinners follow perceived-performance logic, not aesthetic ratios · **marketing pages** — hero/scroll storytelling has different goals; product tokens shouldn't constrain it (and vice versa) · when inheriting chaos: **one PR adding a motion token file with six durations and three easings**; don't try to fix durations and easings simultaneously — durations first (easier to compare).
 4. **Reduced motion done right:** **not a kill switch** — zeroing every duration loses the timing language that says "state changed" (toasts popping instantly look like bugs) · instead **override the semantic tier with shorter, gentler tokens** (100 ms fades) or **reduce distance/scale while keeping a short fade** (branch variants in code: `useReducedMotion()` → `{opacity}` vs `{opacity, y:12}`) · keep causality: something must still acknowledge the input · the `* { animation-duration: 0.01ms }` blanket is the blunt instrument; token-level override is the precise one.
 
+### Gesture-driven dismissal (1:1 tracking, rubber bands, distance OR velocity)
+
+Sheets/drawers/swipes that track the finger. **Rules:** (1) **1:1 means 1:1** — drive position from a motion value/direct transform writes during tracking, **never a spring/transition while dragging** (spring = trailing finger, syrup) · write the transform **on the dragged element itself** (a CSS variable on a parent recalculates all descendants) · **never keyframes on anything a gesture can touch** · **no React render per frame** (refs + inline style writes). (2) **Rubber-band at edges** — past the boundary move a fraction of the distance (`dragElastic ≈ 0.2`; iOS `pow(x, 0.5)` curve), not a dead stop (hard stop = wall; resistance = "nothing further"), upward drags stretch rather than lift the sheet off-screen. (3) **Release = spring seeded with gesture velocity** — the element leaves the finger at its speed; cap initial velocity to prevent overshoot (`maxInitialVelocity` ~20). (4) **Dismiss on distance OR velocity** — ~40–50% of travel *or* a fast flick over a short distance (canonical: >2000 pt/s, or >50% off-screen with meaningful velocity; iOS sheets: quarter-height/88 px floor, flick >0.55 px/ms measured from the **last move only** so a slow drag ending in a flick still reads as a flick) — distance-only ignores flicks · **project momentum forward on release** (Apple's formula) and settle wherever it lands nearer · **snap-back is fast** (slow return = UI disagreeing in slow motion) · **bounce only at the end of a drag** (a drag applies force — slight bounce on release feels physical; a button-closed element gets **zero** bounce; bounce scales inversely with size).
+**Grab surfaces & arbitration:** sheet gets a **grabber**; grab = grabber + header, **never the body** (body is the scroller — drag there fights scrolling) · **decide intent after ~10 px**: dismiss-drag only if moving along the dismiss axis *and* content is scrolled to top; anything else = normal scroll · dragging from inputs/selects/`[data-no-drag]` never moves the panel; a drag ending over a button doesn't tap it · **axis rule: dismiss in the direction of entry** (toast entered from bottom → swipe down; enter/exit share one axis = discoverable without instruction; reversing entrance is *felt*, a new axis must be learned) · must-answer sheets get **no grabber, no drag, no Escape** · re-open mid-exit clears leftover inline styles · component timing family unified (Vaul's iOS curve `cubic-bezier(0.32,0.72,0,1)` @500 ms full-width sheets; small floating drawers override ~200 ms — one slow sub-animation makes the whole thing feel broken) · **reduced motion**: on release settle with short opacity/position instead of bouncy spring (kill momentum flings/bounce/decorative motion) · unit-test the physics (project/rubberband/releaseVelocity/shouldDismiss/handoffDuration) with simulated touches against compiled CSS — but **gesture feel needs a real device** (in-app browsers throttle timers; can't judge feel).
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -334,6 +339,7 @@ A motion system needs exactly three things: **4–6 base durations**, **3 easing
 - Scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations · web.dev parallax: https://web.dev/articles/website-with-parallax
 - SwiftUI numericText: https://developer.apple.com/documentation/swiftui/contenttransition/numerictext() · tabular nums: https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric
 - DTCG format: https://tr.designtokens.org/format/ · Material motion tokens: https://m3.material.io/styles/motion/easing-and-duration/tokens
+- Vaul (sheet physics): https://github.com/emilkowalski/vaul · Material bottom sheets: https://m2.material.io/components/sheets
 
 ## Deep reference
 

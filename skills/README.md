@@ -48,6 +48,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.12 deepening (round 23):** adaptive streaming (HLS/DASH device matrix, ABR ladder spacing, LL-HLS part economics) · SwiftUI navigation (typed route enums, path-bound stack traps, deep links as path-building) · multi-step wizards (indicator choice, never-wipe rules, resume, per-step instrumentation) · motion tokens (primitive/semantic/component tiers, close-faster-than-open, gentle reduced-motion) · case studies (six-beat structure, trade-off evidence, proxy metrics) · token pipeline (DTCG exchange, Figma routes, normalize→PR→publish-together) · structured extraction (four layers, strict-mode traps, retry hints, typed failures).
 
+**v3.13 deepening (round 24):** embeddable widgets (iframe vs Web Components matrix, postMessage origin hardening, sandbox tokens) · background work (WorkManager API matrix, expedited quota/Android 16 demotion, backoff) · dark mode (halation canvas, elevation flip, asymmetric contrast CI) · gesture dismissal (1:1 tracking, rubber bands, distance-or-velocity, grab-surface rules) · service blueprints (5×3 structure, line-of-visibility analysis, gap table) · documentation structure (generated vs authored split, page anatomy, AI-readable rules) · hallucination grounding (citation ladder, faithfulness vs correctness, deceptive grounding).
+
 ## Index
 
 | Skill | Audience | One-line scope |

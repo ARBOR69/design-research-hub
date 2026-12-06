@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.12"
+  version: "3.13"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -250,6 +250,14 @@ One source encoded into a **ladder of renditions**; the player switches per view
 3. **ABR gotchas:** throughput estimation from download timing **breaks for LL-HLS** — parts arrive at *encoder* pace, so a 0.5 s part "takes 0.5 s" regardless of link → estimate collapses to current bitrate, player never upgrades · fix: measure on **complete segments or already-finished parts**, raise hls.js `abrEwmaFastLive` half-life so one slow sample can't switch, require headroom across ~3 part durations before stepping up · CMAF live edge: keep playlists cached **< one part duration**, segments for hours · Apple live packaging: measured peak bitrate **< 125% of declared peak**.
 4. **Player stack:** production uses **hls.js/Shaka over MSE** anyway (ABR control, metrics, multi-DRM) despite slower start (JS bundle) + extra CPU · DRM matrix: FairPlay (Apple only), Widevine/PlayReady (DASH/fMP4; Tizen quirks: AVPlay needed, Widevine L1 VOD-only) · standard HLS stays the fallback for everything that can't stomach part-request load · watch: hidden step-changes ("3 of 5" → "3 of 6" announcements), frozen loading states, and never trust a protocol's latency number without your own encoder/CDN/player measurement.
 
+### Embeddable widgets (iframe vs Web Components vs script — and postMessage hardening)
+
+**Choice matrix:** **iframe** = full DOM/CSS/JS isolation, low host complexity (medium bridge) — **the safest default; right for payments, auth, anything sensitive** · **Web Components (Shadow DOM)** = CSS isolation, *no* JS isolation (runs in host's context — host can call your methods) — right for **non-sensitive** widgets where visual integration matters (feedback, chat launcher, notification bell); theme via `::part()`/custom properties (designed-in contracts), never open shadow to host styles · **script-injected React** = no isolation, shared-globals risk, high complexity — last resort for customer-composed embeds · script+iframe bridge = full isolation at high cost.
+
+1. **postMessage has no default access control:** **validate `event.origin` on every listener** (widget side: is sender allowed? host side: does it come from the iframe's origin?) — never hardcode one origin for multi-customer embeds: check a **registered allowlist resolved server-side**, not values the message claims · **never `postMessage(data, '*')`** (delivers to whoever occupies that window now) · **schema-validate `event.data` like any external input** — origin match ≠ content trust (origin's own page may be manipulable); never eval/template-inject it · both directions are attack surface: **exfiltration** (widget posts token to any framing page) *and* **command injection** (any page can send your widget "navigate/submit" instructions) · clickjacking + staged postMessage input compounds · audit: `grep -rn "postMessage\|addEventListener('message'" src/` then **attack-test from a foreign origin page** (if it responds to your forged message, the check is missing).
+2. **iframe sandbox discipline:** start from **empty `sandbox`**, add back only needed tokens (`allow-scripts`, `allow-forms`, `allow-popups` for OAuth; `allow-top-navigation-by-user-activation` — never plain `allow-top-navigation` (lets the widget redirect the host)) · **`allow-scripts` + `allow-same-origin` together eliminates the sandbox** (framed doc can remove its own sandbox attribute and reach host cookies) — only acceptable if you truly need neither (rare) · **CSP both directions**: `frame-src` = origins *your* pages may embed (author can't drop arbitrary widgets), `frame-ancestors` = who may frame *you* (anti-clickjacking; on the widget's own response — correct place, not in-script detection which a determined page works around) · iframe does **not auto-resize** — widget measures and notifies host · secrets out of URLs; server-side authorization behind every state change · trust doesn't remove the boundary (vendor bug still runs — restrict anyway).
+3. **Cross-origin auth:** cookies don't travel (third-party cookie death + ITP — even first-party-set cookies in a cross-origin iframe usually aren't sent) · **host backend mints a short-lived token (15–60 min)** → passed via postMessage (iframe) or attribute (Web Component) → **held in memory only** as a Bearer header — never localStorage/sessionStorage when embedded (shared across all tabs to your domain) · widget origin on CORS allowlist; short-lived tokens need no credentials mode · document exact CSP additions customers must make (copy-paste snippet) — strict host CSP blocks your frame/script otherwise · CPU-heavy work → Web Worker (iframe isolates origin, not shared main thread if injected directly) · direct script injection only for async, consent-gated, <30 ms-profile analytics.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -326,6 +334,7 @@ One source encoded into a **ladder of renditions**; the player switches per view
 - OWASP XSS prevention: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html · Trusted Types: https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API
 - Expand/contract (Fowler): https://martinfowler.com/bliki/ParallelChange.html · strong_migrations: https://github.com/ankane/strong_migrations
 - Apple HLS authoring: https://developer.apple.com/documentation/http-live-streaming/hls-authoring-specification-for-apple-devices · hls.js: https://github.com/video-dev/hls.js
+- postMessage MDN: https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage · iframe sandbox: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/iframe#sandbox
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
