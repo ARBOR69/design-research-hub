@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.10"
+  version: "3.11"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -214,6 +214,15 @@ Replacing an established component library never gets a clean full cutover — t
 3. **Validation & rollback:** shadow reads → parallel-run with **response diff** (Scientist-style; correctness, not just status codes) → canary writes → read cutover → write cutover (CDC reverses/stops, dual-writes off) — **every step has a rollback path** · rollback is a first-class feature until proven over a full business cycle; data written only to the new system needs **reverse sync designed before you need it** · facade becomes critical infrastructure (HA, routing/policy only, versioned config, identity solved at the facade — one token both worlds trust).
 4. **Failure modes:** **stalls at 80%** (easy modules go, hairy core deferred → monolith + services forever, worse than either) — track % traffic on new code, **legacy code deleted**, legacy infra cost; set a decommission date; unremoved legacy = unfinished work · **distributed monolith** (split along technical layers → services that must deploy together — extract along *business capabilities*, ask "can it change and deploy independently?"; a well-structured **modular monolith** is a valid outcome — strangling doesn't require 50 microservices) · **no seams** → spend a quarter refactoring *inside* legacy first · small two-week rewrite? facade machinery costs more than it saves · pick **strangler** when the system is poorly understood + business-critical + low risk tolerance; **parallel run** when an undetected discrepancy is severe (financial/safety) and worth the double-run overhead; **big-bang** only when behavior is fully understood *and* cutover risk is tolerable.
 
+### Deprecation & sunsetting (a policy people ignore lives only on a docs page)
+
+The lifecycle that scales: **Stable → Deprecated → Sunset → Removed**, each stage with **code, docs, and tooling signals** — plus a calendar. (USWDS's fuller shape adds Experimental and "use with caution" between Released and Deprecated.)
+
+1. **The stage table:** **Stable** — no code signal, "Recommended" in docs, main nav · **Deprecated** — `@deprecated` JSDoc + **dev-only `console.warn`**, docs "Avoid" badge with one-line replacement, **codemod published the same release** · **Sunset** — same code signals, usage analytics watching, dedicated "Deprecated" page, **outreach to teams with >5% usage** of the component · **Removed** — source deleted, "Removed in vX" archive, **codemod still installable for late upgraders**, Figma component renamed `[removed]` · two non-negotiables: **ship the codemod *with* the deprecation** (not later — teams defer indefinitely) and make the window **concrete in versions** ("deprecate now, remove next major" per Polaris, or USWDS's explicit five stages — *the wrong policy is the one that lets "deprecated" live for three years*).
+2. **Versioning rules:** **major** = consuming code must change (prop rename, token removal, flipped default — judge from **their** diff, not yours: unchanged code rendering differently = major) · **minor** = additive (new variant/token/optional prop with safe default) · **patch** = behavior fix, no API change · deprecation window: **at least two minor releases + a full quarter** for widely used pieces (announce **the day you decide it**, not removal day; internal tools with 3 daily consumers may compress) · **two-version rule** (CORE): deprecated in 10.27 → removable in 12.0; deprecated *in* a major → removable next major · tokens version **independently** of components (semantic color addition ≠ prop removal — Changesets in a monorepo) · library-level versioning for most teams; component-level only when one component's majors block unrelated adoption · changelog entries carry **what changed, why, who's affected, what to do next** — "Removed Button size='xl'" is not actionable; "use size='large'; grep size= props on Button" is pasteable · Figma library publish description = the same four things (consumers see a blue badge + your text on accept).
+3. **Codemods:** priority matrix — **high**: prop/component rename, value changes, deprecated-API removal (mechanical, enforce the deadline) · **medium**: API restructuring (ship with major) · **low**: behavior changes (human judgment) · test codemods **as rigorously as components** — before/after snapshot fixtures · jscodeshift the usual toolkit; a rename codemod turns the window from a to-do into a command.
+4. **Measure lag, not releases:** track **how many consuming apps still sit on the previous major at each quarter's end** — if it doesn't fall during the window, the window is too short or the codemod doesn't exist; **a longer announcement won't fix either** · lifecycle map with a **named owner per stage** (propose/review/build/document/release/measure/deprecate — no name = governance gap) · exceptions register with review dates → promote/migrate/deprecate at the review · CI blocks breaking changes lacking doc updates · audits quarterly (monthly during active migration) · migration guides: description + before/after code, sourced from `@deprecated` tags (`@deprecatedSince` for the two-version rule) · no replacement exists? Validate deprecating is right; else **build `Next`-prefixed** (NextDetailPage), deprecate old with guide to it, delete old + drop prefix next major.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -286,6 +295,7 @@ Replacing an established component library never gets a clean full cutover — t
 - Figma Library Analytics: https://help.figma.com/hc/en-us/articles/16105453146391 · Pinterest adoption: https://www.designsystems.com/how-pinterests-design-systems-team-measures-adoption/
 - Tailwind v4: https://tailwindcss.com/docs/theme · vanilla-extract: https://vanilla-extract.style/
 - Strangler fig (Fowler): https://martinfowler.com/bliki/StranglerFig.html · Branch by abstraction: https://martinfowler.com/bliki/BranchByAbstraction.html
+- USWDS lifecycle: https://designsystem.digital.gov/components/lifecycle/ · Polaris deprecation: https://polaris.shopify.com/components/deprecated
 
 ## Deep reference
 

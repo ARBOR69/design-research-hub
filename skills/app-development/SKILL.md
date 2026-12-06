@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.10"
+  version: "3.11"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -233,6 +233,15 @@ Each platform has its own a11y API — fixes must use **platform properties**, a
 3. **The audit script (per screen, per platform reader):** swipe through sequentially → **logical focus order matches visual/logical order** · every control's name matches on-screen words · screens announce a title (pane titles are unreliable — don't depend on them) · **turn text size to max while app is open** — grows? clipped? out of reach? (Dynamic Type / font+display size sliders) · dialogs/sheets move focus in and return it on close · decorative images `accessibilityHidden(true)` · dark mode + high contrast pass · external keyboard/switch: focus indicators visible, all actions reachable · **every gesture has a button alternative** (swipe actions, long-press, drag-reorder → custom accessibility actions) · errors/loading/toasts announced without stealing focus (live regions; `UIAccessibility.post` only when a live region can't work) · touch targets 44×44 pt iOS / 48×48 dp Android (WCAG floor 24 px) · font scaling left **enabled** in RN/Flutter.
 4. **Honesty rule:** mark device-only verifications "verify on device" in the test script; **an audit from code or screenshots cannot claim the screen is compliant** — only the reader run can.
 
+### Compose performance (recompose less, over smaller scopes)
+
+**Unnecessary recomposition = the #1 cause of Compose jank.** Frames run composition → layout → draw; **the cheapest work is the work you skip**. The goal is rarely "make recomposition faster" — it's **recompose less often, over a smaller scope**.
+
+1. **Skippability first:** a composable skips when all params are **stable and unchanged** — after a build, read `build/compose_reports/`: `*-classes.txt` (stable/unstable/runtime per class), `*-composables.txt` (skippable/restartable marks) · **non-skippable in a hot path = first suspect** — usually one unstable param (plain `List`, `BigDecimal/Date/Calendar`, java collections, third-party models) cascading: one unstable class at the top can invalidate a whole subtree (case: 3 unstable data classes → 340→91 recompositions per scroll, **−73%**, no logic changes; one non-skippable screen = 300+/s during scroll = 11 ms of a 16 ms frame) · fix: `@Immutable`/`@Immutable data class`, `kotlinx.collections.immutable`, stability config — **but never annotate collection models `@Immutable`/`@Stable` or swap in ImmutableList just to force skipping**: structural `.equals()` on big lists can cost *more* than recomposition (Strong Skipping already skips on `===` for unstable params) · CI-diff the compiler reports — new non-skippable in a PR = blocking comment, not a post-ship discovery · **>20% non-skippable = structural stability problems** no `remember{}` will save · don't overindex on counts: once a pass is scheduled, scheduling dominates — **make composables cheap instead**.
+2. **Keys & slots:** every lazy item needs a **primitive, unique, Bundle-saveable key** (Int/Long/String — never index/hashCode) + **contentType** for heterogeneous lists (slot reuse like view-type recycling; a 1000-item update: **850 ms → 45 ms with keys**) · `remember` caches cost: keys compared via `equals` every recomposition — remember only heavy allocations (formatters, shaders, sorts) or identity-critical objects; pass *all* referenced inputs as keys, **never `state.value` snapshots as keys** (recreates the derived state every change) · skip cheap wraps ("remembering" a trivial calc costs more than recomputing).
+3. **Read state as late as possible:** `derivedStateOf`/`computedStateOf` so downstream recomposes only when the **derived result flips** (scroll-to-top button: without it, every pixel; with it, one boolean flip) — **Compose 1.13+: `computedStateOf` for simple checks/fast-changing inputs** (cheaper invalidation), `derivedStateOf` for heavy multi-read calcs; <1.13 use derivedStateOf · **defer reads to layout/draw**: lambda modifier versions (`Modifier.offset { }`) read scroll state in the layout phase → **composition phase skipped entirely** · hoisted state read in a child → wrap the read in a lambda.
+4. **The cardinal sin — backwards writes:** Compose assumes you **never write state already read in the same pass** (read→write across composition/layout/draw = infinite recomposition loops, first-frame popping) · **never write state in Composition** — only in event lambdas (`onClick`) · don't wrap sync values in `mutableStateOf` just to overwrite them at the top (slot-table overhead, invites the bug) · verify: release build + R8 (debug exaggerates jank — chasing debug-only jank is a classic dead end), Layout Inspector recomposition counters, CPU profiler phase bars, custom debug `SideEffect` counters, real mid-range device · Baseline Profile ≈ 20–40% startup/scroll gains for free — standard practice, not a last resort · leave smooth screens alone.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -311,6 +320,7 @@ Each platform has its own a11y API — fixes must use **platform properties**, a
 - Jetpack Glance: https://developer.android.com/develop/ui/compose/glance · Widget quality: https://developer.android.com/develop/ui/views/appwidgets
 - Baseline Profiles: https://developer.android.com/topic/performance/baselineprofiles/overview · App startup: https://developer.android.com/topic/performance/appstartup
 - Android a11y principles: https://developer.android.com/guide/topics/ui/accessibility/principles · Accessibility Inspector: https://developer.apple.com/documentation/xcode/accessibility-inspector
+- Compose performance: https://developer.android.com/develop/ui/compose/performance · compiler metrics: https://developer.android.com/develop/ui/compose/performance/compiler-reports
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

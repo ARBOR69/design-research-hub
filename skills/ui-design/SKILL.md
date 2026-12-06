@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.10"
+  version: "3.11"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -222,6 +222,15 @@ Treat it as **five separate design problems**, each with its own acceptance crit
 3. **Run & recover:** immediate feedback (row-level loading), then **background the job** with durable status — text: how many done, remaining, cancellable? (if not, say so *before* starting) · **"41 of 50 moved, 9 failed"** with **Retry failed only** (rerunning 400 to fix 12 is a new risk) · failures grouped by cause, downloadable/copyable ("12 failed: permission issue" vs "some items could not be updated" = guessing) · **a 4-second toast is not a report** — keep results somewhere durable (20-minute jobs finish when nobody's watching) · partial-failure explanation inline per item.
 4. **Accessibility & scale:** WCAG 4.1.3 Status Messages (AA) — selection count and partial-failure report announced programmatically · checkboxes keyboard-reachable and labelled with the row name · ARIA roles/selection states announced on change · focus management through bars/modals/toasts · very large selections → confirm the scope step · operation logged with **counts only, never content titles** where logs are shared.
 
+### Web fonts (budget in bytes, defeat CLS with metric-matched fallbacks)
+
+Set the **loading budget in bytes before choosing a typeface**: ~100 KB body, ~150 KB if a display face is brand-critical. Decide what's critical (body, nav, buttons) vs decorative (pull quotes, big numerals).
+
+1. **The loading strategy:** **self-host** (third-party font services = extra DNS/TLS + tracking) · **subset** to used glyphs/scripts (drop Cyrillic/Greek from an English site — pyftsubset/glyphhanger; can halve) · **variable fonts** replace N weight files with one — **break-even ≈ 3+ weights** (Latin-subset var ~80–120 KB vs ~30 KB static; ship statics for 1–2 weights) · use only needed axes (wght standard; `opsz` lets one family serve display+text: `font-variation-settings: "opsz" 72` for headings) · `font-display`: **swap** for critical text (readable immediately, FOUT), **optional** (~100 ms window, fallback persists — best CLS/repeat visitors), avoid **block** (FOIT up to 3 s) · **preload only the 1–2 faces painting above the fold** — each preload steals bandwidth from HTML/critical CSS; `crossorigin` required **even same-origin** (else double fetch) · preload + optional = near-zero shift.
+2. **Kill the CLS (metric-matched fallback):** FOUT shifts lines because fallback metrics differ (0.05–0.15 CLS from one heading) — build a fallback `@font-face` with `size-adjust` (advance-width ratio) + `ascent-override`/`descent-override`/`line-gap-override` (usually 0) so the swap doesn't reflow · **you can't guess the numbers** — Fontaine/Capsize compute them; list primary → metric-matched fallback → generic system stack · **per-platform caveat**: a size-adjust tuned for Georgia/macOS may be wrong for Segoe UI/Windows — compromise value or media-query per platform · `next/font` does this automatically for Next.js.
+3. **The verification loop:** DevTools Slow-3G throttle → watch FOUT/shift timing · cache disabled = first visit · **CLS overlay** (Layout Shift Regions) on swap · target **CLS < 0.05** (0.1+ = broken fallback, re-tune) · test **Chrome + Safari on a Mac, Chrome + Edge on Windows** (font-matching + descriptor interactions surprise) · measure real-device throttled CLS, not devtools-on-fiber.
+4. **Common mistakes:** `font-display: block`/auto (invisible text ≤3 s) · six statics where one variable fits, or a variable where two statics suffice · multiple variable fonts when one family covers it · preloading everything · missing `crossorigin` · email clients: no `@font-face`/variable — system fonts only · fallback chain incomplete (metric-matched layer missing → generic last resort) · decorative count-up/`@property` counter text is `content` — invisible to find-in-page, so keep a visually-hidden real number for AT.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -299,6 +308,7 @@ Treat it as **five separate design problems**, each with its own acceptance crit
 - MDN container queries: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries · web.dev responsive design: https://web.dev/articles/responsive-web-design-basics
 - Material settings: https://m2.material.io/design/components/lists.html · Android settings pattern: https://developer.android.com/design/ui/mobile/guides/patterns/settings
 - NN/g confirmation dialogs: https://www.nngroup.com/articles/confirmation-dialog/ · WCAG 4.1.3: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+- Fontaine (metric fallbacks): https://github.com/seek-oss/fontaine · web.dev font loading: https://web.dev/articles/font-best-practices
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

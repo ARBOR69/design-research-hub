@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.10"
+  version: "3.11"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -241,6 +241,15 @@ Layers moving at different scroll speeds = depth. Done wrong it's the web's most
 3. **Never:** hide critical content behind scroll-dependent triggers · let parallax interfere with keyboard nav (all interactive elements tabbable) · ship without contrast checks against moving backgrounds (content lives in the DOM regardless of scroll position) · animate layout properties even with native timelines · forget `animation-timeline`/`animation-range` declared **after** the `animation` shorthand (shorthand resets them).
 4. **Review order when it misbehaves:** layer count down → replace fixed-attachment/unthrottled listeners with transform/scroll-timeline → optimize images → reduced-motion fallback last (once whatever motion is left is worth keeping).
 
+### Animated numbers (counters, odometers, live metrics)
+
+When a **value changes at runtime** — KPIs, checkout totals, leaderboards, landing stats — motion draws attention to *the change*. Not for static numeric blocks (overhead with no payoff). Rules: animate **once on first load, <1 s**; on refresh **animate only what changed**.
+
+1. **The digit-wheel (odometer) model:** each numeric position = a vertical digit strip in an `overflow:hidden` viewport, transformed per digit · digits roll **independently** (8,599→9,000 rolls thousands/hundreds/tens/units separately — never crossfade the whole string or count through every intermediate integer) · direction: **up for increase, down for decrease**, handle 9→0 rollover without snapping · **separators static**, leading digits enter/leave cleanly · **tabular numerals** (`font-variant-numeric: tabular-nums`, Baseline 2020) or widths jiggle every frame · starting params: settling delay **700–1,000 ms** (let updates batch; cancel-and-restart on new targets from the *currently displayed* value), digit transition **450–650 ms**, stagger **30–45 ms** left-to-right over *changed* digits only, controlled spring with little/no bounce · cap step time for big jumps (SwiftUI pattern: `min(stepDuration, maxDuration/distance)` — 1→100 at 0.1 s/digit = 10 s is unacceptable) · platform natives: SwiftUI `.contentTransition(.numericText())` (transitions between values, doesn't walk intermediates — odometer needs its own state loop with task cancellation), web: NumberFlow-style per-digit faces or Motion values (**motion values drive transforms without a React render per frame**).
+2. **The cheap path:** pure-CSS count-up via **`@property --n { syntax: "<integer>" }`** + CSS counter (`counter-reset: n var(--n)` + `content: counter(n)`) + `@keyframes count { from { --n: 0 } }` — integers only (no commas/decimals), counter text is `content` (not in DOM text → find-in-page/selection miss → keep a visually-hidden real number for AT), and **custom-property animation is main-thread** (style recalc per frame — not a compositor case) · JS path: `animate()` + `onUpdate` writing formatted text, interruptible (second call cancels+finishes cleanly).
+3. **Accessibility contract:** rolling digit wheels **`aria-hidden`**; expose the **final formatted value once** as a single unit (`role="img"`+aria-label, or a separate `role="status"` holding only the final value) · **never an aria-live ticking at frame rate** — dozens of queued announcements (rapidly-changing region → `off`) · gate everything in `prefers-reduced-motion` (instant update; note WAAPI/`el.animate` **ignores the media query — the check must live in your script**) · `respectMotionPreference` defaults on in library components.
+4. **Avoid:** bounce/overshoot, animating the whole metric card, blur/scale gimmicks, counting every intermediate integer, animating unchanged digits, layout movement when digit count changes (fixed card dimensions), replaying old animations when returning to a screen (if nothing changed, do nothing), stale animations after rapid navigation (cancel + snap to target on disappear).
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -314,6 +323,7 @@ Layers moving at different scroll speeds = depth. Done wrong it's the web's most
 - CSS offset-path: https://developer.mozilla.org/en-US/docs/Web/CSS/offset-path · Motion SVG: https://motion.dev/docs/svg-animation
 - Material motion durations: https://m3.material.io/styles/motion/easing-and-duration · WCAG 2.2.2: https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
 - Scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations · web.dev parallax: https://web.dev/articles/website-with-parallax
+- SwiftUI numericText: https://developer.apple.com/documentation/swiftui/contenttransition/numerictext() · tabular nums: https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric
 
 ## Deep reference
 

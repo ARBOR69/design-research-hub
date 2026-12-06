@@ -44,6 +44,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.10 deepening (round 21):** XSS defense (encode-by-sink, DOMPurify rules, Trusted Types Baseline 2026, strict CSP) · native accessibility (TalkBack/VoiceOver semantics, label-in-name, the audit script) · bulk actions (select/see/confirm/run/recover, scope-named confirms) · parallax (0.2–0.5 speed deltas, ≤3 layers, scroll-driven first) · unmoderated testing (scenario tasks, think-aloud costs, sample bands) · system migration (strangler-fig slices, shadow traffic, decommission discipline) · bias evaluation (fairness definition first, benchmark limits, counterfactual gates).
 
+**v3.11 deepening (round 22):** schema migrations (expand–contract six steps, keyset backfill, lock timeouts) · Compose performance (skippability reports, keys/contentType, derived state, backwards writes) · web fonts (byte budgets, font-display swap/optional, metric-matched fallbacks, CLS <0.05) · animated numbers (digit-wheel model, tabular-nums, single aria announcement) · generative vs evaluative (decision-first choice, sample shapes, synthesis bottleneck) · deprecation lifecycle (stage signals, codemod-with-deprecation, lag measurement) · agent memory (three tiers, hybrid retrieval, summarization drift, namespaces).
+
 ## Index
 
 | Skill | Audience | One-line scope |

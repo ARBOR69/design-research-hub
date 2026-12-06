@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.10"
+  version: "3.11"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -230,6 +230,15 @@ Participants complete tasks alone on their own schedule; the platform records sc
 3. **Sample guidance:** task studies 20–50 for directional completion/time · **preference A/B: 30–50 per option** · qualitative open-text themes: 10–20 · (quant CIs still want ~40 — see benchmarking).
 4. **Tooling & analysis:** platforms — Maze (unmoderated + task metrics + think-aloud audio), UserTesting (panel at scale), Lookback (moderated+unmoderated, timestamped reels), Lyssna (guides/async), Loop11/Useberry (first-click, five-second, card sort, tree + randomize task order), Userbrain/Userfeel (pay-go), Trymata/Userlytics (SUS/NPS alongside) · AI transcription → searchable timestamps → **highlight reels for stakeholders** (the format that actually moves rooms) · **verify AI-generated interpretations against original data** (they make analysis mistakes) · AI browser-agent first passes can pre-screen prototypes · session caps/panel quotas/expiring credits = real budget constraints (price the study in sessions, not seats) · combine with first-click/SEQ per task for the triangulation stack.
 
+### Generative vs evaluative (choose by the decision, not the habit)
+
+**Generative** = discover what you don't yet understand (needs, behaviors, contexts — "what problem to solve"). **Evaluative** = test something you have against criteria ("how well are we solving it"). The classic mistake: running usability tests on a product with **no generative foundation**, then being surprised it feels off.
+
+1. **Choose by the decision:** *generative* when entering a new market/domain, redesigning a core workflow where assumptions must be challenged, **stakeholders disagree on what the problem is**, complaints are vague ("it's confusing"), users work around the product in ways you didn't design for, or you want opportunities you haven't thought of · *evaluative* when a design/prototype is ready, you're picking between variants, measuring whether a redesign worked, benchmarking vs competitor/older version, or pre-launch confidence · **the test**: "What decision will this inform?" — problem framing/opportunity → generative; validating a specific solution → evaluative · if the product is live and conversion dropped → **evaluative** (analytics/session recordings/usability answer faster) · you know the domain deeply (team are expert users) or have 48 hours → lighter/guerrilla paths are legitimate.
+2. **Shape of each:** generative — mostly qualitative, **5–15 per segment** (5–8 often reaches thematic saturation; no statistical power needed), usually **moderated in-depth**, outputs = themes mapped to opportunities, workarounds ("what users do instead"), verbatim quotes/clips with context · evaluative — **20–100+**, often **unmoderated**, outputs = completion by segment, error frequency by severity, satisfaction vs prior benchmark · methods: generative = interviews (workhorse), contextual inquiry, diary/ethnography, JTBD, **open** card sorts (closed sorts lean evaluative) · evaluative = usability, A/B, surveys, tree/first-click, concept tests, heuristics.
+3. **Pipeline:** Discovery (**generative only** — nothing to test yet) → Concept (generative + light concept tests) → Design/prototype (evaluative dominates; generative for new segments) → Launch (evaluative: beta, metrics) → Post-launch evaluative → **findings restart generative cycles** · continuous light generative + periodic evaluative at decision points; early-stage teams lean generative, scaled products shift but never eliminate it · **generative findings must define your evaluation criteria** (metrics grounded in what users said matters).
+4. **Failure modes:** one study doing both — a usability test with a long "why" section at the end is *efficient* but **a study designed to evaluate that also explores usually yields shallow insights on both fronts** — run separate focused studies · **synthesis bottleneck**: manual analysis after a big generative study takes days/weeks and **misses the decision window** (product ships on available evidence, not collected evidence) — plan analysis capacity up front · **learning goals not business goals** ("understand how X currently handles Y" vs "prove we fit this market") · ask people to **narrate past behavior**, never predict future ("would you ever…" lies) · every insight links to a timestamped clip/quote — stakeholders distrust what they can't trace · interviews capture perception, not behavior — pair with observation.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -304,6 +313,7 @@ Participants complete tasks alone on their own schedule; the platform records sc
 - Optimizely stats: https://www.optimizely.com/optimization-glossary/statistical-significance/ · CUPED: https://exp-platform.com/
 - HEART paper (CHI 2010): https://research.google/pubs/pub36299/ · GSM: https://research.google/pubs/pub36299/
 - NN/g usability testing 101: https://www.nngroup.com/articles/usability-testing-101/ · MeasuringU think-aloud: https://measuringu.com/blog/think-aloud-remote/
+- UX research field guide: https://www.userinterviews.com/ux-research-field-guide-chapter/user-research-types
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

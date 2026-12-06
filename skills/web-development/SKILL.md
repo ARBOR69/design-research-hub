@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.10"
+  version: "3.11"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -234,6 +234,13 @@ Four W3C standards — Custom Elements, Shadow DOM, Templates, ES Modules — no
 3. **Trusted Types (Baseline 2026 — Chrome 83/Edge 83/Safari 26/Firefox 148):** CSP `require-trusted-types-for 'script'; trusted-types <names>` makes covered sinks (`innerHTML`, `outerHTML`, `document.write`, `eval`, script src, `setHTMLUnsafe`…) **reject plain strings** — `el.innerHTML = userHtml` throws TypeError; only `TrustedHTML/Script/ScriptURL` from your policies pass · the browser does **not** sanitize — your policy does (`createHTML: DOMPurify.sanitize`, script sinks throw) · **named policy** for new code, **default policy = temporary migration aid** (logs+sanitizes unmigrated sinks — drive invocations to zero, then remove; a permissive `createHTML: x => x` is security theater) · tinyfill only after testing the same path under enforcement; unsupported browsers ignore the directive (safe failure) · Angular's docs still say "may not be available" while MDN says Baseline — **test enforcement yourself**, keep contextual encoding for everyone.
 4. **CSP as backstop, not primary defense:** `'unsafe-inline'` in script-src = **theatre** (get a nonce-compatible vendor version or self-host) · **per-response nonce** (never baked into a CDN-cached shell — that's a static allow) · hash the few inline boot scripts; anything changing per deploy goes on the nonce · `strict-dynamic` (trusted script loads children — and a compromised one can too) · start **Report-Only → catalog violations → enforce** (same rollout shape as Trusted Types) · WAFs miss DOM-XSS entirely · JSON endpoints: `Content-Type: application/json`, never text/html · pair with passkeys/WebAuthn (shrinks what a successful XSS could steal).
 
+### Schema migrations (expand–contract, zero downtime)
+
+Code and schema deploy separately; during a rolling deploy **two binary versions share one database** — a rename/drop breaks the old one the instant it runs. **Expand → Migrate → Contract** splits breaking changes into independently shippable steps.
+
+1. **The six steps:** **① expand** — purely additive: nullable column (no volatile default; PG 11+ constant DEFAULT is catalog-only, no rewrite), new table, `CREATE INDEX CONCURRENTLY` (not in a transaction; on failure leaves INVALID — check `pg_index.indisvalid`, drop, retry), `ADD CONSTRAINT … NOT VALID` then `VALIDATE CONSTRAINT` separately (NOT NULL/FK without the full-table exclusive lock) · **② dual-write** — old+new in **one transaction** (a crash must not persist one side) · **③ backfill** — keyset batches (`WHERE id > :last ORDER BY id LIMIT 5000` — bare LIMIT revisits/skips rows), idempotent + resumable, commit between batches, sleep for replica lag, progress marker, **background job, never one giant UPDATE** (row locks, WAL flood, starved replicas), verify with range counts + checksums (never `string_agg` the whole table) · **④ switch reads** — new column with comparison against old → new only; **keep writing both so rollback works**; flip only when lag ≈ 0 and checksums match · **⑤ stop old writes** · **⑥ contract** — in a **later release after every expand-era binary (including canaries/rollbacks) is gone** — dropping while a replica still SELECTs the column is an outage that looks like a schema bug; **rename first** (`RENAME COLUMN` is cheap to undo), drop later; PG DROP COLUMN is catalog-only (disk returns on VACUUM FULL/rewrite).
+2. **Safety rails:** `lock_timeout` (2–5 s) + `statement_timeout` on migration sessions — a failed retryable migration beats a queue of blocked SELECTs · run migrations from **one place at deploy**, not every instance at startup · **CI refuses a merge that both adds and drops** · linters (squawk, strong_migrations) flag rewrite ops · read the SQL your ORM emits — "correct" ≠ online · test on **production-sized data** (50 ms on dev ≠ prod) · write the rollback steps and **test them in staging** · separate migration versions for expand/backfill/contract; down-files stay in development · trigger-based mirroring: idempotent, loop-guarded (session variable), lean (same-transaction latency), with a tested disable/reconcile path — triggers catch missed writers but those still need a code fix · **shadow reads** (old-schema read + async new-schema compare, don't return it) measure correctness before promotion · gh-ost/pt-osc = ghost-table answers for *rewriting* ALTERs — they don't make binaries compatible; you still expand/dual-write/backfill/contract · UNIQUE/NOT NULL wait until backfill completes (unique index: `CREATE UNIQUE INDEX CONCURRENTLY` then `ADD CONSTRAINT … USING INDEX`) · irreversible drop = last step, separate release, backup/retention before it.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -308,6 +315,7 @@ Four W3C standards — Custom Elements, Shadow DOM, Templates, ES Modules — no
 - web.dev web components: https://web.dev/articles/web-components · Declarative Shadow DOM: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Declarative_shadow_DOM
 - GraphQL best practices: https://graphql.github.io/learn/best-practices/ · DataLoader: https://github.com/graphql/dataloader
 - OWASP XSS prevention: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html · Trusted Types: https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API
+- Expand/contract (Fowler): https://martinfowler.com/bliki/ParallelChange.html · strong_migrations: https://github.com/ankane/strong_migrations
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
