@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.20"
+  version: "3.21"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -319,6 +319,15 @@ An **intelligence system**: every finding from every study tagged, cross-referen
 3. **Taxonomy:** **3–4 dimensions × 5–10 values each** (product area: onboarding/core/billing… · segment: new/power/churned… · method: discovery/usability/concept… · optional urgency) — tag **at synthesis time** (seconds per finding when the taxonomy is understood) · controlled vocabulary: journey uses the **agreed journey-map term**; segment describes **participant role, not persona assumption** · tag-adoption rules: existing tag if meaning covered → **collector tag** (emerging, scope unclear) → create controlled tag (name, definition, examples, exclusions, owner, date) → else free-text context · **governance**: lightweight approval to prevent proliferation; **review quarterly** (merge duplicates, retire unused, record redirects, promote/retain collector tags); **failed search terms → improvement backlog** · in doubt, simpler classification.
 4. **Activation (the part most repos skip):** three minimum standards for every insight — **evidence linked**, **tagged on all dimensions**, **standard format** (statement → evidence basis → product implication) · link insights to **decisions** (the repo's purpose is action, not archiving) · search must answer natural-language questions product teams actually ask · reuse across studies = the ROI; if nobody queries it, the record is dead weight (same rule as event taxonomies) · start simple (one table, one maintainer), grow on demonstrated reuse — a beautiful schema nobody fills is worse than a spreadsheet everyone does.
 
+### Method selection (the four questions before you reach for your favorite tool)
+
+**The most common operational mistake: reaching for the tool you know (surveys or usability tests) regardless of what you need to learn.** Answer four questions first: **① measuring or explaining?** **② do I already understand the problem space, or still discovering it?** **③ minimum confidence = statistical significance or thematic saturation?** **④ timeline and budget per insight?** → measuring/validation/significance = survey · explaining/discovery/context = interviews · both = **start with the method that feeds the other** and plan synthesis from day one.
+
+1. **The core pairs:** **interviews** = *why/how* — motivations, mental models, context, workarounds (5–15/segment, rich, **not statistically generalizable**) · **surveys** = *how many/how often* — quantify patterns already understood (100–1,000+, statistical, low discovery of surprises) · **the sequencing rule: interviews first (5–10) to surface themes → survey to measure prevalence** — *or* reverse: survey finds surprising segments → interview explains them (mixed-methods both ways reduces the risk of acting on anecdotes **or** on significant-but-unexplained patterns) · **never use surveys to discover problems**; never use interviews to claim scale · **surveys don't tell you why; interviews don't tell you how many** · analytics complements both (what people *do* vs say).
+2. **Four-question chooser (quick reference):** question contains "why/how do people experience/what drives" → interview · "how many/what %/track over time/too dispersed to interview" → survey · "can they accomplish this task" → usability test · "what's actually happening" → analytics · discovery mode (don't know what to ask yet) → interviews · known pattern, need prevalence → survey · surprising survey results → follow-up interviews.
+3. **The stage × insight matrix:** rows = **pre-product / early / growth / mature** · columns = **generative (what problems exist?) / evaluative (does this work?) / descriptive (what's happening?) / causal (why?)** · pre-product: interviews+contextual+diary · concept/painted-door tests · market analysis · JTBD interviews · early: problem interviews+ethnography · prototype usability+sprint tests · analytics baseline+surveys · A/B+funnel · growth: continuous interviews+unmet-need mining · live usability+tree tests · behavioral analytics+NPS/CSAT · cohorts+regression · mature: expansion+churn interviews · preference tests+benchmarking · large surveys+segmentation · multivariate+causal inference · **pick the cell your question lives in — the matrix exists to stop stage-blind method habits.**
+4. **Dimensions table (for the buy/build argument):** sample 100–1,000+ vs 5–30/segment · generalizability yes/no · unexpected-theme discovery low/high · cost per insight low/higher · turnaround days–1 week vs 1–3 weeks · moderator skill low–medium vs medium–high · best for measuring/validating/comparing vs understanding/exploring/diagnosing.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -403,6 +412,7 @@ An **intelligence system**: every finding from every study tagged, cross-referen
 - Snowplow schemas: https://docs.snowplow.io/docs/pipeline-components-and-destinations/iglu/common-architecture/ · Amplitude taxonomy: https://amplitude.com/blog/event-taxonomy
 - NN/g critique: https://www.nngroup.com/articles/ux-critique-format/ · like/wish/wonder: https://www.nngroup.com/articles/like-wish-wonder/
 - NN/g research repository: https://www.nngroup.com/articles/research-repository/ · Dovetail schemas: https://dovetail.com/blog/research-repository/
+- NN/g methods: https://www.nngroup.com/articles/which-ux-research-methods/ · mixed methods: https://www.nngroup.com/articles/mixed-methods/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

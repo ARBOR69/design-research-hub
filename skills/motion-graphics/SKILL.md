@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.20"
+  version: "3.21"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -324,6 +324,15 @@ Baseline in every engine for over a decade, unprefixed (Safari 9+; old `-webkit-
 2. **Keyboard parity (WCAG):** anything revealed on hover must also reveal **on focus** — `:hover, :focus-visible` together, never one without the other (prefer `:focus-visible` so mouse clicks don't leave rings) · `:focus-within` on the card mirrors hover-reveals when tabbing in · **WCAG 1.4.13 (Content on Hover or Focus)**: content appearing on hover/focus must be **dismissible** (close without moving focus), **hoverable** (pointer can move onto it without vanishing), **persistent** (visible long enough to read/act) · keyboard users can't hover; SR/switch users can't hover — the media query doesn't substitute for focus support · **contrast on state change**: hover color shifts must keep 4.5:1 normal / 3:1 large (white button → mid-grey hover can silently fail 1.4.3).
 3. **Patterns that survive touch:** **show always on touch** (inside `hover:none`) · **bind reveals to real interactions** — `details/summary`, button, or checkbox toggle; then hover merely *previews* what tap/Enter does (identical behavior both input types) · flip-cards: whatever happens on hover happens on focus — back-face content is hover-hidden by definition, so `:focus-visible` outline + `:focus-within` reveal are mandatory · captions always partially visible on mobile beats hidden-until-hover · reduced-motion still applies to hover transitions (scale/color transitions are fine; big motion is not) · JS tilt/parallax effects: same gating as the custom-cursor section (`pointer:fine` + reduced-motion).
 
+### Scroll-driven animation recipes (view(), ranges, the shorthand reset)
+
+Two timelines: **`scroll()`** = scroll position of a container (0→100% top→bottom) · **`view()`** = an element's journey through its scroll container's visible area · **progress comes from scrolling, so duration means nothing** — give a name+keyframes, set `animation-duration: auto` (or omit) · args optional: scroller `nearest`(default)/`root`/`self`, axis `block`(default)/`inline`/`x`/`y` (`scroll(root block)` = page vertical).
+
+1. **The ranges table:** **`entry`** = first edge appearing → fully inside (fade in as it arrives) · **`exit`** = starting to leave → fully gone (fade out leaving) · **`contain`** = fully inside (effects while completely on screen) · **`cover`** = whole journey first-edge-in → last-edge-out (parallax, long reveals) · **`entry-crossing`/`exit-crossing`** = element crossing the start/end edge (fine control on tall elements) · examples: `animation-range: entry 0% cover 35%` (reveal early) · multi-animation: `animation: step-in …, step-out …; animation-timeline: view(), view(); animation-range: entry 0% cover 40%, exit 30% exit 100%` with `forwards` on the exit one.
+2. **The gotchas:** **`animation-timeline` is NOT in the `animation` shorthand — the shorthand resets it to `auto`** (the #1 bug: declaring timeline before/inside shorthand = silently time-based) — **write `animation` first, `animation-timeline` after** · **never hide content outside `@supports`** — if normal styles set `opacity:0` awaiting the animation, unsupported browsers leave it invisible; an animation declared *outside* `@supports` runs as ordinary time-based there (plays once on load or jumps to fill) — **keep the entire animation declaration inside the feature query** · named timelines must be on an ancestor (or hoisted with `timeline-scope`, Chrome 116+) · the scroller must actually scroll.
+3. **Support & fallback (Oct 2026):** Chrome/Edge **115+** · Safari **26+** (Sep 2025) · **Firefox 159 default (Oct 27 2026) — Baseline newly available**; earlier behind `layout.css.scroll-driven-animations.enabled` · wrap in `@supports (animation-timeline: view())` + pair with `@media (prefers-reduced-motion: no-preference)` · unsupported browsers show content normally (enhancement pattern) · the Chrome-team **scroll-timeline polyfill** runs on the **main thread — loses the whole performance benefit**; only when the effect truly matters · recipe skeleton:
+   `@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; } } }` · for the progressive-enhancement rule: **the starting state lives only inside `@supports`** so the default state is the visible one.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -407,6 +416,7 @@ Baseline in every engine for over a decade, unprefixed (Safari 9+; old `-webkit-
 - Motion springs: https://motion.dev/docs/react/transitions#spring · SwiftUI spring: https://developer.apple.com/documentation/swiftui/animation/spring
 - MDN transform-style: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transform-style · perspective: https://developer.mozilla.org/en-US/docs/Web/CSS/perspective
 - WCAG 1.4.13: https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html · hover media: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover
+- scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations · animation-timeline: https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline
 
 ## Deep reference
 

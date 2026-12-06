@@ -64,6 +64,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.20 deepening (round 31):** streaming & Suspense (independent boundaries, static shell, skeleton CLS contract) · Compose state & UDF (hoist rules, ViewModel pipeline, side-effect menu) · grid vs Flex (one-axis test, named areas, subgrid decks) · hover on touch (media-query gating, 1.4.13, tap-bound reveals) · research repository (four record types, atomic insights, tag governance) · multi-brand theming (semantic-only rule, locked/exposed tokens, brand×mode axes) · tool calling (15–20 cap, 74% argument failures, description quality).
 
+**v3.21 deepening (round 32):** security headers (HSTS staged ramp, CSP report-only promotion, framing posture) · SwiftUI MVVM (@Observable, coordinator cut line, observation traps, TCA/VIPER bounds) · type scale (modular ratios, fluid clamp with rem floors, 14/16 px rules) · scroll-driven recipes (ranges table, shorthand reset, feature-query pattern) · method selection (four questions, interview-survey sequencing, stage×insight matrix) · governance health (baseline anchors, decision velocity, system-shape metrics) · spec-driven development (spec→plan→build→verify loop, status tokens, checkable rules).
+
 ## Index
 
 | Skill | Audience | One-line scope |

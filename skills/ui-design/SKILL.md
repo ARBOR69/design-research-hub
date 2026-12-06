@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.20"
+  version: "3.21"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -307,6 +307,14 @@ Goal = **shortest credible path to the first "aha"**, not the most thorough tour
 3. **Subgrid (the alignment fix):** a nested grid **inherits the parent's tracks** (`grid-template-rows: subgrid` + `grid-row: span N`) — children snap to the same column/row lines as the outer grid · solves the classic deck problem: varying title lengths push CTAs to inconsistent heights; parent defines rows (image/title/desc/cta), each card subgrids the row axis → **every CTA on the same line** · subgrid one axis, define the other locally = the common production pattern · support: all evergreen (Chrome/Edge 117+, Safari 16+, Firefox 71+); `@supports (grid-template-rows: subgrid)` fallback = independent grids with fixed row heights · performance difference vs Flex is negligible in modern browsers.
 4. **Combine them:** outer structure = Grid, inner components = Flex (grid of cards where each card is a flex column) — the layering is the point, not a compromise · grid for the page, flex for the header's space-between inside it.
 
+### Type scale & fluid type (modular ratios, clamp, the floors)
+
+A typographic scale = one hierarchy instead of dozens of one-off sizes: **base × ratio^step** — declare body once **in rem** (respects browser font-size + zoom; px hard-locks and breaks WCAG 200% resize) · ratio picks contrast between steps: **1.2 Minor Third** (dense data-heavy B2B) · **1.25 Major Third** (safe product default) · **1.333 Perfect Fourth** (marketing/editorial, bigger jumps) · 1.414+ dramatic display · **6–8 stops is enough** (caption, small, body, body-lg, title-sm, title, heading, display); beyond step +4 = display type; below −1 = legal/captions only · **map semantic tokens (body/h1–h4) to scale steps, not raw pixels**.
+
+1. **Fluid type with `clamp(min, preferred, max)`:** preferred mixes a **viewport unit with a rem term** (`clamp(1.75rem, 1rem + 3vw, 3.5rem)`) — **the rem part is what keeps zoom working** (pure `vw` refuses to grow on user zoom = real a11y failure) · min/max **in rem** so browser font-size preferences scale everything · math: `slope = (max−min)/(maxVw−minVw)`, `intercept = min − slope×minVw` (or use Utopia to generate the whole scale) · **fluid only headings/display — body and UI text stay fixed** (a fluid body drifts under the readable floor on narrow phones) · line-height/letter-spacing: **don't fluid-interpolate — use em-relative** (`line-height: 1.1`, `letter-spacing: -0.02em` on headings; ratios stay proportional) · line-height rule: **larger text = tighter multiplier** (body 16≈1.5 → 24; display 38 ≈1.15 → 44 — a 1.5 on display disconnects lines) · gotchas: `vw` ignores scrollbar width (persistent ~17 px scrollbar → horizontal scroll; use `100svw`/scrollbar-gutter) · **fluid `font-size` on `:root` scales the rem base** (usually intended, but breaks third-party components expecting stable 16 px — scope carefully) · **container contexts → `cqi` not `vw`** (component in sidebar vs main column; cqi support since 2022) · **test at 320 px** (still a real width; clipping there = min too large for the container — fix container with `overflow-wrap: break-word` + max-width before touching the scale).
+2. **The hard floors:** **16 px body minimum** (practical; WCAG doesn't mandate a pixel size but requires 200% resize without content loss — rem gives it free) · **14 px absolute floor for desktop content text** (below, mild low vision fails; 13 px captions only for timestamps/metadata) · **16 px minimum for mobile form inputs** (iOS Safari/Chrome auto-zoom inputs under 16 — one-line fix; **never** `maximum-scale=1`/`user-scalable=no` — disables pinch-zoom, violates WCAG) · WCAG text-spacing overrides must survive: line-height ≥1.5×, letter-spacing ≥0.12em, word-spacing ≥0.16em, paragraph-spacing ≥2× (design so overrides don't break layout) · clamp min ≥1rem for body.
+3. **The three-check validation:** **zoom 200%** → reflows, no clipping/no horizontal scroll · **320 px width** → no body text <14 px, no input <16 px · **squint test on a real screen** → instantly distinguish heading/subheading/body (ratio too tight = steps need more contrast) · SEO/a11y: clamp doesn't affect either as long as floors hold.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -394,6 +402,7 @@ Goal = **shortest credible path to the first "aha"**, not the most thorough tour
 - NN/g error reporting: https://www.nngroup.com/articles/errors-forms-design-guidelines/ · GOV.UK forms: https://design-system.service.gov.uk/patterns/question-pages/
 - WAI-ARIA carousel pattern: https://www.w3.org/WAI/ARIA/apg/patterns/carousel/ · Baymard: https://baymard.com/blog/homepage-carousel
 - MDN grid: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout · subgrid: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Subgrid
+- Utopia fluid type: https://utopia.fyi/type/calculator · WCAG text spacing: https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

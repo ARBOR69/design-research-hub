@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.20"
+  version: "3.21"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -302,6 +302,15 @@ The core argument: a library consumed by React + Vue + stuck-on-Angular teams **
 2. **The CSS mechanics:** defaults on `:root`, brand overrides under `[data-brand="acme"]` (or `.brand-acme`), dark under `[data-brand="b"][data-theme="dark"]` — **switching brand = one attribute on the root**, zero component-code change · **2–4 brands: plain custom properties, no build step** · `light-dark()` (Baseline May 2024) lets one declaration per token carry both modes inside a brand block (`color-scheme` drives it) · one file vs per-brand file: **white-label deployment ships only its brand's CSS**; runtime-switching apps need all · Panda CSS compiles each brand to a scoped selector with **type-error'd token mismatches** instead of silent production bugs · Figma side: **Brand collection + Theme collection** cover brand/mode on paid plans (Enterprise extended collections inherit from parent) · semantic tokens as the parity layer — same names everywhere, per-brand *values* handle visual difference (the cross-platform section's rule, restated for brand).
 3. **Anti-patterns:** component reading `var(--brand-acme-primary)` directly (brand knowledge inside the component = fork per brand) · primitives getting modes (the hierarchy mistake from the Figma section) · brand overrides surfacing as *names* (`color.text.primary-dark` pretending to be a mode) · letting partners override locked a11y contrast (violate your own WCAG CI) · undocumented override surface (the theming API must be written down like any public API) · drift check: **type-check brand token completeness** — a brand missing a semantic value should fail the build, not render transparent.
 
+### Governance health metrics (measure the program, not the parts)
+
+**The trap: measuring what's easy (component count, Figma file health) over what's meaningful (adoption, velocity impact, downstream quality).** A system with **300 components and 30% adoption is worse than 80 components at 90%**. (Adoption telemetry covered *usage*; this measures the **program operating**.)
+
+1. **Baseline before the system (the ROI anchors):** **UI inconsistency index** — count distinct visual variants of high-frequency primitives (buttons/inputs/modals) across in-scope products = the before/after benchmark · **component duplication count** (similar implementations across teams = redundant effort exposed) · **UI work share of velocity** (engineering time on UI plumbing vs net-new product) · **design debt catalog** (variations per common element, by team and surface) · then document baseline velocity (e.g., screen production 4 h → 45 min × N designers × features/week = compounding savings) and **measure against it quarterly** · treat directional.
+2. **Governance health:** **decision velocity** — request→decision time (slow governance breeds workarounds) · **contribution rate** — accepted outside-core contributions per quarter (persistently low = process too burdensome *or* coverage gaps that matter) · **backlog age** — how long requests sit before review · **quality compliance** — share of components passing a11y/VRT/test gates (should trend to 100%) · publish **SLAs per tier** and watch them.
+3. **The system-shape metrics:** **usage** (component instances per repo per release = breadth) · **coverage** (share of UI surface system-built = depth) · **detachment rate** (Figma instances detached = which components don't fit real use cases) · **custom-component drift** (bespoke components matching a system primitive's role = triage list for the next contribution wave) · **deprecated-component lag** (deprecated components still rendering after the window = migration debt before it forces an emergency extension) · **token-purity score** (style declarations referencing semantic tokens vs literals = leading indicator of theming readiness, **predicts rebrand cost**) · **accessibility compliance rate** (WCAG 2.2 AA share) · **cross-platform consistency score** · **regression rate** (system updates breaking downstream) · **documentation coverage** · **design-to-handoff time** · **time to first meaningful screen** · low adoption is *always* a signal — governance failure or quality issues; find out which.
+4. **Reading discipline:** segment per team/repo (the adoption-telemetry rule, restated) · trend, don't snapshot (quarterly against baseline) · every metric ties to a decision — if a number moving changes nothing, drop it (same rule as event taxonomies) · publish the dashboard where contributors see it (metrics are the funding case *and* the behavior nudge).
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -384,6 +393,7 @@ The core argument: a library consumed by React + Vue + stuck-on-Angular teams **
 - Lit: https://lit.dev/ · custom-elements-everywhere: https://custom-elements-everywhere.com/ · DSD: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Declarative_shadow_DOM
 - Code Connect: https://www.figma.com/blog/code-connect-in-figjam-and-dev-mode/ · MCP study: https://www.figma.com/blog/the-benefits-of-code-connect-in-mcp/
 - multi-brand tokens: https://zeroheight.com/learn/multi-brand-multi-product-and-white-label-token-architecture/ · DTCG: https://tr.designtokens.org/format/
+- DS metrics: https://sealab.design/blog/design-system-governance/ · Nielsen Norman ROI: https://www.nngroup.com/articles/design-systems-roi/
 
 ## Deep reference
 

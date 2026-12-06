@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.20"
+  version: "3.21"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -320,6 +320,12 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 2. **Skeleton craft (the CLS contract):** fallbacks sent in the initial chunk — design them to **match final content dimensions** (same height/width as the real card grid) so the swap doesn't shift · **fixed or min-height containers around boundaries reserve space before content arrives** · skeletons give a *preview of the layout* (reduces perceived wait) but a wrong-sized one converts streaming into CLS — measure in DevTools/Analytics · skeletons mirror final content exactly (see error/empty states section for the state matrix).
 3. **The interaction with the cache layers:** streaming works with the four-layer model — streamed content still honors per-fetch `revalidate`/tags; `loading.tsx` covers the navigation window while the route's dynamic parts resolve · streaming + `updateTag` revalidation = shell stays stable while invalidated regions swap · keep auth-dependent streams behind the session check (streaming a protected shell then personalizing is fine; leaking protected fragments is not).
 
+### Security headers (HSTS ramp, CSP promotion, framing)
+
+1. **HSTS (deploy in stages — the header is permanent-ish):** `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` as the end state · **sentinel first**: `max-age=300` across *all* subdomains for days → a week (604800) → a month (2592000) → year+ — waiting out each stage · **why the ramp**: `includeSubDomains` breaks every non-HTTPS subdomain *the day you send it* for anyone who saw the header · header **only counts on HTTPS responses** (ignored over plain HTTP) · **preload** (browser-baked list, even first visit HTTPS): requires max-age ≥31536000 + includeSubDomains + preload + header on the HTTPS redirect — **removal takes months to propagate**; audit every DNS entry first · verify HTTPS-clean everywhere (mixed content undermines the model) before starting.
+2. **CSP promotion loop:** ship **Report-Only first** (evaluates, enforces nothing, reports everything) → named endpoint via **`Reporting-Endpoints` + `report-to`** (MDN still shows legacy `report-uri` — report-to lacks full cross-browser support) → collect **7–14 days across desktop/mobile Safari/embedded webviews**, filtering browser-extension noise (`chrome-extension://`) → add what's legitimate → **rename to enforcing CSP, keep the reporting directives** (they're your early warning for newly-added scripts) · every first-party `<script>` *and* third-party loader (Stripe, GA4, Turnstile) gets a **fresh per-request nonce** — and **no CDN layer may cache the HTML containing that nonce** · **two directives can't go in `<meta>`**: report-only CSP *and* `frame-ancestors` — both must be real HTTP headers · future tightening ships as a second Report-Only alongside the enforced one.
+3. **Framing & the rest:** **`frame-ancestors`** (CSP L2+) supersedes `X-Frame-Options` — multiple origins, clean precedence in modern browsers · recommended posture: `frame-ancestors 'self'` **plus** `X-Frame-Options: SAMEORIGIN` (harmless few bytes, keeps legacy compliance scanners and old mobile webviews happy); `'none'`+`DENY` when nothing should ever frame you · `ALLOW-FROM` is deprecated and ignored everywhere · `Referrer-Policy: strict-origin-when-cross-origin` · set headers at a layer you control (proxy/CDN edge/framework middleware) so they apply globally · HSTS lives in its own console section (Cloudflare SSL/TLS → Edge Certificates) — easy to configure everything else and forget it.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -404,6 +410,7 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 - MDN offline/background: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation
 - MDN @layer: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer · web.dev layers: https://web.dev/articles/css-cascade-layers
 - Next.js streaming: https://nextjs.org/docs/app/guides/streaming · React Suspense: https://react.dev/reference/react/Suspense
+- hstspreload: https://hstspreload.org/ · report-to: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Reporting-Endpoints
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

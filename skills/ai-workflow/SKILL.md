@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.20"
+  version: "3.21"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -326,6 +326,15 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 2. **Description quality (the <15-tool investment):** **canonical use cases** (concrete when-to-call, not just what-it-does) · **anti-examples** ("use X instead when…") · **preconditions/postconditions** · **failure modes** (out-of-range inputs, partial success, service down) · **kill near-duplicates**: `send_notification` vs `push_alert` with overlapping vague descriptions = reliable confusion, especially when the right choice hinges on differences nobody wrote down · description variance across teams over time is an underappreciated failure — audit the set like copy.
 3. **The programmatic backstop:** **validate arguments in code** — type checks, ranges, schema enforcement catch **the 74%**; never rely on the model alone · **retry-with-feedback**: feed the failure message back (frontier models fix their own errors; agents without retry leave **8–15%** of completions on the table) · pre-execution planning (sketch the full call sequence first, note dependencies/irreversibility) → fewer irreversible errors than tool-by-tool select-and-run · NESTFUL: even GPT-4o only **28%** on full dependent API sequences — selection is only one part of the problem · **benchmarks go stale**: BFCL V4 frozen Apr 2026, MCP-Atlas changed judge+budget mid-2026 (old scores incomparable) — cite with dates, re-run your own eval on your own toolset · your eval set = your real tools × your failure modes (parameter-heavy cases), run on every model/description change.
 
+### Spec-driven development (the loop ends on the spec, not on memory)
+
+**SDD inverts the order: the spec is the primary artifact; code is a consequence.** The four-beat loop: **① Spec** — problem, evidence, what to build, files, **"Done When" lines** (you write it, or the agent drafts from your notes — *read it before it builds; a wrong spec built well is still wrong*) · **② Plan** — the agent reads spec + code and says how: steps, files, risks — **you read the plan, not the code**, catching wrong turns before they cost anything · **③ Build** — works the plan; **if it meets something the spec didn't expect, it stops and asks (or notes the choice), never quietly changes the goal** · **④ Verify** — checks **each Done When line on its own and records how**: a test, a staging page, a link you can follow — **a line it couldn't check is said so, not skipped** · Spec Kit splits further (specify/plan/tasks/implement + **convergence check**: compare codebase against spec+plan+tasks, append gap-fixing tasks, repeat until nothing missing) — for one job one agent, plan≈tasks; what matters is **the loop ends on the written spec, not on what it remembers you meant**.
+
+1. **The standing rules:** put it in the rules/steering file: **"Before you say a job is done, check every Done When line in its spec and say how."** · start in plan mode (propose before editing) · point the agent at the spec file in chat so it's in context from message one · once the agent repeats a mistake, **add a rule phrased as observable checkable behavior** — "run `npm test` before committing" (concrete) vs "test your changes" (unspecified) · steering files worth having: **product.md** (what it is/who for/what it explicitly is *not*) · **tech-stack.md** (*the rationale*, not the list — "PostgreSQL because payment records need ACID") · **conventions.md** (how routes/errors/auth are structured) · **principles.md** (non-negotiables: "all money math is integer, never float").
+2. **Approval gates:** pipelines with **human sign-off between phases** (IDEA→PLAN→PRD→SPEC→TASKS→EXEC→REVIEW) — the agent cannot advance without your token · **status-token discipline**: `.status` file (`requirements:approved` → `design:approved` → `tasks:approved`) — **a design.md on disk is NOT a green light; a completed tasks.md is NOT a green light; the only green light is the token** · task granularity2–4 h · the verification review runs **against the spec** (same distance as the plan review).
+3. **Where tests fit:** acceptance criteria encoded as tests = automated drift-catches · **property-based testing** raises confidence without proving correctness (a loose property passes even when behavior is wrong) · **a suite written from an incorrect spec passes against incorrect behavior — review the spec as closely as the code** · separate agents can split the loop (one builds, another writes tests for specific Done When lines from the same spec) · lighter alternative for small changes: plan mode alone (full spec ceremony not worth it below a size threshold).
+4. **Failure modes the loop exists to prevent:** building the wrong thing thoroughly (unreviewed spec) · **goal drift** (quiet scope changes when reality contradicts the spec) · "done" by memory ("I think we covered that") vs done by receipt · rules that can't be checked ("be careful") · skipping verification lines under time pressure — the standing rule makes skipping *visible*.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -412,6 +421,7 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 - CoT faithfulness: https://arxiv.org/abs/2603.05167 · C²-Faith: https://arxiv.org/html/2603.05167
 - OWASP LLM01: https://genai.owasp.org/llm2026/llm012026-prompt-injection/ · injection cheat sheet: https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html
 - BFCL: https://gorilla.cs.berkeley.edu/leaderboard.html · tool selection: https://arxiv.org/html/2605.24660v1
+- Spec Kit: https://github.com/github/spec-kit · Vercel SDD: https://vercel.com/i/spec-driven-development
 
 ## Deep reference
 
