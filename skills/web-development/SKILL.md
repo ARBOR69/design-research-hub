@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "2.5"
+  version: "2.6"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -99,6 +99,15 @@ The question is not "SSR or CSR?" — it's, **per region of each page: where doe
 4. **RSC (Next App Router):** server components ship **zero client bytes** (Flight stream, not HTML/JSON) — add server components to grow Flight rows, not bundle. Directional rule: server → client OK, client → server only as children. Bundle floor = React runtime + Flight decoder, but it grows gently vs islands' per-island cost — the crossover is where interactivity interleaves heavily with server data.
 5. **Not islands:** dense stateful apps (most regions live and coordinated) — that's application composition (monorepo/federation), not content-plus-controls. **Qwik resumability** (~1 KB loader, no hydration replay) targets interaction-latency-bound mobile.
 
+### INP & performance budget (2026 playbook)
+
+INP bands: **≤200 ms good · 200–500 needs improvement · >500 poor** (75th percentile). Root causes ranked: heavy event handlers/validation/DOM mutations in the handler, **third-party scripts** (45–60% of JS bytes), layout thrashing. Tasks >50 ms block input; >200 ms = INP problem candidate, >500 = confirmed.
+
+1. **Diagnose:** lab TBT ≈ INP proxy (same fixes) → DevTools Performance Bottom-Up sorted by total (any third-party domain >5% of main thread = significant) + Coverage panel (<30% utilized = remove/lazy/replace) → field via CrUX (28-day window, 2–4 week lag) or RUM (hours). LoAF API (Chrome 123+) gives per-script attribution in long animation frames.
+2. **Fix order with real numbers:** (a) **third-party round** — remove value-less tags, defer to interaction, facades (lite-youtube 3 KB vs 540 KB, chat loaders on hover; *not* for analytics/auth/A/B that must run early), Partytown/Zaraz for the essential-but-heavy → typically **−40 to −80 ms**; (b) **long-task round** — chunk to <50 ms with `scheduler.yield()` (prioritized continuation, Chrome 129+/FF since Aug 2025, Safari pending → `setTimeout(0)` fallback; yield every 40–50 ms of work, *not* per micro-op), Web Worker for non-DOM compute (watch structured-clone cost — transferable ArrayBuffers), event delegation instead of per-element listeners → **−30 to −60 ms**. Debounce does nothing for *click* handlers (discrete events — reduce work inside, not delay firing).
+3. **Budget as a CI gate:** explicit limits (total JS, image weight, third-party request count/KB, main-thread blocking) in `budgets.json` wired to Lighthouse CI — a PR that blows the budget **fails the build** like a test. Set budgets slightly tighter than today so the only direction is better. Audit report that buys action: script × owner × cost × proposed action + business risk if unchanged.
+4. **Guardrails:** keep script files <100 KB (evaluation long tasks), code-split routes/features, beacon on `visibilitychange` for unload interactions, measure every script as (main-thread ms × page views) ÷ business value — a 300 ms script on one landing page outranks a 90 ms global one only after that math.
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -158,6 +167,7 @@ The question is not "SSR or CSR?" — it's, **per region of each page: where doe
 - next-intl: https://next-intl.dev · react-i18next: https://react.i18next.com · ICU message format: https://unicode-org.github.io/icu/userguide/format_parse/messages/
 - WCAG 3.1.1/3.1.2 (language of page/parts): https://www.w3.org/WAI/WCAG22/Understanding/language-of-page
 - patterns.dev SSR: https://www.patterns.dev/react/server-side-rendering · React Server Components: https://react.dev/reference/rsc/server-components · Astro islands: https://docs.astro.build/en/concepts/islands/
+- web.dev INP: https://web.dev/articles/inp · LoAF: https://developer.chrome.com/docs/web-platform/long-animation-frames · Third Party Web: https://www.thirdpartyweb.today
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

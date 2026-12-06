@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "2.5"
+  version: "2.6"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -79,6 +79,15 @@ Three distinct layers catch different bugs — you need all three:
 3. **Visual regression:** Playwright's `toHaveScreenshot()` (free, same OS/browser/viewport **every** time — macOS vs Ubuntu baselines never match) or **Chromatic** (cloud, side-by-side diffs, designer-friendly approval, branch-aware baselines). Determinism rules: fixed mock data, frozen timers, disabled animations (`.chromatic.delay` for CSS anims), stable A/B variant or excluded pages; per-component diff thresholds (0px plain button, 2–12% for backdrop-filter/glass) beat global tolerance; **TurboSnap/onlyChanged** re-captures only affected stories (fetch-depth: 0 in CI).
 4. **Gate discipline:** stories = the coverage universe (every user-facing component × default/hover/disabled/loading/error/empty states) · build Storybook **in CI against the PR branch**, never a dev's local uncommitted baselines · intentional visual change = author accepts baseline + screenshot in PR description (a diff on a PR that "shouldn't" touch visuals = instant flag) · hard gate (tests/a11y fail = no merge) vs soft gate (Chromatic pending until dashboard approval, `exitZeroOnChanges`) · label issues caught "Visual Regression Fixed" to prove system value at renewal.
 
+### Governance & contribution model
+
+Curtis's three archetypes (2015, still the industry's map): **Solitary** (one team for itself) · **Centralized** (dedicated team for everyone — fails when the review queue grows faster than it clears) · **Federated** (product-team reps co-author — fails without governance: "drift wearing a costume"). **Hybrid** is the mature default: core team owns foundations (tokens, primitives, docs standards, the *contribution process*), product teams extend within boundaries. Core team sweet spot: **3–5 people** (design lead, eng lead, docs/tooling owner) — 8-person cores spend more time aligning than building.
+
+1. **Tiered contribution lanes with SLAs** (publish them — silence pushes teams to build their own): *Fix* (missing focus ring → any maintainer, days, patch) · *Extend* (new Button size → 1 designer + 1 eng, 1–2 weeks, minor) · *Propose* (bulk-action pattern → system team + product evidence, decision in 2 weeks, no version yet) · *Add* (build+publish → 1–2 sprints, minor) · *Remove* (retire → system team + affected leads, one deprecation cycle, major). RFC template = problem, proposed API, alternatives, accessibility plan, migration impact; **one page, one reviewer** (five-page templates with triple sign-off = zero contributions).
+2. **Decision classes:** core components → central approval (ripples everywhere) · product-specific → team autonomy + light design review · breaking changes → RFC + documented migration window · gates = automated tests + design checklist + a11y audit. Two-stage review: suitability check <24 h ("is this even a system component?") → full technical/design review. Every proposal answered within target **even when the answer is "not yet."**
+3. **Rituals:** council of 4–6 (design/eng/DS leads + 2–3 product reps), fixed schedule, ~10 min/proposal (3 context, 5 discussion, 2 decision), pre-reads 48 h ahead or defer · **weekly office hours** (no agenda — repeated questions = documentation gaps) · ADRs one page (Title/Context/Decision/Status/Consequences, Nygard) linked from component pages · release notes framed as value ("date picker that handles time zones" > "Added DatePicker") · contributions in performance reviews / % sprint capacity.
+4. **Measure flow, not output:** decision velocity (slow governance breeds workarounds) · contribution lead time per lane · proposal response rate · **adoption at component level**: usage breadth vs **coverage depth** (a team may use your Button everywhere and build everything else custom — 70–80% system coverage per screen is healthy; 20–30% custom is expected) · Figma library analytics (insertions/**detach rate** by team) · quality-compliance % through gates · breaking-change frequency (too many = bad API design; zero = not evolving) · team satisfaction pulse (declines *before* adoption metrics do).
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -136,6 +145,7 @@ Three distinct layers catch different bugs — you need all three:
 - Changesets: https://github.com/changesets/changesets · Turborepo: https://turborepo.com/docs · tsup: https://tsup.egoist.dev
 - Vercel design-system template: https://vercel.com/templates/react/turborepo-design-system
 - Chromatic docs: https://www.chromatic.com/docs · Storybook test runner: https://storybook.js.org/docs/weekly/test-runner · axe-core: https://github.com/dequelabs/axe-core
+- Curtis, Contributions to Design Systems: https://eightshapes.com/nathan-curtis-contributions-to-design-systems/ · zeroheight Design Systems Report: https://zeroheight.com
 
 ## Deep reference
 

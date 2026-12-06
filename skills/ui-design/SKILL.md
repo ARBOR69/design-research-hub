@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "2.5"
+  version: "2.6"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -88,6 +88,16 @@ State matrix → squint-test hierarchy → APCA contrast → real strings/edge c
 4. **PR pipeline:** export → normalize (sort keys, drop tool metadata so diffs show real changes) → **designer approves values, engineer approves adds/removes/renames** → token build (Style Dictionary 4 reads DTCG natively) → render key components in every mode vs approved screenshots → merge code **and** publish Figma library with the PR linked.
 5. **Hygiene:** `Check designs` scans pages for hard-coded colors/radii/padding missing tokens · migrate color first (bind styles→variables, styles keep working), spacing field-by-field · never delete an old collection while layers still bind to it · decide token ownership before sets fill with duplicates.
 
+### Form design & validation timing
+
+The rule (NN/g): **never tell someone they are wrong before they have finished being right.**
+
+1. **Labels:** visible label **above** the field (Penzo eye-tracking: top-aligned = fewest fixations, fastest completion) — a placeholder is not a label (disappears when typed, low contrast, looks pre-filled; floating labels worsen this: tiny text, cropped long labels). Associate via wrapping `<label>`/`for`; click focuses the field; `fieldset/legend` for groups.
+2. **Timing matrix:** while typing, first time → **nothing** (don't flag an email invalid at the second letter) · on blur after input → validate (they consider it finished; only for unambiguous formats: email/phone/postcode) · while typing *after* an error shows → re-validate live, clear the instant it's valid · on submit → validate everything, focus first invalid, show all errors at once · always again on the server (client checks are for humans, not security). Never mark empty required fields `aria-invalid` before a real failure (hostile); `:user-invalid` is the CSS native for "after interaction."
+3. **Error copy:** lead with the fix, not the failure — "Use at least 12 characters. You have 8" > "Password does not meet requirements" · anchor to the field (`aria-describedby` + `aria-invalid`; dynamic messages `role="alert"` *or* `aria-live` — never both) · **never color alone** (red + icon + text; ~8% of men are colorblind) · keep what they typed — clearing on failed submit is the most reliable way to lose someone (GOV.UK hard rule).
+4. **Submit button:** disable **on** submit with a visible reason (kills triple-submits); never disable *before* submit as a validation device (no reason given = field hunting). Prefer error summary at top (focusable, links to fields) + inline errors together.
+5. **Autofill & paste:** right `autocomplete` tokens (autofill users complete **71% vs 59%**, abandon 75% less) · autofill fires change but often not blur — validate already-populated fields on mount · normalize pasted formats (spaces/dashes), don't reject · permissive on non-critical international formats, vendor-validated for critical (address) · multi-step: validate the step on Next, remember state across steps. `autocomplete="off"` is ignored by browsers anyway — don't fight password managers. WCAG 2.2 anchors: 3.3.1/3.3.2/3.3.3, 1.3.5, 3.3.7, 3.3.8 (let password managers paste).
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -150,6 +160,7 @@ State matrix → squint-test hierarchy → APCA contrast → real strings/edge c
 - NN/g menu design checklist: https://www.nngroup.com/articles/menu-design/ · NN/g information architecture: https://www.nngroup.com/articles/information-architecture-principles/
 - BreadcrumbList schema: https://schema.org/BreadcrumbList
 - Figma tokens guide: https://www.figma.com/resource-library/how-to-use-design-tokens-in-figma/ · DTCG spec: https://www.designtokens.org · Tokens Studio: https://tokens.studio
+- GOV.UK error message pattern: https://design-system.service.gov.uk/patterns/validation-errors/ · NN/g form design: https://www.nngroup.com/articles/forms-design-guidelines/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

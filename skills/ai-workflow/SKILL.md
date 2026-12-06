@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "2.5"
+  version: "2.6"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -101,6 +101,15 @@ Data: of 25,264 agent PRs across 2,361 repos, **79% were reviewed by the same de
 4. **Tool quirks:** Claude Code reads `AGENTS.md` only when no `CLAUDE.md` exists on the path (v2.1.277+) — a gitignored `CLAUDE.local.md` silently switches it off for one teammate; use committed `CLAUDE.md` with `@AGENTS.md` import (symlinks break on Windows/Edit tool) · cache-friendly: stable prefix ordering, dynamic content last (never reorder system prompt) · audit on model change, big refactors, and quarterly — instruction files decay.
 5. **Measure:** `/context` to see what actually loaded · KV-cache hit rate ≥70% · error-recurrence rate (repeat mistakes despite context) · goal-drift frequency · per-extra-function rule-compliance decay (~5.6% per function in one 1,650-session study — small rules in small files).
 
+### Multi-agent orchestration: when (not) to split
+
+The 2026 synthesis: **multi-agent wins when subtasks are read-heavy and parallelizable** (research, search, retrieval, audit) and **fails when write-heavy and coupled** (code, anything two agents touch together). Bench-side rule: if each subagent's whole job fits in one paragraph and it never needs to know what the others did → split; if they must negotiate → don't. Anthropic's research system (+90.2% over single-agent on their eval) came at **~15× token cost**; supervisor architectures add **1.5–2× latency, 2–5× tokens**; a 180-config scaling study found coordination turns **negative once a single-agent baseline exceeds ~45% success**.
+
+1. **Pattern selection:** *Sequential pipeline* (fixed order, no negotiation) · *Parallel fan-out/fan-in* (independent workers + one reducer — workers must be genuinely independent or they duplicate work) · *Supervisor/orchestrator-worker* (routes only, never does the work; structured briefs — objective/format/tools/bounds — not the transcript; workers return **compressed summaries**, context grows sub-linearly) · *Handoff/triage* (different prompts+tools+security boundaries per specialist — the OpenAI SDK shape) · *Hierarchical* (uniform policy across dozens of workers; depth = latency + semantic drift). Reach for supervisor **only** when sub-tasks need fundamentally different system prompts, tool surfaces with security boundaries, model tiers, or memory scopes — same model + same tools + text out = single agent, longer prompt.
+2. **Failure catalog (OpenReview, 14 modes):** routing/resource contention · inter-agent misalignment (communication breakdowns, conflicting objectives) · verification failures (validation, error propagation). Supervisor misclassification >80% on boundary domains where worker specialties overlap. Token duplication reaches **86% flat / 72% linear** — fix with **artifact references instead of full-text handoffs**; typed handoff contracts (schema validation at boundaries, ~0.7 confidence floor) catch the majority of malformed-payload bugs.
+3. **Hard ceilings in code, not prompts:** max iterations 10 · max tool calls 20 · per-task token cap (~50k start) · **3–8 agents sweet spot** — over-decomposition (8–12 where 3–4 suffice) is 2026's most common architectural mistake (same quality, ~3× coordination overhead). Checkpointer = real infra (Postgres/Redis) so runs resume mid-flight.
+4. **Cognition's two principles (worth memorizing):** share **full agent traces**, not individual messages; **actions carry implicit decisions** — two subagents given the same request built inconsistent assets because hidden context diverged. Multi-agent pays when subtasks carry no implicit decisions; it collapses when they share hidden context — *which is most coding*. Enterprise default: **MCP + A2A inside, single agent face out**. Start where existing automation breaks (exception path), stabilize the single-agent step, add routing only when intake is heterogeneous enough to justify it.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -162,6 +171,7 @@ Data: of 25,264 agent PRs across 2,361 repos, **79% were reviewed by the same de
 - OWASP Agentic Applications Top 10: https://genai.owasp.org/top10-agentic-applications/ · Promptfoo red-teaming: https://promptfoo.dev
 - GitHub: reviewing Copilot agent PRs: https://docs.github.com/en/copilot/concepts/ai-models/coding-agent · Pragmatic Engineer on code-review change: https://newsletter.pragmaticengineer.com/p/what-is-happening-with-code-reviews
 - AGENTS.md spec: https://agents.md · Claude Code memory docs: https://code.claude.com/docs/en/memory · Cursor rules: https://cursor.com/docs/context/rules
+- Anthropic multi-agent research system: https://www.anthropic.com/engineering/built-multi-agent-research-system · Why do multi-agent LLM systems fail?: https://arxiv.org/abs/2503.13657 · Cognition, Don't Build Multi-Agents: https://cognition.ai/blog/dont-build-multi-agents
 
 ## Deep reference
 

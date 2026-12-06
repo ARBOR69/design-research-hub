@@ -14,6 +14,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v2.5 deepening (round 6):** per-region rendering strategy (streaming SSR/islands/RSC) · App Intents & system surfaces (iOS 26) · design tokens Figma→code sync (DTCG) · scroll-driven animations (Baseline Oct 2026) · diary studies (longitudinal field capture) · three-layer component test strategy (axe/Chromatic) · context engineering for always-on instruction files.
 
+**v2.6 deepening (round 7):** INP & performance budgets (scheduler.yield, third-party facades, CI gates) · Flutter performance pass (Impeller era, isolates, image decode-at-size) · design-system governance (hybrid model, contribution lanes with SLAs) · form design & validation timing · loading states: skeleton vs spinner evidence · AI-moderated testing trust boundaries · multi-agent orchestration decision rules.
+
 ## Index
 
 | Skill | Audience | One-line scope |

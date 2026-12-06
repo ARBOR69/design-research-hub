@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "2.5"
+  version: "2.6"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -94,6 +94,15 @@ Participants log experiences **as they happen** over days/weeks — the core adv
 4. **Analyze:** **within-person first** (build timelines, spot shifts), then cross-person · entries are **nested** — treat them as independent and your standard errors are wrong (multilevel/HLM is the standard) · check timestamps for backfilling · watch **reactivity** (monitoring changes behavior) · present as narratives, not bullets. Total timeline: 3–5 weeks minimum (you can't compress the observation window).
 5. **Pair it:** diary captures *what* happened in the moment → **follow-up longitudinal interviews** probe *why* (the hybrid = least speculative interpretation, highest cost — reserve for high-stakes domains: healthcare, enterprise adoption, competitive consumer markets).
 
+### AI-moderated testing & AI synthesis (trust boundaries)
+
+AI moderation = **faster facilitation, not a replacement for researcher judgment**. Evidence: CHI 2026 RCT (n=60) found *no significant difference* in task performance/verbalization vs human moderators but **lower social perception** of the AI; an IJHCI study found GPT-4 follow-ups **elaborated existing findings but revealed fewer new issues**. Baymard's ChatGPT-4 audit of 12 pages: **80.1% false positives, 19.9% accuracy, 14.1% of issues found** vs a human expert.
+
+1. **Use AI moderation for:** structured task studies with clear success states (checkout, signup, settings) · pilots (script/task wording before booking expensive moderated sessions) · larger samples of a *known* problem · repeated benchmarks across releases with fixed prompts. **Do not use for:** foundational/discovery research (AI probes surface fewer new issues) · sensitive topics (health/money/identity — lower social perception matters) · high-stakes decisions (pricing, positioning) · accessibility research (AT users need an adaptive human) · complex tasks needing real-time confusion diagnosis.
+2. **Setup:** informed consent must disclose AI moderation · write a **probe guide** (follow-ups you'd ask + conditions + what's off-limits: no leading, no suggesting answers, no explaining the interface) · tighten the screener for real context · run a pilot and **score probes**: relevance, neutrality ("What did you expect to happen?" not "Was that button confusing?"), timing, novelty, restraint, task integrity — if probes are leading/repetitive, fix the guide before launch.
+3. **Synthesis trust rules:** AI **summarizes, does not verify** — a 40-transcript summary can be confident garbage (hallucinated theme from 3 ambiguous quotes → product brief) · demand **citation transparency**: every finding linked to source quotes + timestamps (table stakes in 2026; unlinked confident summaries = illusion of rigor) · **spot-check**: import your messiest real data, pull 20 findings, trace them to recordings · **read raw sessions, not just summaries** · watch false confidence (misread themes, one vocal participant overrepresented).
+4. **Benchmark AI properly (Nielsen's framework):** gold standard from **≥10 human UX experts + ≥20 test participants**; score finding validity, severity-prioritization accuracy, actionability, false-positive rate. AI personas show ~75–92% attitudinal/theme alignment in paired studies but **systematically underestimate cognitive load and frustration** — affective fidelity is the gap. Audit every AI touchpoint in your workflow: if output has no validation step, that's priority one.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -153,6 +162,7 @@ Participants log experiences **as they happen** over days/weeks — the core adv
 - Evan Miller's A/B tools: https://www.evanmiller.org/ab-testing · SRM checker: https://www.evanmiller.org/srm.html
 - NN/g card sorting: https://www.nngroup.com/articles/card-sorting/ · tree testing: https://www.nngroup.com/articles/tree-testing/
 - Diary study method (HCI): https://www.interaction-design.org/literature/article/diary-studies-quick-mix · NN/g longitudinal methods overview: https://www.nngroup.com/articles/
+- NN/g AI research tools review: https://www.nngroup.com/articles/ai-user-research-tools/ · Baymard Institute: https://baymard.com
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

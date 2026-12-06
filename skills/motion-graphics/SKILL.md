@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "2.5"
+  version: "2.6"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -106,6 +106,15 @@ Bind an animation's progress to **scroll position instead of the clock**: keyfra
 3. **Choose the driver:** scrubbed effects (progress bar, parallax, shrink-on-scroll) → scroll timelines; **trigger-once reveals → IntersectionObserver** (scroll position ties state to position — back-scroll rewinds, stop-halfway stays half) — this is a feature for scrubbing, a bug for reveals.
 4. **Guardrails:** feature-detect (`CSS.supports('animation-timeline: scroll()')` / `@supports`) with a static-or-listener fallback — the Chrome-team polyfill runs main-thread and loses the perf win; **`prefers-reduced-motion`**: disable/soften (a progress bar that doesn't move is fine — content moving isn't); never hide content behind an animation that might not run (unanimated state must be usable — WCAG 2.3.3 treats scroll as an interaction); animate **transform/opacity** only (width/padding/shadow = main-thread every frame — `scaleX` for bars, not `width`); no blanket `will-change` (memory), it's auto-promoted for these anyway.
 
+### Loading states: skeleton vs spinner (the honest evidence)
+
+The skeleton's origin is Luke Wroblewski's 2013 "Avoid The Spinner" — and the strongest claims still trace to blog posts, not settled science. **Viget 2017 (n=136): skeleton lost to spinner and blank** (perceived wait 2.82 s vs 2.41 s; "loaded quickly" 59% vs 74%) — while Chung's mobile studies (n=80+80) and a 41k-session dashboard A/B (skeleton cohort returned **24% more**) found skeletons ahead. The synthesis: **context > pattern** — familiar layouts, short waits, progressive filling favor skeletons; unfamiliar UI and longer waits favor plain indicators.
+
+1. **Wait bands (Nielsen's 0.1/1/10 s mapped to loading UI):** <~300–500 ms → **show nothing** (a spinner flashing for 150 ms reads as a glitch — worse than no indicator) · ~1–10 s → skeleton for **content-shaped, predictable** layouts (tables/cards/charts), spinner for actions/unfamiliar screens · >10 s → determinate progress + what's happening + cancel — a skeleton past 10 s communicates zero progress and reads as hung.
+2. **Skeleton rules if you use one:** match the **real geometry exactly** (160 px block replaced by 200 px image = 40 px CLS — you've paid for the shift *and* drawn attention to the wait) · **fill progressively** (header → images → text reads as progress; one static shimmer that swaps at once is "a spinner with better posture") · wave/shimmer **left-to-right, slow and steady** beats pulsing (perceived shorter in every comparison) · resolve to content immediately per region — never let it shimmer past failure (error state must replace it) · `prefers-reduced-motion`: static grey block loses nothing (the animation isn't buying perceived speed anyway) · grey rectangles are invisible to screen readers — mark the region busy with a live label.
+3. **The real argument for skeletons is structural, not psychological:** they reserve layout (CLS 0.1 target, p75) and bound the uncertainty ("the table is loading, here is where it will be") — Kahneman's loss aversion: an open-ended wait is a continuous loss; the skeleton converts it to a bounded one.
+4. **Skeletons only exist for post-initial content** (AJAX grids, filtered lists, infinite scroll, dynamic tabs, API panels) — server-rendered pages with content in HTML have no skeleton phase.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -164,6 +173,7 @@ Bind an animation's progress to **scroll position instead of the clock**: keyfra
 - The 12 principles (Thomas & Johnston, *The Illusion of Life*) · web mappings: https://github.com/dylantarre/animation-principles
 - easings.net (cubic-bezier gallery): https://easings.net
 - Chrome scrollytelling guide: https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/scrollytelling · MDN scroll-driven animations: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations
+- Wroblewski, Avoid The Spinner: https://www.lukew.com/ff/entry.asp?1928 · Viget skeleton experiment: https://www.viget.com/articles/a-bone-to-pick-with-skeleton-screens
 
 ## Deep reference
 

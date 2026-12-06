@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "2.5"
+  version: "2.6"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -98,6 +98,16 @@ App Intents are Swift-native (`struct X: AppIntent`) — no intent definition fi
 4. **Test ladder:** `AppIntentsTesting` framework runs intents/queries **out-of-process against the installed app** (no Siri) → Shortcuts app UI (parameter shape) → Spotlight (index/link correctness) → on-device. Debug live invocations with the **App Intents Console** (Xcode 26: View → Debug Area).
 5. **Cross-app:** `Transferable` + `IntentValueRepresentation` exports entities to other apps (`IntentPerson` for contacts); `IntentValueQuery` resolves incoming content to existing entities.
 
+### Flutter performance pass (2026)
+
+Budget: **16.6 ms/frame @60fps (8.3 ms @120Hz)** split across two parallel threads — UI (build) and raster (paint); red bars in the performance overlay = dropped frames. **Profile mode only** (`flutter run --profile`) — debug builds are 3–5× slower and lie. Impeller (default since 3.27) pre-compiles shaders: if a frame drops today, it's your logic, not shader warm-up — SkSL `--cache-sksl` workarounds are dead.
+
+1. **Rebuilds (the #1 cost):** `const` constructors everywhere (skips rebuild — a codebase-wide audit cut rebuilds ~35%) · `setState` localized to the smallest changing widget (high-up calls rebuild the whole subtree) · scope changing parts into their own StatefulWidget · `RepaintBoundary` around animated subtrees.
+2. **Lists & images:** `ListView.builder` (virtualized) never plain `ListView` · `itemExtent` for fixed-height items (skips O(n) measurement — 2–3 ms/frame saved) · **decode at display size**: `cacheWidth/cacheHeight`/`ResizeImage` (4K image shown at 384×216: 330 KB vs ~48 MB decoded raw) · `cached_network_image` · fixed dimensions so layout doesn't wait.
+3. **Main isolate is single-threaded:** `async/await` does NOT help CPU-bound work (still runs on the main isolate) → `Isolate.run()` one-liner or `compute()` (web-safe); long-lived isolate for repeated work. Watch the Memory tab "staircase" (GC up, never back to baseline = leak).
+4. **Raster killers:** `saveLayer()` (offscreen buffer — hides behind `ShaderMask`/`ColorFilter`/overflow text) · avoid `Opacity` in animations (`AnimatedOpacity`/`FadeTransition`) · prefer `borderRadius` over clip in scrolling lists.
+5. **Ship size:** AAB (`flutter build appbundle`, 30–50% smaller delivery) · `--split-debug-info --obfuscate` (archive the symbols file for crash de-obfuscation!) · icon tree-shaking automatic (dynamic-by-name icons escape it) · deferred components/ODR for rarely-used features · `flutter build --analyze-size` → DevTools treemap. Web: `--wasm` (skwasm ~1.1 MB vs CanvasKit 1.5 MB, needs COOP/COEP for threaded render; iOS browsers excluded).
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -161,6 +171,7 @@ App Intents are Swift-native (`struct X: AppIntent`) — no intent definition fi
 - Play Billing Library: https://developer.android.com/google/play/billing · Play Subscriptions policy: https://play.google.com/about/monetization-ads/subscriptions/
 - RevenueCat (paywall analytics): https://www.revenuecat.com
 - App Intents: https://developer.apple.com/documentation/appintents · WWDC26 App Schemas: https://developer.apple.com/videos/play/wwdc2026/240/
+- Flutter performance: https://docs.flutter.dev/perf/ui · DevTools: https://docs.flutter.dev/tools/devtools · Impeller: https://docs.flutter.dev/perf/impeller
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
