@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.6"
+  version: "3.7"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -198,6 +198,15 @@ E2E proves the user's path through *your* front and back end — not third parti
 3. **Structure:** page objects hold locators/actions, **never assertions** (test says *what*, page says *how*); thin objects, composed components (TableComponent/Modal), page instance via constructor, one selector definition · fixtures via `test.extend` (setup/teardown, only what's asked) · timeouts: test 30 s / assertion 5 s — raise only where slowness is real.
 4. **Flake policy:** **0 retries locally** (see flake while writing it) · **≤2 in CI** + `trace: 'on-first-retry'` (every flake leaves evidence; `npx playwright show-trace`) · `failOnFlakyTests` = a pass-on-retry is a **failed test wearing a disguise** · thresholds: <1% over 7 days monitor · 1–5% RCA · >5% block release · causes → fixes: fixed sleeps → web-first assertions · fragile selectors → data-test/ARIA · shared state → isolation · races → `Promise.all([click, waitForResponse])` · dynamic content → timeout'd assertion · workers: 2 in CI rising as flake <1%; shard across runners; tag `@slow` separately · never "fix" with retries=5 or longer sleeps.
 
+### Real-time transport (SSE by default, WebSockets when bidirectional)
+
+**Default to SSE for server→client** — ordinary HTTP response (`text/event-stream`), every proxy/CDN/firewall already knows it, **browser reconnects for free**, `id:` + `Last-Event-ID` resumes the gap. WebSocket only when the *client* genuinely writes at high frequency on the same connection (chat, collab editing, trading) — after `101 Switching Protocols` it stops being HTTP: no reconnect, no resume, no status codes, middleware/rate-limits/access-logs all get reinvented as protocol features. "Feels more real-time" decides nothing — both ride TCP; differences are proxy *configuration*.
+
+1. **SSE production checklist:** wire format = `data:/event:/id:/retry:` (+ `:` comments) · **`id:` on every event**, monotonically ordered *within topic* (ids from the shared log, not per-server), durable replay window 60–300 s (Redis Streams/Postgres table, indexed on `(topic, event_id)`); id older than retention → explicit **reset event → full snapshot** (never silently miss) · high-frequency feeds: send **state snapshots** on reconnect instead of replaying a firehose · **`retry:`** sets reconnect delay (server-set; default 3 s) · handle `readyState === CLOSED` (non-2xx or 204 ends reconnection permanently — a 401 won't retry-fix itself) · **HTTP/2** (H1.1 browser caps ~6 connections/origin, each tab spends one; H2 multiplexes ~100) · sticky sessions needed on H1.1, natural on H2.
+2. **The invisible killers:** **proxy buffering** — nginx `proxy_buffering on` by default makes the stream look dead until the buffer fills → `X-Accel-Buffering: no` / `proxy_buffering off` / CDN equivalent, disable compression or use a flushing compressor, verify *from outside your network* · **idle timeouts** (LBs/NATs cut quiet sockets at 30–125 s) → **`: ping` keepalive every 15–30 s** (12 bytes) · **reconnect storms**: a deploy drops every connection at once → exponential backoff **with jitter**, graceful drain, spread restarts · both protocols need the same fabric: **stateless connection nodes + pub/sub** (Redis/NATS/Kafka) — SSE balances free (resume state travels in the header); WebSocket per-connection state must be sticky or externalized.
+3. **Backpressure (nobody plans it):** server writes faster than client reads → bounded per-connection queues; **drop stale / disconnect-on-overflow** (safe for SSE — client reconnects and replays) or **coalesce to latest snapshot** for state feeds · browser WebSocket: watch `bufferedAmount` before send (`send()` never blocks or refuses; WebSocketStream still experimental) · SSE server side: Node `write()` returning false + `'drain'` is real backpressure — a slow mobile client must not OOM you.
+4. **Migration costs:** SSE→WS loses auto-reconnect/Last-Event-ID (rebuild as sequence numbers + resume handshake) and turns POSTs into message types; WS→SSE splits into downstream events + upstream endpoints (handle POST/event ordering via returned event id; binary → base64 or separate download). **Move the whole feature, not half of it.**
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -268,6 +277,7 @@ E2E proves the user's path through *your* front and back end — not third parti
 - OAuth 2.1 draft: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1 · WebAuthn: https://www.w3.org/TR/webauthn-2/ · RFC 9700 (OAuth 2.0 Security BCP)
 - MDN cascade layers: https://developer.mozilla.org/en-US/docs/Web/CSS/@layer · MDN @scope: https://developer.mozilla.org/en-US/docs/Web/CSS/@scope
 - Playwright best practices: https://playwright.dev/docs/best-practices · Web-first assertions: https://playwright.dev/docs/test-assertions
+- MDN EventSource: https://developer.mozilla.org/en-US/docs/Web/API/EventSource · MDN WebSocket: https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

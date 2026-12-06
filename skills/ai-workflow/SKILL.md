@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.6"
+  version: "3.7"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -201,6 +201,15 @@ Streaming is a **communication strategy**, not an optimization: partial output r
 3. **What each loses:** prompting → inconsistency at scale, no persistence of new behavior · RAG → quality capped by retrieval (production failures are *almost always* retrieval: wrong passage, multi-hop, chunking — not generation); doesn't help generative tasks · fine-tune → **stale facts** (every knowledge update = retrain + regression cycle), **leaks training data** (no per-query ACL — retrieval enforces permissions at query time), silent out-of-scope regressions, debuggability (read context vs read gradients), base-model retirement forces retraining (see model-upgrade discipline), **data is the real cost** (a LoRA run is tens of dollars; a clean 1k-example set is 1–2 senior-engineer weeks) · fine-tuning **cannot** teach facts, citations, or access control — ever.
 4. **Operating sequence:** frontier prompting baseline → week 2–4 add RAG if knowledge gap, re-measure same evals → week 4+ collect *targeted* examples of surviving failure patterns → LoRA → gate on eval set **including held-out general tasks** (catch broad degradation) → ship inside the same pipeline → keep the judge fixed · cost table sanity: caching beats fine-tuning for repeated stable context (0.1×); don't reach for training when retrieval+prompt closes the gap.
 
+### Voice AI UX (turn-taking, barge-in, latency budgets)
+
+**The human bar: turns hand off in ~200 ms; production agents run ~680 ms median / 1,180 p95. Under 800 ms feels conversational; over 1,500 ms feels broken.** Budget and alert on **p95, not p50** — median looks great while 1 turn in 20 takes 1.8 s, and that's the turn where the caller decides it's broken.
+
+1. **Latency budget (p95, per stage):** wake/press→ready tone 50–180 ms (audible cue ≤150 ms buys perceived responsiveness) · ASR first token 120–350 (streaming or fix that first) · end-of-turn detection 150–300 (**the biggest variable, the one teams never touch**) · NLU/intent 200–500 (incremental on partials) · LLM TTFT 150–600 (prompt caching: byte-identical prefix, dynamic content at the end → 200–300 vs 500–800) · TTS first audio 100–350 · function calls 100–500 (**pre-fetch CRM at connect, off the critical path**) · total to first syllable: cascade 0.7–2.0 s, speech-to-speech 0.4–1.1 s · cold start +200–400 ms first turn (warm caches/sockets/DNS at session start) · **cut the system prompt** (400 ms recovered by deleting unused instructions) · fillers ("just a moment") = 600–1000 ms of audio — unnecessary under fast budgets.
+2. **Turn detection (semantic, not silence):** pure VAD fails on spelling, addresses, dollar amounts (dictating a number pauses — 800 ms silence = caller thinks it's broken; mid-sentence cut-offs) · combine VAD + lightweight classifier on the partial transcript (incomplete → longer wait; "next Tuesday at 3" → cut at ~200 ms) · gate handover on **minimum transcribed words** (filler stays filler) · **backchannel detection**: "uh huh/yeah/ok" (100 ms list) must NOT yield the floor — false-yield target <1% · per-slot wait tuning: 600 ms on insurance-ID capture, 300 ms on yes/no, 200 ms on fast booking.
+3. **Barge-in (sub-200 ms):** keep listening with **echo cancellation**; on interrupt: **flush TTS buffer <60 ms** (stopping *new* generation leaves 2–3 s of buffered audio playing over the caller — the classic bug) + cancel LLM in <40 ms + **drop unspoken part from history** (the model must know what the person actually heard) · **audio ducking −24 dB, don't stop the stream** · collision: truncate to clause boundary, **never half-speak a sensitive numeral** (OTP codes) · 0–300 ms after TTS start = impatience → privilege user audio · context recovery: interrupted after email confirmation → don't re-ask · allow barge-in on confirmations/lists/help, disable only during critical compliance statements · false-barge-in/collision rate target <2%.
+4. **Confirmation & repair:** **explicit yes/no + short summary** for payments/bookings/PII; **implicit confirmation** for low-risk by embedding the slot ("Playing Lofi Focus on Spotify") · **read critical data back** (IDs, amounts, dates) before acting · repair types: ASR acoustic ("'Paris' or 'Perris'?") vs NLU semantic ("transfer funds or check balance?") vs missing slot · **one question per turn**, confirm the final composite before execution · escape hatches: "start over / help / agent" always · cues at turn boundaries <150 ms (longer masks first phonemes) · metrics: task success, turns/task, correction rate, barge-in rate, abandonment, WER, p50/p95/p99 latency · log: ASR+NLU hypotheses with confidence, policy action, barge-in events, outcome (pseudonymous ids) · test with **50 hard sentences per language** (numbers, dates, local separators, acronyms) × blind listening panel.
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -273,6 +282,7 @@ Streaming is a **communication strategy**, not an optimization: partial output r
 - Anthropic streaming: https://docs.anthropic.com/en/api/messages-streaming · NN/g response-time limits: https://www.nngroup.com/articles/response-times-3-important-limits/
 - Anthropic model deprecations: https://docs.anthropic.com/en/docs/about-claude/model-deprecations · OpenAI deprecations: https://platform.openai.com/docs/deprecations
 - OpenAI fine-tuning: https://platform.openai.com/docs/guides/fine-tuning · LoRA: https://arxiv.org/abs/2106.09685
+- Conversation design (Google): https://developers.google.com/assistant/conversational/design · Alexa voice design: https://developer.amazon.com/en-US/docs/alexa/alexa-design-system/voice-design.html
 
 ## Deep reference
 

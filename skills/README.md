@@ -36,6 +36,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.6 deepening (round 17):** Playwright e2E (auto-wait vs sleeps, isolation proof, flake thresholds) · app architecture (MVVM single-uiState, MVI reducer determinism, repository vs use-case) · data viz (Cleveland–McGill ranking, palette semantics, zero-baseline honesty) · kinetic typography (stagger/word budgets, technique fit, 2.3.1 flashes) · behavioral analytics (funnel denominators, cohort maturity, censoring traps) · multi-brand theming (contract tokens, @layer brand precedence, per-brand contrast gates) · fine-tune vs RAG (knowledge-vs-behavior split, ladder gates, what each loses).
 
+**v3.7 deepening (round 18):** real-time transport (SSE default with replay/backpressure, WebSocket only when bidirectional, proxy-buffer traps) · offline-first sync (atomic outbox+idempotency, tombstones/cursors, per-entity conflict policy) · search interfaces (facet counts and chips, zero-results recovery, search metrics) · list/FLIP animation (invert-play recipe, stagger caps, when to snap) · heuristic evaluation (3–5 independent evaluators, severity 0–4 after sessions) · headless components (Radix/Base UI/React Aria trade-offs, portal/z-index failures, CI a11y gates) · voice AI (p95 latency budgets, semantic turn detection, barge-in flush <60 ms).
+
 ## Index
 
 | Skill | Audience | One-line scope |

@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.6"
+  version: "3.7"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -194,6 +194,15 @@ Analytics **chooses what to test**; experiments give the causal answer; analytic
 3. **The traps:** **right-censoring** (yesterday's user has no d30 — exclude immature cohorts or survival analysis/Kaplan-Meier) · **compare same-maturity points** (month-2 vs month-2, never month-1 vs month-6) · small cohorts lie (n=20 with 15 power users) · retention from **signups** dilutes vs from **activated users** — define the activated event, count forward · don't change cohort definitions mid-stream (12-month minimum per definition) · aggregate DAU up while each cohort worsens = acquisition-driven, not product-driven · segment but control false discoveries (pre-registered cuts, Bonferroni/Holm/FDR across 50 slices) · retention vs conversion trade-offs (aggressive prompts lift completion, hurt D30) — pair leading indicators (friend-adds) with guardrails (uninstalls, opt-outs, hides, reports) · always carry **±SE** on conversion (p̂ ± √(p̂(1−p̂)/n)), not point estimates.
 4. **Operating loop:** monthly leader chart + weekly cohort review (Amplitude: teams reviewing cohort charts weekly 2.8× more likely YoY growth) → hypotheses → experiment → effect persistence tracked in cohorts.
 
+### Heuristic evaluation (expert inspection: 3–5 evaluators, severity 0–4)
+
+A systematic inspection — evaluators judge the interface against usability principles (Nielsen's 10, published 1994, texts revised 2024; **not** WCAG criteria and **not** specific usability *guidelines*). Cheap, fast, catches what violates obvious principles — but **not** what confuses *your* specific users.
+
+1. **The protocol:** scope = **one task/section/user group/device per session** with a short scenario (domain novices need the scenario) · brief evaluators on population, primary tasks, context · **independent passes only** — 1–2 h each, two walks (learn the flow, then inspect element-by-element), **no note-sharing until done** (group evaluation = the loudest voice anchors everyone; you lose the independence that multiple evaluators buy) · document each finding: heuristic violated × location × likely impact (screenshots) · **merge with affinity diagram, keep solo finds** (evaluators who find few problems still catch some of the hardest) · **rate severity *after* the sessions** — evaluators hunting for problems judge severity poorly, and each only saw part of the list · send the merged list (descriptions deep enough to judge cold) as a questionnaire; **each rates independently, ~30 min** · debrief: agree fixes, record *what works* (the method otherwise ignores positives), pick problems to user-test.
+2. **Why 3–5 evaluators:** single evaluators find **20–51%** of problems (you can't tell *which* two-thirds you missed) · groups of 3–5 specialists find **74–87%** (~85% at 5) · each added evaluator finds fewer new ones (diminishing returns → 3–5 is the cost-effective band) · **single-evaluator severity ratings are too unreliable** — mean of three raters is satisfactory for practical purposes.
+3. **Severity scale (0–4), from frequency × impact × persistence (+ market impact):** **0** not a usability problem (genuine disagreement — keep it, don't force consensus) · **1** cosmetic — fix only with spare time · **2** minor — low priority · **3** major — high priority · **4** catastrophe — **must fix before release** · frequency = how many users hit it · impact = how hard to overcome (blocked? lost data?) · persistence = one-time learning curve vs recurring obstacle · ordinal, not arithmetic: frequent+high-impact+persistent → 4; strong on one factor only (high impact, rare) → 2–3 · expectation-setting: minor items dominate (case studies: 59 major vs 152 minor) → 4s and 3s first, 1–2s to backlog.
+4. **Limits to state honestly:** evaluators are not users (they *guess* at confusion) · domain problems slip past non-experts · needs stay hidden (screens show problems, not wants) · heuristic violations can be deliberate trade-offs — test with users before keeping · **accessibility sits outside** (run WCAG checks separately) · supplement with domain-specific sets (cognitive engineering, medical-device safety) · output = prioritized defect list for user testing, not a substitute for it.
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -264,6 +273,7 @@ Analytics **chooses what to test**; experiments give the causal answer; analytic
 - MeasuringU benchmarks: https://measuringu.com/ux-benchmarks/ · SEQ: https://measuringu.com/single-ease-question/
 - NN/g F-pattern: https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/ · NN/g eye tracking: https://www.nngroup.com/articles/eye-tracking-101/
 - Amplitude retention: https://amplitude.com/blog/retention-analysis · Mixpanel cohort reports: https://mixpanel.com/blog/cohort-analysis/
+- NN/g severity ratings: https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/ · Nielsen heuristics: https://www.nngroup.com/articles/ten-usability-heuristics/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

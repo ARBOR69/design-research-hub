@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.6"
+  version: "3.7"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -205,6 +205,15 @@ Frame budget = **16.67 ms @60 fps** (keep main-thread work under ~10 ms for head
 3. **Performance & a11y (non-negotiable):** **transform + opacity only** — never font-size/width/height/margin (layout per frame = jank, kills INP ≤200 ms budget, risks CLS <0.1) · font must load before the reveal (FOIT flash reads as broken regardless of motion quality) · **wrap everything in `prefers-reduced-motion: reduce`** (kinetic type is the *most* motion-intensive technique — compliance is most critical here) · understanding must never depend on animation timing · test on mid-range hardware / 4× CPU throttle (60 fps on an M-series lies) · fallback: static image if the animation fails to load · avoid entirely for healthcare/government/finance/legal/education contexts where comprehension beats brand.
 4. **Failure modes:** motion delaying the message · looping/flickering text competing with content · too many effects (one body technique + one hero accent, plain cuts elsewhere) · animation triggering layout shift · word budget math: `length − holds(2 s final + ~1 s/key line) × 2 words/s = what survives`; cut a third (hedges, stacked adjectives, connectives), fragments one idea per screen, numerals ("3×" not "three times"), read aloud against the track — out of beats? cut again.
 
+### List & layout animation (FLIP, stagger, when NOT to animate)
+
+**Layout animation preserves spatial memory** when lists reorder, filters reflow, panels expand — the motion answers "where did everything go?". But not every reflow deserves a journey.
+
+1. **FLIP (the standard recipe):** **F**irst measure old bounding box → **L**ast apply real layout change, measure new box → **I**nvert with transform to look unmoved → **P**lay transform back to zero (~200–300 ms, ease-out `cubic-bezier(0.2, 0.8, 0.2, 1)`) · only transform/opacity (layout already happened once; animating `top/left/height/margin` re-lays-out every frame) · hand-roll rarely — Motion's `layout` prop, react-flip-toolkit, View Transitions (snapshots; good for routes/shared elements) · **two traps**: `transform: scale` fakes width changes but **squashes children** (text stretches, radii fatten, shadows rubberize — counter-scale inner text, animate radius explicitly, or prefer translate-only + opacity for entering content) · **measure = forced synchronous layout** — batch *all* reads before any write or you thrash the frame · double-rAF pattern: set inverted transform with transition off → next frame enable transition → animate to zero.
+2. **Choreography roles (tune separately):** **exiting item** = quick and decisive (short fade/scale/blur — dismissed) · **surviving siblings** = legible path (200–350 ms or damped spring — too fast = jumped, too slow = UI waiting on itself) · sequence: action changes one thing → **that thing responds first** → layout adapts → settle · expanding card leads, content yields · filter change: disappearing items exit *before* survivors settle.
+3. **Staggered entrances:** translateY + opacity, **30–60 ms per item**, **cap at 5–6 items** (item 7+ appears with item 6 — 20 items × 50 ms = users waiting on content they can see loading), **total ≤ 500 ms** · distance→duration: <100 px 150–200 ms · 100–300 px 200–300 · 300–500 px 300–400 · full-screen 400–500 (`duration = base + distance × factor`) · **entrance = ease-out, exit = ease-in** · **one or two animated elements per page** (hero + primary content) — "everything fades and slides in" compounds: fifth element finishes at 800 ms on a page the user navigated *to* · interactions 100–300 ms, transitions 200–400, **never >500 ms for user-triggered** (under 100 = glitchy, over 400 = fighting the user).
+4. **When to snap:** tiny changes (a border, a count) · user moving fast (rapid filtering — batch to the end state) · dense lists where every element performing a journey = noise · instant = a legitimate design choice; use motion **where readers need to track where objects went**, give the layout a visible path instead of a cut · reduced-motion: entrances → instant visibility, keep *feedback* animations (press states communicate system response) · test at **1× speed with your own hands**, not DevTools slow-mo.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -274,6 +283,7 @@ Frame budget = **16.67 ms @60 fps** (keep main-thread work under ~10 ms for head
 - WCAG 2.3.3: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html · MDN prefers-reduced-motion: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
 - web.dev compositor: https://web.dev/articles/stick-to-the-compositor-only-properties-and-manage-memory · Chrome Performance panel: https://developer.chrome.com/docs/devtools/performance
 - W3C 2.3.1 flashes: https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html
+- FLIP (Paul Lewis): https://aerotwist.com/blog/flip-your-animations/ · Motion layout animations: https://motion.dev/docs/react-layout-animations
 
 ## Deep reference
 

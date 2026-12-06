@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.6"
+  version: "3.7"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -186,6 +186,15 @@ One grid, four sizes, one stroke weight — consistency beats shape genius.
 3. **Honest scales:** **bar charts start at zero** (length only means something from zero; truncated axis manufactures drama: 100→106 looks flat at 0, explosive at 99) · line charts may truncate *if the departure is declared* (USWDS: note it) · log scales hide magnitude — only for multi-order-of-magnitude growth with prominent axis labels · dual y-axes almost always misleading (scale ranges are arbitrary) → separate aligned panels or index to common scale · every non-data element (grid, 3D, borders, gradients) must justify itself: 3D on 2D data distorts proportions · chart-type/axis-type mismatch: line on unordered categories implies a sequence that doesn't exist; bars with gaps hide real spacing.
 4. **Domain traps:** choropleth — area competes with hue and wins (large sparse regions dominate) · heatmaps imply smooth gradients the data can't support (worse as n shrinks) · Sankey asks readers to judge angle/area — fine for movement-between-categories when nothing else shows it, avoid as explanatory default · animated dashboards lose to small multiples (adjacent-panel comparison beats timeline comparison).
 
+### Search interfaces (query, facets, zero results as recovery)
+
+**Autocomplete is intent shaping, not typing assistance** — users need to discover your vocabulary exists. Only ~1/5 of sites implement the full pattern correctly (Baymard).
+
+1. **Query & suggestions:** **4–8 suggestions** sweet spot · show **result counts** on suggestions ("blue shoes (234)") so users know if a direction is productive *before* committing · **every suggestion must return ≥1 result** — suggesting "Luxury Italian leather sofa" into zero results is a betrayal of trust · placeholder text states the scope ("Search by product, brand, or condition") · **multi-constraint queries decompose into chips** above results (Macy's: "blue shirt" → color filter applied *and visible*, tap one off) · exact ID/part-number match resolves to the record above the list with a way back to broader results · ARIA combobox pattern: focus stays in the box, ↓ into suggestions, Enter accepts, Esc closes · debounce ~300 ms, cancel in-flight requests on query change.
+2. **Filters & facets:** **AND across facets, OR within** · order by decision priority (the facet that eliminates the most junk goes first) · **counts on every value, updated live** · gray out (don't hide) zero-count values — hiding mid-session looks like a broken filter; never show a value that returns zero in autocomplete contexts · progressive disclosure: top 4–6 values + "Show all", most-used filters first, least effort (Size > Category > Color > Price…) · **active filters as chips with one-click remove** + prominent "Clear all" + visible sort order (filters silently on days later = confusing results) · **URL carries state** — back button returns to the previous *filtered* state, share reproduces it (the most neglected detail in filter UX) · mobile: bottom sheet "Show X results" pattern · warn before dead-ends: "These filters return 0 products — remove one to see 12" · facets are a **map, not a menu**: a Customer facet with half-null fields quietly hides half your data.
+3. **Zero results = recovery screen, not an apology:** repeat the query *and where it searched* ("No invoices matching INV-42 in Acme account") · active filter chips with one-click remove + **"Remove 'Linen' to see 12 results"** (single most-likely fix) · widen the search area · suggest related categories/alternative queries/personalized items + **route to a human** (spelling suggestions only when confident — a wrong "Did you mean" is worse than none) · diagnose the cause first: doesn't exist / not indexed yet ("updating…" note) / **different words** (synonyms from search logs) / filter-combination can't connect (56% of sites fail combined-filter searches per Baymard 2026) / wrong area / forgotten filter · **over-filtering vs bad-indexing are different problems** — segment zero-results by filter-active.
+4. **Metrics:** **zero-results rate >5% = problem** (target <3% on filtered pages; >10% = filter logic creating dead ends) · **null query** (typed then cleared) → autocomplete problems · **re-query within 30 s** → first search missed intent · **refinement rate >40–50%** → ranking can't do the job alone · **high-result-no-click queries are worse than zero** (400 results, no engagement = buried or absent, dashboard looks healthy) · cursor-based pagination for changing result sets; approximate counts ("10,000+") fine when expensive.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -259,6 +268,7 @@ One grid, four sizes, one stroke weight — consistency beats shape genius.
 - HIG Tab bars: https://developer.apple.com/design/human-interface-guidelines/tab-bars · Material navigation: https://m3.material.io/foundations/adaptive
 - WAI-ARIA icon naming: https://www.w3.org/WAI/ARIA/apg/patterns/ · SVG accessibility mappings: https://www.w3.org/TR/svg-aam-1.1/
 - USWDS data viz: https://designsystem.digital.gov/data-visualization/ · ColorBrewer: https://colorbrewer2.org/
+- ARIA combobox pattern: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/ · Baymard search: https://baymard.com/blog/site-search
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

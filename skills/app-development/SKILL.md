@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.6"
+  version: "3.7"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -198,6 +198,15 @@ Four surfaces: **device** (secure storage, biometric step-up) · **network** (TL
 3. **Migration & scale:** incremental UDF adoption on existing MVVM: gather per-screen state into one sealed/data class → replace `var isLoading` with immutable StateFlow → add intent-style functions instead of scattered mutations → promote state up to VM (Compose conventions) · **modularize by feature once ~25+ screens or a second squad** (folder-split monolith is fine for a 6-week MVP) · ViewModel = state+behaviour provider, **not coordinator** — navigation lives in a separate router/coordinator (the "second controller" failure), heavy mapping lives in domain/UI-model layer · common mistake: ViewModel as god-object orchestrating flows + navigation + mapping = the MVC it replaced.
 4. **Platform mapping:** Android = AAC ViewModel + StateFlow + recommendations above · iOS = SwiftUI views + `@Observable` VMs (+Coordinator for nav) · RN = Zustand/Redux + feature folders · Flutter = Bloc/Riverpod · pick per-screen: MVVM → MVI/TCA → transactional outbox for offline, in that order of ceremony.
 
+### Offline-first sync (local truth, outbox, conflicts per entity)
+
+**Local DB is the source of truth for the UI; the server is a sync partner, not a dependency.** Every read from local storage; every write lands locally first, queued for upload. In-memory retry interceptors are dangerous — force-close or RAM pressure **loses pending requests forever**: persist first.
+
+1. **The write path (atomic or it's broken):** **one transaction** = update domain table + append to outbox (crash between the two = lost change the user saw succeed, or sent change they never saw) · `mutation_id` generated at user-action time = **idempotency key** (mobile drops responses *after* server processed — retries are guaranteed; without it, retry = duplicate order) · `base_version` records what the user was looking at (server detects concurrent change) · drain **sequentially per entity** (create-then-edit and parent-offline-then-child must arrive in order; unrelated edits may parallel) · classify failures: **5xx/timeouts → backoff+retry same mutation** · **version conflict → resolution policy** · **validation error → permanent: mark rejected, roll back/flag, tell the user in plain language** (an outbox that retries permanent failures forever blocks everything behind it = "app never syncs").
+2. **Pull path:** change log with **monotonically increasing sequence + opaque cursor** (client stores `last_synced_version`, requests only `> cursor`); apply a page of changes + new cursor in **one local transaction** (crash mid-page must not skip/half-apply) · **tombstones for deletes** (a physical DELETE offline → delta sync resurrects the record on every device) · **"your cursor is too old" = explicit 410 → full resync** of that subset (log compaction makes old cursors unservable) · device clocks lie: "last" write-wins must use **server ordering**, not device timestamps · version the *payload format* inside mutations (three app versions' mutations hit the server the same day); local migrations must migrate queued outbox rows too — a schema change leaving the outbox in the old format fails on first post-upgrade sync, the worst moment.
+3. **Conflict policy — per entity, never per app:** **LWW** (settings/preferences only — silently discards concurrent field edits, clock skew) · **field-level merge** with base_version (title edit + due-date edit both survive; handles ~90% of business-app conflicts; true conflict = same field → per-field fallback rule) · **server-decides intents** ("reserve seat 14B" validated against current state) for money/inventory/bookings/permissions · **CRDT/OT** only for collaborative text/counters (deterministic convergence, high complexity) · **manual visible conflict** for legal/financial/clinical (two medication doses ≠ silent winner) · versions+base_versions must exist **from release one** — cannot be retrofitted onto already-synced data.
+4. **Rollout & honesty:** migrate feature-by-feature: local reads → outbox push → pull with cursors+tombstones → per-field rules + tests → sync-status UI → next feature · sync triggers: launch/foreground, after local write when online, connectivity-restore while open · **show sync state truthfully** ("3 changes waiting to upload" beats pretending) · chaos test matrix: airplane-mode mid-write · kill during sync · two devices both orders · **wrong device clock** · 500s every third request · 50k-record initial sync on throttled 3G.
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -272,6 +281,7 @@ Four surfaces: **device** (secure storage, biometric step-up) · **network** (TL
 - Android Vitals thresholds: https://support.google.com/googleplay/android-developer/answer/9859455 · Sentry mobile: https://docs.sentry.io/product/issues/
 - Play Integrity API: https://developer.android.com/google/play/integrity · OWASP MASVS: https://owasp.org/www-project-mobile-app-security/
 - Android architecture: https://developer.android.com/topic/architecture · Clean Architecture: https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html
+- Android offline-first: https://developer.android.com/topic/architecture/data-layer/offline-first · CRDTs: https://crdt.tech/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.6"
+  version: "3.7"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -178,6 +178,15 @@ Tree-shaking works at **module granularity** — a single bundled `dist/index.mj
 3. **Gates:** **automated contrast audit per brand's compiled token set** (semantic drift = a brand override re-mapping a token to insufficient contrast — real example: white on brand blue at 3.52:1 fails AA) · contract lint (component may only reference semantic tokens — grep/AST gate) · headless-browser check that every theme fills every contract token · registry/allowlist for theme ids (URL/storage inputs) + apply-before-first-paint to avoid flash · DTCG format for the token source (portability across Style Dictionary/Figma Variables; modes = the design-side theming primitive).
 4. **Decision note:** semantic tier first = themes become configuration; skip it = every theme is a fork.
 
+### Headless components (behavior primitives, your markup)
+
+Headless = **behavior + a11y + state machine, zero CSS**. You own portals, z-index, focus rings, backdrops — budget styling time for *states*, not just the resting look. "Accessible by default" is marketing until asserted in CI.
+
+1. **The landscape:** **Radix Primitives** — one npm package per component (install only what you use), `asChild`+Slot merges *your* element with their behavior (exactly one child; forget `forwardRef` → focus lands nowhere, silently) · `data-state/data-side/data-align` styling hooks; shared internals (DismissableLayer, FocusScope, Popper, RovingFocus, Presence) · gaps: no Combobox/NumberField/Form (reach cmdk/custom) · acquired by WorkOS, velocity slowed on complex components — verify release notes before multi-year bets · **Base UI** (MUI/Radix/Floating UI lineage) — single package + subpath imports, **render prop receives `(props, state)`**, `className` as a function, `data-starting-style/ending-style` for transitions (transitions > CSS animations: smoothly cancellable mid-flight), **reason-carrying change events** (`onOpenChange(open, {reason})`, 35 declared reasons, `cancel()/allowPropagation()`), exposes Portal→Positioner→Popup (real DOM nodes for `--transform-origin/--available-width`) — shadcn/ui's default since Jul 2026 · **Headless UI** (Tailwind) — ~10 memorizable components, `data-headlessui-state` attributes, dedicated Transition wrapper · **React Aria** (Adobe) — hooks-first (more code, most control), deepest a11y + i18n + adaptive interaction, 40+ patterns · **Ark/Zag** — every behavior a finite state machine (Chakra v3 built on it) · layers: primitives (Radix/Base/React Aria) → styled combos (Headless UI, shadcn = *copied source* you own, no version bumps) → cross-framework.
+2. **Decision:** stay on Radix if large shadcn surface, string Select values, no combobox needs · Base UI if Field/Form validation, generic Select, Positioner control, reason events · React Aria if you'll write more for maximum a11y rigor · **do not abstract both behind one API** — the composition model *is* the value; hedge only by isolating a swap in a leaf component (`ui/dialog.tsx`), or you lose render-function state access the moment you flatten.
+3. **The failure catalog:** portal behind the page (missing z-index *inside* the portal; ancestor `transform/filter/will-change` creates stacking contexts that trap it — one z-index scale for overlay layers, applied at the portal) · no `focus-visible` ring (a11y regression nobody catches in review) · **default-on ≠ free**: you still own labels (a Dialog without `Dialog.Title` fails SR semantics even from an "accessible" primitive), keyboard affordances, interaction tests · two libraries' focus/scroll systems fight when nested (Base Dialog inside React Aria Modal = dueling focus restoration) — never mix primitive layers in one subtree.
+4. **The CI gate:** three layers per primitive — **unit ARIA assertions** + **keyboard-driven interaction tests** + **axe in a real browser** · budget real styling time for open/hover/focus/selected states, not just rest.
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -246,6 +255,7 @@ Tree-shaking works at **module granularity** — a single bundled `dist/index.mj
 - ITI VPAT: https://www.itic.org/policy/accessibility/vpat · EN 301 549: https://www.etsi.org/deliver/etsi_en/301500_301599/301549/
 - Rollup preserveModules: https://rollupjs.org/configuration-options/output-preservemodules/ · package.json sideEffects: https://webpack.js.org/guides/tree-shaking/
 - Style Dictionary: https://amzn.github.io/style-dictionary/ · DTCG format: https://tr.designtokens.org/format/
+- Radix Primitives: https://www.radix-ui.com/primitives · Base UI: https://base-ui.com/react · React Aria: https://react-spectrum.adobe.com/react-aria/
 
 ## Deep reference
 
