@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.28"
+  version: "3.29"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -390,6 +390,10 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 
 **The compounding order (one real case, $11,648/mo → $425):** extract **300-token answers instead of 12K-token pages** (−72%) → **prompt caching** 5-min TTL (−66%) → **cap replies at 400** (−32%) → **Batch API** for jobs nobody waits on (−50%) · cache reads are cheap (0.05–0.1× input) but **cache *writes* cost more than base input (1.25× at 5-min, 2× at 1-hour)** — a prefix written and rarely reused *raises* the bill; **match TTL to traffic shape** (1-hour write only with ≥2 reads inside the hour) · **min cacheable prompt 512 tokens** · **batch = 50% off both input and output** (OpenAI 50K/24h + separate pool; Anthropic 100K, most <1h; **discounts stack with caching on Anthropic**) · candidates: offline evals, backfills, enrichment, nightly summaries, embedding jobs · **watch long-context cliffs** (Haiku >100K tokens: input price jumps 0.10→0.50/M) · **response cache skips the model call entirely** for identical requests (dup classifications, unchanged-doc summaries, eval reruns) · compute cost per request = tokens × price — know which lever touches input, output, or *call count*.
 
+### Prompt cache prefixes (token-id keys, static-first ordering)
+
+**The cache is keyed by token-id prefix, not string prefix** ("hello" vs "hello " = different sequences = miss) · **canonical order: stable system prompt → stable few-shots → sorted retrieval context → user query last** — *anything per-request goes after everything that isn't* · **misses are silent** (works, costs full price) → **log the usage fields** (Anthropic: `cache_creation_input_tokens`/`cache_read_input_tokens` both 0 = nothing cached; OpenAI: `cached_tokens` in usage details) · failure list: below minimum length (512–4096 by model — `cache_control` ignored with no error) · non-deterministic serialization (key-ordered tool schemas, docs sorted by "last updated") · **dynamic values up top** ("Today is October 30" invalidates daily) · per-user personalization in the prefix (own cache entry per user — move to the end) · re-ordered RAG chunks (sort by hash/stable score) · Anthropic: fixed prefix order **tools→system→messages** (changing a tool def invalidates everything), ≤4 breakpoints, knobs like `tool_choice`/thinking invalidate parts — pick per feature not per request · OpenAI: min 1,024 tokens (GPT-5.6+), implicit vs **explicit breakpoints** (explicit = choose where writes end, skip writing unlikely-to-reuse content).
+
 ## Checklists
 
 - [ ] Spec exists, <2,000 words, EARS acceptance, one source of truth
@@ -484,6 +488,7 @@ The taxonomy: **RLHF** = human preferences → reward model → PPO policy (with
 - structured outputs production: https://cadence.withremote.ai/blog/structured-outputs-llm-production · repair loop: https://levystreet.com/engineering/structured-outputs-and-validation/
 - RAGAS: https://docs.ragas.io/ · semantic entropy: https://www.nature.com/articles/s41586-024-07421-0
 - Anthropic caching: https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching · batching: https://docs.anthropic.com/en/docs/build-with-claude/batch-processing
+- OpenAI prompt caching: https://developers.openai.com/api/docs/guides/prompt-caching
 
 ## Deep reference
 

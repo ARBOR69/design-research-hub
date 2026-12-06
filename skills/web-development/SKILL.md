@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.28"
+  version: "3.29"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -382,6 +382,13 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 1. **The nonce pipeline:** middleware generates once per request (`crypto.randomUUID()` → base64) → written to **both request and response headers** (`content-security-policy` + `x-nonce`) → Next.js parses the request header's `nonce-{value}` pattern and **applies it to its own emitted tags** — **skip the request-header write and the framework's own bootstrap is blocked by your policy** · nonce attaches to framework scripts, page bundles, inline styles/scripts, `<Script nonce>` components.
 2. **The trade (why this is a decision, not a default):** **nonce must never repeat → HTML carrying it can't be cached → all pages must be dynamically rendered**: static optimization and ISR disabled, CDN caching needs extra config, **PPR incompatible** (static shell scripts have no nonce) · static export can't use nonces at all (no request-time compute) → **hash-based script-src** (re-extract hashes after every build — inline bootstrap changes per build) or an edge function injecting headers · **split the policy**: static directives (`frame-ancestors`, `object-src`, `base-uri`, `form-action`) live in `headers()` in next.config (responses stay cacheable); **only the nonce-bearing policy needs middleware, only on routes that require it**.
 
+### RSC caching pitfalls (four layers is not one setting)
+
+**Teams that treat caching as one setting instead of four almost always end up serving stale data to the wrong user or re-querying the DB every render.**
+
+1. **The recurring traps:** Server Components **re-fetch every request unless deliberately cached** — deliberate = right layer per data kind · `cache()` dedupes identical calls **within one request** (three components needing the profile = one DB hit; request-scoped = safe for personalized data) · **Next 15: fetch no longer cached by default** — the biggest upgrade-from-14 behavioral change, silently breaks old assumptions · **nested revalidate values**: fetch-level `next:{revalidate:60}` inside a page with its own revalidate → **shorter wins for HTML regeneration** — be deliberate about which layer sets the interval · `noStore()` per-request escape hatch (live price) · **`revalidateTag('posts')` invalidates only tagged Data Cache entries — does NOT re-render pages**; **`revalidatePath('/blog')`** invalidates the path's data *and* Full Route Cache → re-render next request (choose mechanism per freshness need) · **Cache Components (Next 16)**: `cacheComponents: true` = nothing cached by default, opt in with **`'use cache'`** (replaces `unstable_cache`, removes implicit fetch caching).
+2. **The two classic bugs:** **waterfalls** (parent awaits → children await = TTFB is the *sum* of hops; only await sequentially when call two genuinely needs call one's result — else `Promise.all`) · **one failed fetch kills the page** → **error boundaries at the same granularity as Suspense boundaries** (one per independent section, not one per route) · auth/personalized routes need explicit `Cache-Control: private, no-store` or **a CDN will happily serve one user's private dashboard to the next visitor** · isolate dynamic parts into Suspense-wrapped children when both dynamic behavior and caching are needed · crossing the RSC boundary: ORM instances/Decimal/callbacks **don't serialize** — map to plain DTOs at the boundary (shape crossing the wire is a decision, not a leak).
+
 ## Checklists
 
 - [ ] LCP element server-rendered, `fetchpriority="high"`, not lazy
@@ -474,6 +481,7 @@ Server renders **progressive HTML chunks**: static parts (layouts, nav, fallback
 - MDN custom elements: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements · modern-web-guidance: https://developer.chrome.com/docs/modern-web-guidance/guides/html/custom-elements
 - React Compiler: https://react.dev/blog/2025/10/07/react-compiler-1 · rules: https://react.dev/reference/rules
 - Next.js CSP: https://nextjs.org/docs/app/guides/content-security-policy · strict-dynamic: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src
+- caching (Next): https://nextjs.org/docs/app/building-your-application/caching · unstable_cache: https://nextjs.org/docs/app/api-reference/functions/unstable_cache
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

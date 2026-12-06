@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.28"
+  version: "3.29"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -389,6 +389,13 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 1. **The techniques:** **custom property + index**: `--i` per item → `transition-delay: calc(0.05s * var(--i))` (bound it — `min()` or count-derived, never indefinitely increasing) · **`sibling-index()`** (modern): `animation-delay: calc(sibling-index() * var(--stagger-time))` — **MANDATORY `@supports` guard**: the calc contains `var()`, so validation defers to computed-value time — **browsers lacking sibling-index accept the second declaration at parse, discard the fallback, and reset delay to 0s "Invalid at Computed-Value Time"** · dynamic lists: JS sets a 1-based index custom property, **only after `CSS.supports` confirms** · classic fallback: `:nth-child` delays (verbose, brittle) · keyframe holds during delay via `both`/`forwards` fill · negative delay = start mid-sequence (from the transitions-vs-keyframes section).
 2. **The guardrails:** `prefers-reduced-motion` → **duration AND delay to 0** (staggered waits are still waits) · transform/opacity only (layout properties recalculate surroundings) · narrow screens: translation/scale must not overflow · prefer a small fade over parallax when the state reads the same · test zoom, increased text size, keyboard, touch · generated lists: set the delay property from rendering code **only after validating the value** — a predictable maximum beats an indefinitely increasing delay.
 
+### Reduced-motion audit (the five-step walkthrough)
+
+WCAG **2.3.3 (AAA)**: interaction-triggered motion must be disableable unless essential — **color/blur/opacity changes that don't alter perceived size/shape/position are excluded** (the criterion doesn't distinguish time-based from scroll-based: `animation-timeline: none` under reduce) · **replace movement with an instant or fading equivalent — never delete feedback entirely**.
+
+1. **The walkthrough:** ① **catalog interaction-triggered motion** (scroll every key page slowly, hover everything — note parallax, reveals, scroll-linked scaling, springy hovers, route changes; include JS/canvas/SVG/third-party) ② **enable reduce-motion at OS level** (macOS Accessibility→Display; Windows Visual effects→Animation effects off; or DevTools Rendering emulation) ③ **repeat — everything must be gone or replaced** (anything still sliding/zooming/drifting = failure; **check JS-driven effects especially**) ④ **verify content survives** (scroll-revealed sections visible, functionality reachable, layout intact — **disabling animation must never disable content**) ⑤ **test the live OS flip mid-session** (pages respond without reload) + any site toggle (covers same effects, persists).
+2. **The necessity table (effect → verdict):** determinate progress bar = **essential** (static growing bar OK) · spinner = essential only if sole progress indicator (pulsing dot instead of rotation) · hover scale = no (color change) · page slide = no (fade) · parallax = no (static) · scroll reveal = no (show immediately) · skeleton shimmer = no (static block) · autoplay carousel = no (pause, require input) · confetti = no (static image or remove) · error shake = no (red border + aria-describedby) · **retained essential motion**: keep it user-controlled, avoid overshoot/oscillation, limit extent, provide pause/stop · separate checks don't imply each other: automatic movement → 2.2.2, flashes → 2.3.1, interaction motion → 2.3.3.
+
 ## Checklists
 
 - [ ] Motion has a stated purpose (orient / confirm / reveal / delight — pick one)
@@ -480,6 +487,7 @@ Two timelines: **`scroll()`** = scroll position of a container (0→100% top→b
 - MDN transitions: https://developer.mozilla.org/en-US/docs/Web/CSS/transition · keyframes: https://developer.mozilla.org/en-US/docs/Web/CSS/@keyframes
 - calc-size: https://developer.mozilla.org/en-US/docs/Web/CSS/calc-size · DockYard intrinsic: https://dockyard.com/blog/10/18/2024/animate-intrinsic-size-css
 - sibling-index: https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/dynamic-sibling-animations
+- WCAG 2.3.3: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html
 
 ## Deep reference
 

@@ -80,6 +80,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.28 deepening (round 39):** CSP nonces in Next.js (strict-dynamic, dynamic-rendering trade, policy split) · edge-to-edge test matrix (six combinations, component inset table, scripted device pass) · validation timing (asymmetric rule, Wroblewski evidence, per-trigger table) · stagger delays (entrance budgets, sibling-index guard, bounded custom properties) · heuristic evaluation (the ten, two passes, 35/60/75 catch rates) · token sync automation (four export routes, scheduled PR flow) · cost levers (compounding order, cache-write economics, batch stacking).
 
+**v3.29 deepening (round 40):** RSC caching pitfalls (four layers, Next 15/16 defaults, waterfalls & boundary errors) · LazyColumn keys/contentType (slot-reuse truth, O(N²) traps, pre-composition locals) · activation copy (outcome CTAs, 10-minute window, empty-state benchmarks) · reduced-motion audit (five-step walkthrough, necessity table) · participant fraud (2026 rates, channel ranking, layered verification) · runtime theming mechanics (variables vs inlining, real costs, portal scope traps) · prompt cache prefixes (token-id keys, static-first order, silent-miss logging).
+
 ## Index
 
 | Skill | Audience | One-line scope |

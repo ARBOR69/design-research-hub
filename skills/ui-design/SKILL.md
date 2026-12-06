@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.28"
+  version: "3.29"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -370,6 +370,13 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 2. **The per-trigger table:** **on blur** → format-checkable fields (email, URL, card, phone) — *not* required-only checks · **on submit** → required fields, inter-field dependencies, server uniqueness (**surface ALL errors at once** — users fix in one pass) · **inline as-you-type** → password strength, char count, username availability (debounce ~300 ms) — **not email format** (too noisy) · **anti-patterns**: empty-required red the moment they tab through (punitive — save for submit) · async uniqueness → spinner in field, not blur-block · **composite fields** (card number, day/month/year) — blur fires *between* sub-fields and **lies to you**.
 3. **Placement & a11y:** **errors below the input, hints above** (errors appear after typing → reading order; hints needed *while* typing get covered by autofill/keyboard below) · red border + message + icon (color alone fails) · **scroll to first error on submit if out of view, focus it** for SR announcement · top summary is **additive, never a replacement** (aria-live "3 fields need attention" + per-field errors) · **never remove an error until the field changes** (clearing on re-focus hides the problem) · **prefer always-enabled Next + validate on press** (disabled buttons can't explain themselves, often skipped by AT) · `aria-invalid` toggled + `aria-describedby` to the error + `aria-live="polite"` on summaries · removal path for noisy inline validation: switch trigger to blur/submit **first**, remove the mechanism only if research shows it creates more problems than it solves.
 
+### Activation copy (outcome CTAs, the first 10 seconds)
+
+**Activation ≠ signed up** — it's the first tangible win (report built, integration connected, question answered), and it must happen **in the first session or they're gone** · **OpenView May 2026: 64% of self-serve trials abandoned within the first ten minutes**, leading trigger = *not knowing what to do next* · **Stripe Jun 2026: empty states with one explicit primary CTA + one "show me with data" secondary converted to first action 47% more often** than paragraph-only states · NN/g Apr 2026: users scan empty states **top-down, not F-pattern**.
+
+1. **The rewrite rule:** CTAs written from the *company's* perspective ("Create Workspace", "Start Free Trial") → from the *user's* outcome ("Build your first report", "See your churn this month") · **verbs without objects are the worst** ("Start", "Continue" — include the object: "Start my first report") · before/after: headline "Welcome to Dashboard!" → **"Your first campaign goes live in 3 steps"** · microcopy that sells *effort* ("Takes less than 2 minutes") → *value* ("Know exactly which step leaks signups") — rewrite anything starting "You'll need/Takes/Please" · post-action: "You're all set" → **"Your report is ready. Open it now."** · **P0 30-day plan (no consultant):** pick highest-traffic post-signup screen → rewrite CTA with the outcome template → A/B one CTA vs old → success metric = **intended next action within 10 minutes of signup** (activation is the leading indicator, not revenue) → two weeks → ship → next CTA in the chain → **verify the promised outcome is actually 2 minutes away** (overpromising CTA + slow reality = trust damage).
+2. **Empty-state structure (with the new evidence):** headline naming the state · one-sentence why · brand-matched illustration · **primary CTA that does the action the screen exists for** · **secondary demo/sample-data link** · targets: empty-state CTA conversion **>25%** (case: 11% → 41% after redesign; first-visit conversion 3.4% → 7.1%) · design the empty state first — if it works, populated will · audit recipe: three candidate pages (blog search, member area, form success), same five elements each, publish, measure.
+
 ## Checklists
 
 - [ ] All 8 component states designed (each gets its own visual-regression snapshot)
@@ -465,6 +472,7 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 - responsive tables demo: https://tools.simonwillison.net/mobile-tables · NN/g tables: https://www.nngroup.com/articles/data-tables/
 - scroll-margin: https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-margin-top · scroll-behavior: https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-behavior
 - Wroblewski inline validation: https://www.wroblewski.net/inline-validation-in-web-forms/ · GOV.UK error message: https://design-system.service.gov.uk/patterns/error-message/
+- OpenView benchmarks: https://openviewpartners.com/blog/ · empty states: https://www.nngroup.com/articles/empty-state-interface-design/
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

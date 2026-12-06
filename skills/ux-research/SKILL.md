@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.28"
+  version: "3.29"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -383,6 +383,13 @@ Home environments bring **uncontrolled variables**: interruptions, second screen
 1. **The process:** **define scope in one paragraph** (screens, flows, roles) · **two passes per evaluator**: first = get a feel; second = methodical screen-by-screen against the ten · **capture as you go** (screenshot, heuristic violated, severity, fix, effort — don't write up at the end) · **one issue can break several heuristics** — record the main, note the rest · consolidate: merge duplicates, reconcile severities, rank · **present live, don't just send** · ~1–2 h per evaluator per session · severity = **frequency × impact × persistence** (+ market impact) on the 0–4 scale (from the report section) · **3–5 independent evaluators is the empirical sweet spot**: single ≈ **35%** of issues, three ≈ **60%**, five ≈ **75%**, beyond five diminishing (Nielsen: "about five, certainly at least three"; single ratings too unreliable to trust).
 2. **Worked examples (the pattern of a finding):** cart with no running total = **heuristic 1, severity 3** (can't see what they'll be charged) · address form with no lookup + unexplained "Address Line 2" = **6 + 2, severity 2** (workaround exists) · "Place order" active pre-card-details with vague "Required field missing" = **5 + 9, severity 3** (preventable + doesn't say which field) · **no return-to-cart without browser-back that wipes fields = 3, severity 4** (catastrophe — amendment-seekers abandon) · common finds: free-text where constrained input would do · errors only on submit · near-identical adjacent buttons (Save next to Delete) · timeout with no warning · silent auto-correction of user data · **walk the top findings with the team** (from the critique section: severity-rated after sessions, three-rater averaging).
 
+### Participant fraud (the 2026 landscape, layered verification)
+
+**The rates (NORC Apr 2026 brief):** industry-wide fraud **15–30%, up to 45% on some platforms** · Krawczyk & Siek: **981 responses in four hours — three authentic** · Goodrich: **4% of 2,622** verifiable · Pozzar: **94.5% fraudulent** in a social-media-recruited health study · one longitudinal case: **75.4% of 2,116 responses removed** · **Westwood 2025 (PNAS)**: an autonomous LLM respondent passed **99.8% of standard quality checks** — attention checks, straight-lining, response-time thresholds were designed to catch bored humans, **not a model that reads the question**.
+
+1. **Channel risk ranking:** **authenticated in-product prompt** (identity from session) > **personalized email/SMS to a named contact** (one link per person, no public URL, open/finish tracking) > customer-list open link (fine for volume, dies when shared/scraped) > **social/community posts — the channel behind the worst fraud figures**.
+2. **The detection layers (no single method suffices — UCR study):** **automated fraud detection first** (duration outliers — flag anything under ⅓ median, *review don't auto-delete* · duplicates: same contact/IP block/near-identical open text · the **implausible-combination screener item** · **open-text homogeneity: fluent, oddly balanced answers that never name a specific feature = the current generated-response signature**) → **manual review** → **phone/video verification** for the survivors (balance quality vs participation ease — stigma/privacy groups don't answer verification) · plan staffing for it upfront · removal categories from the case study: consent failures 9.6%, inclusion failures 18.7% (87.9% of those were bots), duplicates 14.1% (94.3% bots — repetitive across-response text) · LLM-era addition: treat suspicious open-text as **synthetic until proven** (ties to the synthetic-persona fallacy section — same failure mode, different entry point).
+
 ## Checklists
 
 - [ ] Tasks written as observable success criteria
@@ -475,6 +482,7 @@ Home environments bring **uncontrolled variables**: interruptions, second screen
 - journey mapping: https://www.nngroup.com/articles/journey-mapping-101/ · service blueprints: https://www.nngroup.com/articles/service-blueprints-definition/
 - first-click testing: https://www.nngroup.com/articles/first-click-testing/ · MeasuringU: https://measuringu.com/blog/first-click/
 - NN/g heuristics: https://www.nngroup.com/articles/ten-usability-heuristics/ · severity: https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/
+- NORC fraud brief: https://www.norc.org/ · Westwood PNAS: https://www.pnas.org/doi/10.1073/pnas.2422497122
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 

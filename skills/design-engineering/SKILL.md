@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.28"
+  version: "3.29"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -368,6 +368,13 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 1. **The pipeline (the recurring workflow):** **export** changed modes as DTCG (manual or CI) → **normalize** (sort keys, drop unused tool metadata — diff shows only real changes) → **PR**: designer approves values, engineer approves adds/removes/renames → build + render key components per mode vs last approved → **publish together** (from the token-pipeline section — the operational automation: **scheduled GitHub Action** (weekday cron) fetches variables → Style Dictionary → `create-pull-request` if changed; or push-on-`tokens.json`-change rebuilding `dist/**` and committing `[skip ci]`) · **fail loudly if token JSON doesn't parse** · Figma's own `variables-github-action-example`: pull→PR + push-back — both **Enterprise**, README candid: **neither deletes removals, push matches by name — test file first**.
 2. **Without Enterprise:** manual Export modes from the Variables view, a Plugin-API plugin, or Tokens Studio Git sync — **each needs a person to trigger**, so pair with a **PR template** that keeps reviews consistent · Tokens Studio gotchas (from earlier): fine-grained PAT needs Contents R/W; **don't mix native Variables and Tokens Studio in one file without a sync strategy** (mid-project two-way sync can overwrite values) · reference syntax (`$value: "{color.blue.50}"`) preserves the graph — **raw hex at this stage means you lost it and dark mode will hurt** · dark mode then works off `[data-theme="dark"]` with zero component changes · the whole loop's discipline is the same as any sync: **normalize, review, build, publish — never mutate in place**.
 
+### Runtime theming mechanics (variables vs inlining, the real costs)
+
+**The comparison:** **build-time inlining** (compile literals) = smaller per theme, **but N themes = N bundles + stylesheet swaps; multi-brand on the same page impossible; consumer overrides hard** · **runtime CSS variables** = **one bundle for all themes, var indirection ~zero cost, atomic switching (flip one data-attribute, no network), native same-page multi-brand, trivial consumer overrides** — Tailwind v4 (May 2024) exposed **all tokens as native CSS variables by default**, making runtime theming practical at scale · support floor: Custom Properties Level 1 (IE11 the only dropout).
+
+1. **The discipline:** **toggle one root attribute (`html[data-theme="dark"]`), let the token cascade** — never toggle utility classes per component · localStorage persists the override; inline script after `<meta color-scheme>` avoids FOUC (from the dark-mode mechanics) · keep **semantic tokens limited to values that actually vary by theme** · root-scoped switching over per-component overrides · **don't fork component classes per theme** unless behavior changes · audit repeated utility combinations (usually a missing token or component) · Tailwind v4's `@theme` = tokens as variables *and* utility sources (the multi-brand section's rule, restated with the perf frame).
+2. **The genuine costs (often misdiagnosed):** variable lookup **rarely breaks product UI — maintenance does** (duplicate utilities, theme-specific forks, old+new patterns alive at once) · custom properties **cascade/inherit but resolve at computed-value time on the consuming property** — a root theme swap invalidates every usage (cheap recompute, but paint invalidated on each subtree) · **`getComputedStyle().getPropertyValue('--token')` triggers style/layout flush** — cache results when wiring tokens into Canvas/charts · **hundreds of component-scoped vars on deeply nested selectors** = re-resolution every recalc — **declare as high in the tree as possible**; scoped overrides only for genuine per-instance customization (a card's accent), never as a workaround for an under-specified semantic layer · JS `setProperty` per scroll/mouse-move dirties subtrees — deliberate about which subtree (rAF loops are fine; one-time theme switches pay once) · **portals/overlays/micro-frontends are the theme-scope failure points** — a dialog rendered outside the expected subtree silently loses its theme if the variable boundary is wrong (test under realistic mounting).
+
 ## Checklists
 
 - [ ] No raw hex/px in component code — semantic tokens only
@@ -458,6 +465,7 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 - Nord contributing: https://nordhealth.design/resources/contributing · Storm case: https://www.craigharkness.com/storm-design-system-contribution
 - WCAG contrast: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html · axe-core: https://github.com/dequelabs/axe-core
 - Figma variables REST: https://www.figma.com/developers/api#variables · variables example repo: https://github.com/figma/variables-github-action-example
+- CSS custom properties: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_custom_properties · Tailwind theming: https://tailwindcss.com/docs/theme
 
 ## Deep reference
 

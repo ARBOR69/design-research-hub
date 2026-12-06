@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.28"
+  version: "3.29"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -383,6 +383,13 @@ Three surfaces: **in-app property animations** (Compose/Views) · **cross-fragme
 2. **The component inset table (who handles insets):** handles itself → BottomNavigationView/BottomAppBar/NavigationRail/NavigationView, **Compose M3 TopAppBar/BottomAppBar/NavigationBar** (add nothing) · **doesn't**: AppBarLayout (`fitsSystemWindows` top), BottomSheet/custom containers (insets listener + padding), **RecyclerView (same listener + `clipToPadding="false"` so content scrolls *under* the bar, not into it)**, Compose M2 (windowInsets/contentWindowInsets) · Compose modifiers: `statusBarsPadding`/`navigationBarsPadding`/`systemBarsPadding`/`imePadding`/`safeDrawingPadding` — take bar space from something that always exists (bottom box wrapper, not per-element padding that appears/disappears).
 3. **The scripted device pass:** three-button emulator → `adb shell settings put system font_scale 1.3` → every screen, scroll to bottom, screenshot → repeat with longest language + small screen → toggle optional elements (ads) on/off · each step reproduces a specific bug class (three-button shows scrim clipping; small screen shows overflow; large font shows cut labels; optional elements reveal fixed-minimum assumptions) · also: `windowSoftInputMode="adjustResize"` for IME insets, bar icon contrast via `WindowInsetsControllerCompat`, `isNavigationBarContrastEnforcement = false` only when you *want* a fully transparent 3-button bar.
 
+### LazyColumn keys & contentType (slot reuse done right)
+
+**Keys:** stable, unique, **Bundle-saveable primitives (Int/Long/String)** — never list indexes or `hashCode()` (lazy layouts use `rememberSaveable` internally) · keys let Compose recognize "spot 3 is the old spot 2 item" → skip recomposition · **duplicate keys throw IllegalStateException** (distinct from IllegalArgumentException of other bugs) · **never "fix" overlapping-page duplicates by appending the index** — silently reintroduces index identity; **deduplicate upstream and namespace keys by type** · fixed slots (`item(key="header")`) alongside `items(feed, key={it.stableKey})` is fine.
+
+1. **contentType (the misunderstood one):** often claimed "without it nothing is reused" — **actually: null is a valid type, all nulls are compatible**, so reuse happens but **across items whose composition structures may have nothing in common** (wrong-slot reuse) · **one contentType per distinct *layout shape*, not per data class** (two data classes rendering the same composable can share; one class with/without media needs two) · **cheap constants only** (string literal/enum — it's evaluated every measure, never allocate per call) · omitting it prevents slot reuse during scrolling · header/footer get their own contentType.
+2. **The performance crossties:** **`itemsIndexed` instead of `indexOf` inside `items`** (indexOf per item = O(N²) scan) · **resolve CompositionLocals once above the lazy layout** and pass down (items are *pre-composed before entering the viewport* — querying `LocalContext`/`LocalDensity` per item causes premature work) · item composables skip only when inputs are stable/equal — recreated lambdas or `List<String>` params force every visible item to recompose → immutable models, `kotlinx.collections.immutable`, lambdas capturing stable ids · reuse **resets `remember`** → per-item UI state must be keyed/saved/hoisted (paging overlap, type-unique ids) · hoist shared Flow reads to the parent · `snapshotFlow { layoutInfo }.distinctUntilChanged()` for scroll-derived booleans (only the flip recomposes).
+
 ## Checklists
 
 - [ ] Tab bar 3–5 items, labels visible, state restored
@@ -479,6 +486,7 @@ Three surfaces: **in-app property animations** (Compose/Views) · **cross-fragme
 - create Baseline Profile: https://developer.android.com/topic/performance/baselineprofiles/create-baselineprofile · configure: https://developer.android.com/topic/performance/baselineprofiles/configure-baselineprofiles
 - subscription guidance: https://developer.apple.com/app-store/subscriptions/ · review requests: https://developer.apple.com/documentation/storekit/in-app-purchase/requesting-app-store-reviews
 - edge-to-edge setup: https://developer.android.com/develop/ui/compose/system/setup-e2e · three-button: https://developer.android.com/develop/ui/compose/system/insets
+- LazyColumn: https://developer.android.com/develop/ui/compose/lists · lazy lists perf: https://developer.android.com/develop/ui/compose/performance/lists
 
 ## Deep reference (`docs/liquid-glass-design-guide.md`)
 
