@@ -106,6 +106,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.41 deepening (round 52):** third-party tag triage (network-list inventory, scoring rubric → kill/defer/server-side, consent-mode perf profiles, sunset dates) · iPad window logic (size-class branching over idiom, 1/3-split compact trap, Stage Manager, split-view collapse) · date/time input layers (native-first, calendar-less known dates, timezone-string discipline, ARIA grid) · cross-market studies (TRAPD, response-style skew, measurement invariance before mean comparison) · visibility-aware animation (root-class pausing, contentvisibilityautostatechange, hidden ≠ gone) · component props API design (booleans for policy, enums for variants, compound patterns, rule of three) · GUI-agent grounding (tree vs pixel vs hybrid, observe-ground-act-verify, visual prompt injection).
 
+**v3.42 deepening (round 53):** WebRTC as the third transport (signaling, TURN fallback, SFU past 4, degradation ladder) · permission-free media pickers (Android Photo Picker, PHPicker, addOnly/limited tiers) · full-page error surfaces (404/500 four-parts, reference IDs, route preservation) · rapid evaluative methods (guerrilla validity limits, 5-second tests, 48-hour iteration discipline) · touch feedback & ripple (first-frame origin, state-before-ornament, channel stacking) · ICU messages as content tokens (CLDR plurals, no concatenation, pseudo-localization) · synthetic-content disclosure (AI Act Art. 50, C2PA/SynthID limits, state-machine labeling).
+
 ## Index
 
 | Skill | Audience | One-line scope |
