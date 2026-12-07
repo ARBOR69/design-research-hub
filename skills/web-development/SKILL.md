@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.39"
+  version: "3.40"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -36,6 +36,7 @@ Distilled from the Liquid Glass Design Guide (597 parts, ~3,899 sources) + 2026 
 4. Behavior via feature detection (`@supports`, capability over UA).
 5. Vitals pass on a throttled mobile profile, then RUM p75 after deploy (expect 4–8 weeks for CrUX to roll over).
 6. Only then polish motion (see motion-graphics skill).
+7. Ship the **metadata contract** with the page: one root source of truth (Next: `metadataBase` + `title.template` + default OG image + `robots` with `googleBot: max-image-preview: large` in the root layout; children override only what differs — never repeat inherited fields) · `alternates.canonical` on **every** page (the router never infers it; relative paths once `metadataBase` is set) + `languages` alternates per locale, `prev`/`next` on paginated lists · OG **and** Twitter explicitly (don't rely on X's OG fallback — `twitter:card` decides the layout), **1200×630 exact** (not approximately; Twitter min 300×157) · canonical and `og:url` built from the **same variable** so they can't disagree · `generateMetadata` server-side only (one of object/function per segment; static when it doesn't need request data) · **JSON-LD is not in the Metadata API** — a 10-line server component injecting `<script type="application/ld+json">` with `JSON.stringify(...).replace(/</g,'\\u003c')` (an unescaped `</script>` in a title breaks the page) · **drift check in CI**: crawl the live HTML post-deploy, fail if meta/OG/JSON-LD pairs disagree; paste key URLs through the OG debugger + Rich Results Test before launch (local dev won't show a malformed card).
 
 ### HTTP caching (per-class policy, not one TTL)
 

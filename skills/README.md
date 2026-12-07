@@ -102,6 +102,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.39 deepening (round 50):** HTTP caching policy table (s-maxage/immutable/SWR per class, ETag validators, provider precedence, versioned-URL invalidation) · splash discipline (iOS static launch screen, Android 12 system splash, zero artificial delay, double-splash removal) · skeleton vs spinner evidence (duration bands, Viget n=136 counter-result, reduced-motion, aria-busy) · testing with disabled participants (functional criteria not diagnoses, 90+30 logistics, protocol adaptation, nothing-about-us) · variable-refresh motion (frame budgets at 30/60/120, CAFrameRateRange tiers, targetTimestamp pacing) · RTL component contract (logical properties, --dir multiplier, directional icon API, CI lints) · production feedback loop (trace_id plumbing, implicit 20–60% coverage, calibration, sycophancy lesson).
 
+**v3.40 deepening (round 51):** metadata contract (root-layout defaults, canonical/OG/Twitter from one source, JSON-LD escaping, post-deploy drift check) · foldable window logic (hinge keep-out, tabletop 56 dp targets, SavedStateHandle survival, letterbox discoverability) · command palette as combobox (fuzzy ranking, focus restore, one shortcut source of truth, ? overlay) · pre-build validation ladder (fake door thresholds → concierge → Wizard of Oz disclosure rules) · animation recording QA (frame snapshots + animations.json verdicts, contact sheets, thresholds) · Storybook interaction tests (play functions in real CSS, coverage-drop tell, behavior vs appearance stories) · catastrophic forgetting (LoRA + 10–30% self-replay, checkpoint-and-ship, >5% general-drop gate).
+
 ## Index
 
 | Skill | Audience | One-line scope |
