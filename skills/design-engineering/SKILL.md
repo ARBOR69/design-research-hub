@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.29"
+  version: "3.30"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -374,6 +374,13 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 
 1. **The discipline:** **toggle one root attribute (`html[data-theme="dark"]`), let the token cascade** — never toggle utility classes per component · localStorage persists the override; inline script after `<meta color-scheme>` avoids FOUC (from the dark-mode mechanics) · keep **semantic tokens limited to values that actually vary by theme** · root-scoped switching over per-component overrides · **don't fork component classes per theme** unless behavior changes · audit repeated utility combinations (usually a missing token or component) · Tailwind v4's `@theme` = tokens as variables *and* utility sources (the multi-brand section's rule, restated with the perf frame).
 2. **The genuine costs (often misdiagnosed):** variable lookup **rarely breaks product UI — maintenance does** (duplicate utilities, theme-specific forks, old+new patterns alive at once) · custom properties **cascade/inherit but resolve at computed-value time on the consuming property** — a root theme swap invalidates every usage (cheap recompute, but paint invalidated on each subtree) · **`getComputedStyle().getPropertyValue('--token')` triggers style/layout flush** — cache results when wiring tokens into Canvas/charts · **hundreds of component-scoped vars on deeply nested selectors** = re-resolution every recalc — **declare as high in the tree as possible**; scoped overrides only for genuine per-instance customization (a card's accent), never as a workaround for an under-specified semantic layer · JS `setProperty` per scroll/mouse-move dirties subtrees — deliberate about which subtree (rAF loops are fine; one-time theme switches pay once) · **portals/overlays/micro-frontends are the theme-scope failure points** — a dialog rendered outside the expected subtree silently loses its theme if the variable boundary is wrong (test under realistic mounting).
+
+### DTCG format (the $value contract, fourteen types, tool reality)
+
+**DTCG 2025.10 = first stable "Final Community Group Report"** (2025-10-28; Format + Color + Resolver modules; 2026-09 preview draft = editorial only) · **a token = any JSON object with `$value`** (its presence marks the token); objects without it are **groups** (nest via plain keys, can add `$extends`/`$root`) · reserved keys: **`$value` required · `$type` recommended and inheritable** (group-level `type: "color"` lets children omit theirs) · `$description`, `$extensions`, `$deprecated` complete the set · **every token MUST carry one of the types — tools MUST NOT guess types from values**.
+
+1. **The fourteen types (8 scalar + 6 composite):** scalar — **color** (structured `{colorSpace, components[], hex?, alpha?}` — srgb/display-p3/oklch), **dimension** (`{value, unit}` — px/rem only), **duration** (ms/s), fontFamily, fontWeight (1–1000/keyword), cubicBezier ([4 numbers]), number, string · composite (sub-values may be aliases) — **shadow, gradient, typography** (all five fields required), **border, transition, strokeStyle** · aliases: `"{group.token}"` for whole tokens, JSON Pointer `{"$ref": "#/..."}` for sub-values · **CSS output reality**: `--color-blue-600`-style names from dotted groups; names can't contain `{ } .` or start with `$` (from the naming section).
+2. **Tool support (the honest table):** **Terrazzo 2.10 = only tool with "full support incl. resolvers"** (CSS plugin emits per-resolver-permutation vars; Tailwind plugin emits v4 `@theme`) · **Style Dictionary 5.7**: color/dimension/duration in, **gradient + resolver still open, no Tailwind format yet** · **Tokens Studio 2.13** writes `$value/$type` files but has its own unresolved 2025.10 gap list; themes live in proprietary `$themes.json` · Figma: **DTCG import per mode, not export** · Penpot claims native · practical rule: **test the types you rely on** (aliases + composites are where implementations diverge) — this is the "stable-but-evolving" caveat from the token-pipeline section, now with specifics.
 
 ## Checklists
 

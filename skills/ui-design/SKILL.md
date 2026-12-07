@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.29"
+  version: "3.30"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -376,6 +376,13 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 
 1. **The rewrite rule:** CTAs written from the *company's* perspective ("Create Workspace", "Start Free Trial") → from the *user's* outcome ("Build your first report", "See your churn this month") · **verbs without objects are the worst** ("Start", "Continue" — include the object: "Start my first report") · before/after: headline "Welcome to Dashboard!" → **"Your first campaign goes live in 3 steps"** · microcopy that sells *effort* ("Takes less than 2 minutes") → *value* ("Know exactly which step leaks signups") — rewrite anything starting "You'll need/Takes/Please" · post-action: "You're all set" → **"Your report is ready. Open it now."** · **P0 30-day plan (no consultant):** pick highest-traffic post-signup screen → rewrite CTA with the outcome template → A/B one CTA vs old → success metric = **intended next action within 10 minutes of signup** (activation is the leading indicator, not revenue) → two weeks → ship → next CTA in the chain → **verify the promised outcome is actually 2 minutes away** (overpromising CTA + slow reality = trust damage).
 2. **Empty-state structure (with the new evidence):** headline naming the state · one-sentence why · brand-matched illustration · **primary CTA that does the action the screen exists for** · **secondary demo/sample-data link** · targets: empty-state CTA conversion **>25%** (case: 11% → 41% after redesign; first-visit conversion 3.4% → 7.1%) · design the empty state first — if it works, populated will · audit recipe: three candidate pages (blog search, member area, form success), same five elements each, publish, measure.
+
+### Anchor positioning (CSS-placed popovers, the Floating UI replacement)
+
+**CSS anchor positioning: Baseline newly available 13 Jan 2026** (Firefox 147 closed it; Chrome/Edge 125+, Safari 26; ~82–91% global) · pair with the **Popover API** (Baseline Jan 2025): `popovertarget` wires trigger→panel, `popover` gives toggling, Escape-to-dismiss, top-layer rendering — **no script** · the parity line for the tooltip section: `position-area: top` ≈ placement top · `justify-self: anchor-center` ≈ centering autoUpdate · `position-try-fallbacks: flip-block` ≈ manual flip() — **no refs, no state, no scroll listeners, no client component**.
+
+1. **The mechanics:** `anchor-name: --x` declares the anchor (dashed ident) · `position-anchor: --x` on the `position: absolute/fixed` element · **implicit anchor**: popover opened via `popovertarget`/`commandfor` is anchored to its invoker for free (reset default popover inset first; `position-anchor: auto` when using `anchor()`) · `position-area` = 3×3 grid around the anchor · **`position-try-fallbacks`** tries listed options on overflow (`flip-block`, `flip-inline`, or both; `position-try-order: most-height` picks the roomiest) · `anchor-size()` resolves the anchor's dimension (kills the ResizeObserver-dropdown-width hack) · `@container anchored()` + `position-visibility` for newer bits (not all Baseline yet — feature-detect) · **the implicit-anchor caveat**: only when trigger *is* the anchor; differing = declare `anchor-name` + bind `position-anchor`.
+2. **Popover pairing rules:** polyfill `@oddbird/popover-polyfill` **only when `popover` is missing on HTMLElement.prototype** (browsers lacking popover also lack anchor positioning — tooltip falls back to screen center) · `role="tooltip"` + `aria-describedby` still required (from the tooltip section — positioning is not accessibility) · arrows via `::before/::after` descendants of the anchored container (container queries style descendants only).
 
 ## Checklists
 

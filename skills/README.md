@@ -82,6 +82,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.29 deepening (round 40):** RSC caching pitfalls (four layers, Next 15/16 defaults, waterfalls & boundary errors) · LazyColumn keys/contentType (slot-reuse truth, O(N²) traps, pre-composition locals) · activation copy (outcome CTAs, 10-minute window, empty-state benchmarks) · reduced-motion audit (five-step walkthrough, necessity table) · participant fraud (2026 rates, channel ranking, layered verification) · runtime theming mechanics (variables vs inlining, real costs, portal scope traps) · prompt cache prefixes (token-id keys, static-first order, silent-miss logging).
 
+**v3.30 deepening (round 41):** React Compiler lint burn-down (v7 rule set, warn→error playbook) · FGS types (API 34 declaration matrix, Play declaration form, quota-exempt transfers) · anchor positioning (Baseline 2026, popover parity line, fallbacks) · GDPR consent specifics (DPA with transcribers, Art. 9 statements, EDPB 1/2026) · guardrail production numbers (catch/FP/latency table, LLM02 output channels) · store preview choreography (five-beat 30-second structure) · DTCG format ($value contract, fourteen types, tool reality).
+
 ## Index
 
 | Skill | Audience | One-line scope |
