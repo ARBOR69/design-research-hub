@@ -114,6 +114,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.45 deepening (round 56):** cross-tab coordination (storage events vs BroadcastChannel vs Web Locks/SharedWorker, persistence-vs-notify pairing) · Live Activities/ActivityKit (4 KB payloads, token rotation, 8h+4h budgets, compact-Island rules) · copy controls as a live-region case study (promise-driven feedback, focus-within reveal, decoration stripping) · focus groups (6–8 × 3–5, interaction as data, groupthink probes, never prevalence) · programmatic scroll choreography (reduced-motion single source, block:nearest, preventScroll, scrollend) · peer-dependency policy in packaging (single-instance rule, tested ranges, consumer-install matrix) · eval statistics (Wilson/paired/McNemar, MDE power, clustered n, variance honesty).
 
+**v3.46 deepening (round 57):** Speculation Rules after bfcache-first (eagerness tiers, side-effect exclusions, activation-gated analytics) · schema migrations as release discipline (exported schemas, auto-vs-manual ladder, no destructive fallback, keep old paths forever) · color picker as composite input (two-way sync, blur validation, valuetext, live contrast check) · concept testing designs (monadic vs sequential, balanced rotation, ≤30-question ceiling, comprehension-first) · animation completion layer (delay sums + fill:both, event bubbling guards, WAAPI commitStyles/cancel pattern) · typography composites engineered (unitless line-height, transitive shorthand transform, stack fallbacks, platform mapping) · language as a fairness subgroup (translate-test asymmetry, tokenizer fertility cost, per-language judge calibration).
+
 ## Index
 
 | Skill | Audience | One-line scope |
