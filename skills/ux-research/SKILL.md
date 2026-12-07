@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.50"
+  version: "3.51"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -31,7 +31,7 @@ Distilled from the Liquid Glass corpus (heuristics, behavioral laws, testing, me
 2. Script warm-up; forbid coaching; probe "what were you expecting?"
 3. 5–8 per segment; severity 0–4 per issue with evidence (screenshot + quote).
 4. Synthesize: problems ranked severity × frequency; fixes with *expected direction*, not certainty.
-5. Re-test fixed flows; compare against 78/68/5.5 baseline.
+5. Re-test fixed flows; compare against 78/68/5.5 baseline — and **prototype fidelity decides what the test can reveal — choose deliberately, not by default:** fidelity has *dimensions* (visual, content, interaction, data — a wireframe with real data is high on one axis, low on others), and the research says **the number/severity of problems found barely changes across fidelity** (Virzi '96, Catani & Biers, Walker et al.) while **the *types* of findings do shift** (low-fi surfaces content/flow issues; high-fi pulls design/technical scrutiny — participants scrutinize fake tables and charts whether you want them to or not, and unfamiliar data sends them hunting for outliers) · **low fidelity to find and explore, high fidelity to measure and sell**: task times need real interaction, sponsor buy-in needs polish — but polish early makes designers reluctant to change (Goel) and participants report the prototype *as if the product were ready* · mixed fidelity is a legitimate strategy (NASA: high where the question lives, low elsewhere) · **medium matters too**: a sketch on a screen gets more comment volume than the same sketch on paper — testing medium is its own variable · practical rule: match fidelity to the *decision*, state the prototype's limits in the report, and never compare task times across different fidelities as if they were the same instrument.
 
 ### Heuristic review
 Two independent passes with the 10 heuristics → severity scores → merge/dedupe → attach evidence → hand off with the severity ladder; P0 reserved for control-loss/data-loss.

@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.50"
+  version: "3.51"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -62,7 +62,7 @@ Budget check → a11y pass (keyboard, SR, zoom 200%) → state-in-URL check → 
 
 - **A01 Broken Access Control** (#1, now includes SSRF): deny-by-default, authorize at the data layer (row-level security), re-verify ownership inside every server action/mutation; allowlist outbound hosts and block private IP ranges.
 - **A02 Misconfiguration** (found in 100% of tested apps): ship headers via middleware — **CSP nonce + `strict-dynamic`** (roll out `report-only` first; move inline handlers to `addEventListener`), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, frame-ancestors. Every third-party tag is configuration someone must govern.
-- **A03 Supply Chain** (fastest-growing category): committed lockfile, pinned deps, `npm audit` + dependency scanner gating merges; CI tokens are production credentials.
+- **A03 Supply Chain** (fastest-growing category): committed lockfile, pinned deps, `npm audit` + dependency scanner gating merges; CI tokens are production credentials. **For CDN-hosted ES modules the chain continues in the browser:** an `integrity` attribute on `<script type="module">` verifies only the *entry* — every static import is fetched separately by the loader with no hash attached (swap a deep utility, entry still validates) — so the **import map's `integrity` table** (keyed by *resolved module URLs*, exact string incl. query/origin) is what actually covers the graph (static, dynamic `import()`, and `modulepreload` alike; Chromium 127/Safari 18/Firefox 138+, older engines silently ignore the key → CI must stay the backstop) · one map per document, inline, **before any module** (a late map is ignored; a CSP-blocked map reports as `Failed to resolve module specifier` — a bundler-looking error that sends people to the wrong file; check the CSP violation first) · **generate the map from built output and fail the pipeline if it's stale** — hashes drift on every byte change, and unlisted URLs fetch with no enforcement at all · pin exact CDN versions (unpinned = your page's behavior is a function of the CDN clock, not your git history) · `modulepreload` needs `crossorigin="anonymous"` or it lands in a different cache partition and downloads twice — and keep preload + map hashes generated from one source or the browser refetches/fails.
 - **A05 Injection** (XSS lives here): parameterized queries only, schema-validate every boundary (Zod/Valibot), context-aware output encoding, **Trusted Types** for DOM sinks, DOMPurify (never regex) for accepted rich text, HttpOnly session cookies.
 - **CSRF** (now under A01): framework token first (`{% csrf_token %}` etc.), **HMAC-signed** double-submit for stateless APIs (plain double-submit proves nothing about *session*), SameSite=Lax as depth not sole control, reject `Sec-Fetch-Site: cross-site` on state-changing endpoints.
 - **A10 Exceptional Conditions** (new): fail closed, generic client message, detail logged server-side — stack traces never reach the user.

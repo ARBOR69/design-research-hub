@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.50"
+  version: "3.51"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -394,7 +394,7 @@ Baymard-style evidence (large-scale e-commerce studies): **pagination** = slow-f
 
 1. **The decision rule:** discovery feeds of homogeneous items (social, news, gallery) → **infinite scroll** (NN/g: engagement over control) · goal-directed find/compare/return (search results, product lists, tables) → **load more** (or pagination for very large/dataset tables where position math matters: "page 32 of 45" = progress + jump-to-#543) · mobile: load more or scroll (pagination links are hard to tap and each = full page load).
 2. **The traps:** **back-button position is the #1 implementation failure — >90% of load-more sites get it wrong** (visit item → back → lost place; fix: restore scroll + list state, don't reload) · infinite scroll must **persist position on return** (resume button or scroll restore) · SEO: real `<a href>` links to pages (`?page=n`), unique URL per page, **don't canonicalize page 1 as the whole set**, never `#fragment` pagination · accessibility: infinite scroll announces nothing to screen readers (position context lost) — live-region count announcements + a keyboard-reachable "load more" control · DOM/memory: cap unbounded lists (windowing) or low-end devices crawl.
-3. **Hygiene for all three:** show total/remaining count when known · loading state per append (no layout shift) · don't auto-load past a user's reading position while they're scrolled up · filters/sort reset position deliberately (and say so).
+3. **Hygiene for all three:** show total/remaining count when known · loading state per append (no layout shift) · don't auto-load past a user's reading position while they're scrolled up · filters/sort reset position deliberately (and say so) · **pull-to-refresh is the fourth member of this family (newest-on-top only):** it earns its place only where content is **chronological, frequently updated, and manually reloadable** — not on forms, maps, settings, or auto-refreshing feeds (and in algorithmic feeds a "refresh" *reorders* rather than prepends — say what changed and keep the reader's place) · **never the only way to refresh**: the gesture is invisible until discovered, impossible for keyboard/switch/screen-reader users, and dragging = WCAG 2.5.7 territory — pair it with a visible Refresh control (or auto-update) as the baseline, with `role="status"` announcements ("Refreshing…" → "Updated, three new items") · **one clear meaning for a downward pull per screen** — list every gesture on the screen (sheet-dismiss, notification shade, nested lists) and check for overlaps before adding it; arm only at `scrollTop 0`, use `overscroll-behavior-y: contain` so the *browser's* full-page pull doesn't race yours on mobile web · threshold + resistance (a short pull must do nothing), preserve scroll position when new rows land, and tell the user what changed — a refresh that silently reorders the list under a reading finger is the classic trust break.
 
 ## Checklists
 
