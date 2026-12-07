@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.47"
+  version: "3.48"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -93,7 +93,7 @@ Context: WebAIM Screen Reader Survey #11 (2026) — **72.2% use VoiceOver on mob
 
 ### App Intents & system surfaces (iOS 26+)
 
-App Intents are Swift-native (`struct X: AppIntent`) — no intent definition file, no SiriKit domains. One registration surfaces actions in **Shortcuts, Spotlight, Control Center, the Action Button, widgets, and Apple Intelligence's on-device reasoning**.
+App Intents are Swift-native (`struct X: AppIntent`) — no intent definition file, no SiriKit domains. One registration surfaces actions in **Shortcuts, Spotlight, Control Center, the Action Button, widgets, and Apple Intelligence's on-device reasoning**. **The surfaces you don't own extend to the car — both platforms ship template UIs you cannot restyle:** **CarPlay** (entitlement required; list/tab templates only, **no keyboard** — input is Siri/voice via SiriKit intents, content short and glanceable; rich answers reduce to a spoken summary, approvals defer to the phone; never build flows whose purpose is *editing* — settings/sign-in only render when parked) · **Android Auto / AAOS** = `androidx.car.app` templates (Media Playback for audio; ConstraintManager exposes per-vehicle item limits): **task flows ≤3 steps** (4 for purchases), each new template *or* content refresh counts as a step — content updates while driving are **throttled**, secondary text truncates to 2 lines on the road, and the car's parked/driving state gates keyboards and long messages · voice intents must map to the **same session actions** as touch (log payload parity) · state comes from one source (`MediaSession`/Media3 — duplicated stores = the classic unresponsive head unit) · art needs 600×600 + 192×192 with placeholder fallback, edge-cached · the test is glanceability: **1–2 s to comprehension, eyes on the road**.
 
 1. **Model three things:** `AppIntent` (the action + parameters) · `AppEntity` (stable typed nouns — note, vehicle; wire Shortcuts steps together, power Spotlight, let Apple Intelligence bind user phrases to typed params via `entities(matching:)`) · `AppEnum` (fixed parameter choices). `AppShortcutsProvider` registers canonical phrases — **up to 10 per app, pre-indexed at install; every phrase must contain `(.applicationName)`** (Siri's disambiguation token). `negativePhrases` prevents false activations; call `updateAppShortcutParameters()` when dynamic options change.
 2. **Spotlight = free discoverability:** conform searchable entities to `IndexedEntity` with `@Property(indexingKey:)` (iOS 26) — the system semantic index matches **by meaning, not just text**; large/changing datasets use `EntityStringQuery` instead. Donate via `CSSearchableItem.associateAppEntity(_:)`; named `CSSearchableIndex` batches (`beginBatch/endBatch`) survive crashes; stale index = invisible content — reindex on schema changes.
