@@ -112,6 +112,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.44 deepening (round 55):** HTTP/3 at the edge (per-stream loss recovery, connection migration, Alt-Svc/UDP-443 fallback reality) + resource-hint budgets · passkeys as the auth default (AASA/assetlinks discipline, opaque user.id, passkey-first UX, SMS-OTP demoted) · accessible rating inputs (radiogroup + roving tabindex, committed-vs-hover state, read-only as a different pattern) · contextual inquiry in the field (four principles, master-apprentice, interpretation sessions, scale-through-cheap-methods) · theme-switch choreography via View Transitions (perceptual color paths, first-frame script) · component runtime perf in the DoD (containment, no forced reflow, INP in a consuming app) · agent-loop stop-nets (step/deadline/budget/progress, structured termination reasons).
 
+**v3.45 deepening (round 56):** cross-tab coordination (storage events vs BroadcastChannel vs Web Locks/SharedWorker, persistence-vs-notify pairing) · Live Activities/ActivityKit (4 KB payloads, token rotation, 8h+4h budgets, compact-Island rules) · copy controls as a live-region case study (promise-driven feedback, focus-within reveal, decoration stripping) · focus groups (6–8 × 3–5, interaction as data, groupthink probes, never prevalence) · programmatic scroll choreography (reduced-motion single source, block:nearest, preventScroll, scrollend) · peer-dependency policy in packaging (single-instance rule, tested ranges, consumer-install matrix) · eval statistics (Wilson/paired/McNemar, MDE power, clustered n, variance honesty).
+
 ## Index
 
 | Skill | Audience | One-line scope |
