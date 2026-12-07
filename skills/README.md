@@ -110,6 +110,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.43 deepening (round 54):** print as a rendering region (URL-after-links, break rules, grayscale test, preview-vs-emulation) · App Clip invocation (code specs, QR discipline, single-task flow, 8-hour notifications) · media player a11y (slider valuetext, 2.5.7 non-drag-only, WebVTT captions, autoplay rules) · one-page research brief (decision-first, behavioral screener, disconfirmable hypothesis) · preference media-query family (reduced-transparency/contrast/forced-colors composition) · WCAG 2.2 sweep in DoD (2.4.11, 3.3.7, 3.3.8 paste rules, 3.2.6) · model/recipe cards (disaggregated results, actionable limitations, single-run honesty).
 
+**v3.44 deepening (round 55):** HTTP/3 at the edge (per-stream loss recovery, connection migration, Alt-Svc/UDP-443 fallback reality) + resource-hint budgets · passkeys as the auth default (AASA/assetlinks discipline, opaque user.id, passkey-first UX, SMS-OTP demoted) · accessible rating inputs (radiogroup + roving tabindex, committed-vs-hover state, read-only as a different pattern) · contextual inquiry in the field (four principles, master-apprentice, interpretation sessions, scale-through-cheap-methods) · theme-switch choreography via View Transitions (perceptual color paths, first-frame script) · component runtime perf in the DoD (containment, no forced reflow, INP in a consuming app) · agent-loop stop-nets (step/deadline/budget/progress, structured termination reasons).
+
 ## Index
 
 | Skill | Audience | One-line scope |
