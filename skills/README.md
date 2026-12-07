@@ -92,6 +92,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.34 deepening (round 45):** DOM clobbering (named access, DOMPurify options, jsdom test gap) · in-app updates (flexible vs immediate, staleness escalation, iOS lookup) · FAB vs sticky bar triage (one-action rule, M3 Expressive toolbars, mixed evidence) · open-text coding loop (kappa bands, self-coding check, reflexive-TA split) · motion perception floors (scale-with-distance, exits 70–85%, interruptible) · CSS Modules as fourth styling lane (Next rec, library case) · fine-tune data curation (dedup-then-filter, contamination taxonomy, golden set).
 
+**v3.35 deepening (round 46):** CHIPS vs Storage Access API for iframe state (Baseline Dec 2025, 30-day grants, SSO non-goal) · Play 12-tester×14-day gate (engagement rejection, timer rules, ~3-week plan) · surface ladder (inline→popover→dialog→sheet→drawer→page with dismissal policy) · WCAG-EM 2.0 (five steps, 10% random check, no whole-product claim) · device-tier lite motion (static signals + frame check, before-paint tier) · browserslist Baseline queries (pinned minimums, no auto-polyfill, db updates) · LoRA recipe (r=16/α=2r/all-linear/2e-4, rank saturation, completion-only).
+
 ## Index
 
 | Skill | Audience | One-line scope |

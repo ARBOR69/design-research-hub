@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.34"
+  version: "3.35"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -29,7 +29,7 @@ Distilled from the Liquid Glass Design Guide (fundamentals + components + conten
 ### Designing a new screen
 1. One-sentence job + success metric.
 2. State matrix *before* visuals (empty/loading/populated/error/offline/permission-denied).
-3. Hierarchy with real content (no lorem) at mobile width, thumb-zone placement.
+3. Hierarchy with real content (no lorem) at mobile width, thumb-zone placement — **and pick the surface before the visuals: inline/edit-in-place if the task lives where the user already is (lowest friction, keeps scroll) → popover if anchored to a trigger and short → dialog if a required decision blocks continuation (modal = background inert; non-modal when they must reference the page behind) → bottom sheet on phones when context still matters and thumb reach decides (detents, handle = not a sufficient sole exit) → side sheet at tablet+ when the parent list must stay visible → full page when it's a new context, needs route history/drafts/keyboard-heavy input, or >~30 s of work** · desktop centered modal becomes a bottom sheet on phones (and a centered box on mobile pushes X/CTA below the fold — keep both visible without scrolling) · dialogs >20–25% of the viewport are usually a page in disguise; size to content, not a system default · every overlay: focus in → trap (modal) → Escape → return to trigger, and one dismissal policy for gesture/back/close with draft handling (preserve / confirm-discard / explicit save) written down before build.
 4. Tokens only — no one-off values; semantic layer only.
 5. Annotate behavior: animation, optimism, irreversibility.
 6. Checklist → 5-user test on the top task.
