@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.38"
+  version: "3.39"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -36,6 +36,10 @@ Distilled from the Liquid Glass Design Guide (597 parts, ~3,899 sources) + 2026 
 4. Behavior via feature detection (`@supports`, capability over UA).
 5. Vitals pass on a throttled mobile profile, then RUM p75 after deploy (expect 4–8 weeks for CrUX to roll over).
 6. Only then polish motion (see motion-graphics skill).
+
+### HTTP caching (per-class policy, not one TTL)
+
+**Cache by content class, never globally** — every response class gets a written policy: audience, cacheability, browser TTL, shared TTL, validator, cache key, stale policy, purge owner · **the vocabulary:** `no-store` (tokens, checkout — never stored anywhere) · `private` (personalized; keeps it out of CDNs but still on disk — wrong default for bearer tokens) · `no-cache` = *store but always revalidate* (HTML + strong ETag) · `max-age` browser freshness · **`s-maxage` = CDN-only override of `max-age`** (browsers ignore it — the standard way to give edge 24 h while browsers get 60 s) · `immutable` (RFC 8246: skip revalidation while fresh, even on reload — **only on content-hashed URLs**; CDNs ignore it, Chromium never implemented it but doesn't revalidate subresources on normal reload anyway) · `stale-while-revalidate=N` (serve stale at 0 ms, refresh in background — hide the latency; per-class windows: harmless for articles, **never for prices/stock/permissions**) · `stale-if-error=N` (origin down = old content beats an error) · `must-revalidate` (financial data: once stale, block) · **the two-policy pair that makes it work: hashed JS/CSS/fonts → `public, max-age=31536000, immutable` (invalidation = new URL); HTML → `no-cache` + ETag or `s-maxage=60, swr=300`** — upload new assets *before* the HTML that references them, keep the previous release ≥ one cache lifetime, then delete (rollback must still find its files) · **versioned URLs are the only invalidation that reaches every cache** (changing Cache-Control purges nothing already stored; CDN purges never reach browsers/proxies/SW) · validators: strong ETag = byte identity (breaks across gzip/brotli — `Vary: Accept-Encoding` or the CDN serves corrupted text), weak `W/` = semantic; ETag-first, `If-Modified-Since` fallback; per-node counters make tags bounce 304↔200 across a fleet · `Vary` sparingly (on `Cookie` = no shared cache at all; `Vary: *` = unreusable) · provider precedence: `CDN-Cache-Control`/Surrogate-Control (RFC 9213) → `s-maxage` → `max-age`, and CDNs *clamp* with min/default/max TTLs (CloudFront: 24 h default when no header) · inspect with `curl -I` + DevTools (`Age`, `ETag`, status, cache status) across anonymous/authed/localized variants.
 
 ### Diagnosing a vitals failure
 Search Console (which URL group) → PageSpeed Insights field section (why, read real-user data first) → DevTools Performance trace of the actual interaction/element → fix mechanism → deploy → watch the 28-day window. Never trust a green Lighthouse alone: green-lab/poor-field usually means heavy interactions or post-load shifts.

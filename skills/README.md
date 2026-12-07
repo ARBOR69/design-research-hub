@@ -100,6 +100,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.38 deepening (round 49):** URL/search-param state (replace vs push litmus test, query-key composition, nuqs, Suspense edge) · Swift 6 strict concurrency migration (targeted→complete, fix order, Mutex over @unchecked, module-by-module) · file upload state machine (wrap native input, determinate progress, partial-batch recovery, milestone-only live regions) · participant counts (power analysis, within vs between, n=20–30 sweet spot, SUS critical differences) · interruptibility spectrum (spring retarget vs transition vs keyframe restart, presentation-value rule, spam-the-trigger test) · EAA live enforcement (microenterprise carve-out, OJ citation timing, national penalties, Carrefour €500/day) · preference stage (DPO β=0.1 for taste, GRPO+RLVR for verifiable rewards, safety-suite reruns).
 
+**v3.39 deepening (round 50):** HTTP caching policy table (s-maxage/immutable/SWR per class, ETag validators, provider precedence, versioned-URL invalidation) · splash discipline (iOS static launch screen, Android 12 system splash, zero artificial delay, double-splash removal) · skeleton vs spinner evidence (duration bands, Viget n=136 counter-result, reduced-motion, aria-busy) · testing with disabled participants (functional criteria not diagnoses, 90+30 logistics, protocol adaptation, nothing-about-us) · variable-refresh motion (frame budgets at 30/60/120, CAFrameRateRange tiers, targetTimestamp pacing) · RTL component contract (logical properties, --dir multiplier, directional icon API, CI lints) · production feedback loop (trace_id plumbing, implicit 20–60% coverage, calibration, sycophancy lesson).
+
 ## Index
 
 | Skill | Audience | One-line scope |

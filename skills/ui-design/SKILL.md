@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.38"
+  version: "3.39"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -28,7 +28,7 @@ Distilled from the Liquid Glass Design Guide (fundamentals + components + conten
 
 ### Designing a new screen
 1. One-sentence job + success metric.
-2. State matrix *before* visuals (empty/loading/populated/error/offline/permission-denied).
+2. State matrix *before* visuals (empty/loading/populated/error/offline/permission-denied) — **and pick the loading pattern by duration, because the evidence is humbler than the folklore:** **<~400 ms show nothing** (a 200 ms flash of skeleton/spinner feels jankier, not faster — the 300 ms delayed-indicator trick: if data lands first, the user saw instant) · **~1–10 s: skeleton for *familiar, content-shaped* layouts** (feeds/cards/profiles — it reserves space so content doesn't jump, the strongest non-psychological argument) **or spinner for actions/unfamiliar screens** · **>10 s: determinate progress + what's happening + cancel** (indeterminate past 10 s reads as "hung") · honest data: Viget n=136 found skeletons **lost** to spinners on perceived wait (2.82 s vs 2.41 s) and first-visit task time — skeletons create a structural expectation that lengthens the wait when unmet; ECCE 2018 found the reverse for perceived speed while spinners still won first-visit task performance — so **test perceived time directly** (ask after the load), don't assume · skeleton must **match the real layout** (generic gray boxes = false expectation), shimmer slow (~1.5–2 s cycle) left-to-right, wave > pulse, **`prefers-reduced-motion` → static gray** (an infinite shimmer is exactly what that setting exists for), `aria-busy="true"` on the region + announce completion (skeletons are visual-only — SRs see nothing).
 3. Hierarchy with real content (no lorem) at mobile width, thumb-zone placement — **and pick the surface before the visuals: inline/edit-in-place if the task lives where the user already is (lowest friction, keeps scroll) → popover if anchored to a trigger and short → dialog if a required decision blocks continuation (modal = background inert; non-modal when they must reference the page behind) → bottom sheet on phones when context still matters and thumb reach decides (detents, handle = not a sufficient sole exit) → side sheet at tablet+ when the parent list must stay visible → full page when it's a new context, needs route history/drafts/keyboard-heavy input, or >~30 s of work** · desktop centered modal becomes a bottom sheet on phones (and a centered box on mobile pushes X/CTA below the fold — keep both visible without scrolling) · dialogs >20–25% of the viewport are usually a page in disguise; size to content, not a system default · every overlay: focus in → trap (modal) → Escape → return to trigger, and one dismissal policy for gesture/back/close with draft handling (preserve / confirm-discard / explicit save) written down before build.
 4. Tokens only — no one-off values; semantic layer only.
 5. Annotate behavior: animation, optimism, irreversibility.

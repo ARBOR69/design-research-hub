@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.38"
+  version: "3.39"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -190,7 +190,7 @@ The preference exists for vestibular disorders/migraine/sensitivity — large **
 
 ### Animation performance (16.7 ms, the compositor, and will-change discipline)
 
-Frame budget = **16.67 ms @60 fps** (keep main-thread work under ~10 ms for headroom). Pipeline: style → **layout → paint** → **composite**. Only composite runs off the main thread — that's where jank dies or lives.
+Frame budget = **16.67 ms @60 fps / 8.33 ms @120 Hz** (keep main-thread work under ~10 ms for headroom) — and on variable-refresh panels (ProMotion, LTPO 1–120 Hz) **the budget moves with the display**: a 200 ms transition is 24 frames @120 Hz but 6 @30 Hz (same ms, different smoothness — durations feel over-long at high refresh, abrupt/truncated at low) · express durations **in ms *and* frames at 30/60/120**, round to whole frames · **don't pin LTPO to 120** — Apple's `CAFrameRateRange` tiers: high-impact (sheet presentation, fullscreen expands) → `80–120 preferred 120`, *use sparingly*; toggles/spinners/blur → default range (no visible gain from higher); slow small (clock, progress) → 8–48 Hz to save power · steady low beats unstable high (fluctuating 90–120 reads worse than locked 60), and thermal/low-power mode silently caps rates — **drive custom loops from `CADisplayLink.targetTimestamp`, not `timestamp`** (progress-vs-time must stay a straight line across a rate change or you get a perceptible hiccup) · iOS needs `CADisableMinimumFrameDurationOnPhone` for preferred rates above the default · tokenize durations per refresh tier (Huawei: high/med/low motion levels adjust duration, easing, amplitude — e.g. overshoot 8 px @120 → 2 px @30) and keep the reduced-motion fallback in every tier. Pipeline: style → **layout → paint** → **composite**. Only composite runs off the main thread — that's where jank dies or lives.
 
 1. **Property cost table:** **composite-only (animate these):** `transform`, `opacity`, `filter` (mostly), `backdrop-filter` · **paint-only (medium):** color, background-color, box-shadow, border-radius · **layout-triggering (worst — recompute geometry + cascade):** width/height, top/left, margin/padding, font-size, border-width. `translateX` skips layout+paint entirely; `left: 100px` does all three every frame. Test: record a Performance trace — **purple Layout blocks every frame = wrong property**.
 2. **will-change = last-mile hint, not a stylesheet habit:** promotion prevents the one-frame stutter on first frame (modal opens, menu reveals, load-time animations) — but **each promoted layer = GPU memory** (50 cards @400×300@2× ≈ 90 MB of textures; mobile shares 512 MB–2 GB CPU/GPU) → eviction → re-raster → jank *during unrelated interactions* (the classic "removed will-change and it got faster" story; also remove `translateZ(0)` hacks) · **apply via JS right before the interaction, remove on end** (`will-change: auto` ≠ removing a CSS-rule will-change — override explicitly) · never on list rows/large backgrounds/full-screen surfaces · implicit promotion means neighbors may promote too.
