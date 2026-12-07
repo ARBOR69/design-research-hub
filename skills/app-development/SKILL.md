@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.67"
+  version: "3.68"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -103,7 +103,7 @@ App Intents are Swift-native (`struct X: AppIntent`) — no intent definition fi
 
 ### Flutter performance pass (2026)
 
-Budget: **16.6 ms/frame @60fps (8.3 ms @120Hz)** split across two parallel threads — UI (build) and raster (paint); red bars in the performance overlay = dropped frames. **Profile mode only** (`flutter run --profile`) — debug builds are 3–5× slower and lie. Impeller (default since 3.27) pre-compiles shaders: if a frame drops today, it's your logic, not shader warm-up — SkSL `--cache-sksl` workarounds are dead.
+Budget: **16.6 ms/frame @60fps (8.3 ms @120Hz)** split across two parallel threads — UI (build) and raster (paint); red bars in the performance overlay = dropped frames. **Profile mode only** (`flutter run --profile`) — debug builds are 3–5× slower and lie. Impeller (default since 3.27) pre-compiles shaders: if a frame drops today, it's your logic, not shader warm-up — SkSL `--cache-sksl` workarounds are dead. **And mind the dev loop itself — hot reload is a *replay*, not a rerun:** `r` reloads the widget tree by re-running `build` with **state preserved** (form fields, scroll position, animation values survive — that's the magic *and* the lie) · what it does **not** re-execute: `main()` after first run, static/global initialization, plugin native init, `initState` of already-live widgets, and platform channel setup — so a change *there* needs a **full restart** (`R`), and the classic symptom is "reload says success but nothing changed" (your change lives in code the replay never touches) · state preservation bites both ways: a **stale global** (hot-reloaded logic reading an old static = behavior that only reproduces until restart) and **accumulated state** (restart to reproduce a bug — "works after restart" = the reload was lying about your init path) · the discipline: **restart when the repro involves init, plugins, or one-off state; reload for UI/logic iteration** — and for *performance* work the intro's rule supersedes both: **profile mode only** (debug is3–5× slower and the overlay in debug lies; the numbers you're judging don't exist there) · team note: hot reload works over the wire in CI preview builds too — but the state-preservation semantics are identical, so the same "did you restart?" question applies when a reviewer sees a ghost of your change.
 
 1. **Rebuilds (the #1 cost):** `const` constructors everywhere (skips rebuild — a codebase-wide audit cut rebuilds ~35%) · `setState` localized to the smallest changing widget (high-up calls rebuild the whole subtree) · scope changing parts into their own StatefulWidget · `RepaintBoundary` around animated subtrees.
 2. **Lists & images:** `ListView.builder` (virtualized) never plain `ListView` · `itemExtent` for fixed-height items (skips O(n) measurement — 2–3 ms/frame saved) · **decode at display size**: `cacheWidth/cacheHeight`/`ResizeImage` (4K image shown at 384×216: 330 KB vs ~48 MB decoded raw) · `cached_network_image` · fixed dimensions so layout doesn't wait.
