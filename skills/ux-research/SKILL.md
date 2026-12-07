@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.32"
+  version: "3.33"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -175,6 +175,7 @@ A number without comparison says nothing — "72% success" only means something 
 2. **SEQ (Single Ease Question):** one item, **1 (Very Difficult) → 7 (Very Easy)**, endpoints labeled only, polarity never reversed (breaks benchmark comparison) · **administer immediately after each task** (succeeded or failed — no rationalization window; help requested = failure, move on) · interpretation bands: **6.5+ top-decile · 5.6–6.4 above average · 5.3–5.5 population average · 4.5–5.2 investigate · <4.5 bottom-decile/emergency** (note: real average sits *above* the scale midpoint 4 — 7-point scales cluster positive; midpoint 4 ≈ 25th percentile) · n≥10–12 per task (8 directional, 30+ for benchmarking) · report mean + 95% CI + % below 5; rank tasks by mean SEQ for friction hotspots; pair with completion for triangulation; add "What made it feel that way?" for the *why*.
 3. **Time on task:** timing = after task-reading through completion · **separate successes from failures** (an 8-minute give-up is unsuccessful, not slow) · times are skewed (2–10× spread) → **transform before means/CIs** · only compare across identically-configured tests (think-aloud slows everything) · best against a competitive task or external bar.
 4. **Study-level pairing:** SUS (or UX-Lite for usefulness+ease in fewer items) at session end — **SUS is not a percentage**, ×2.5 scoring · grade table: 80≈A−/88th pct, 68=C/50th, 55=D/20th · choose by job: draft/prototype → qualitative n=5 + SEQ per task (no percentages) · A/B two versions → completion+time+SUS with adequate n per arm (unmoderated 40/arm style) · benchmark over time → same tasks, same protocol, same populations, or the trend is noise.
+5. **Competitive benchmarking (same discipline, across products):** **2–4 competitors max** (more = expensive + overwhelming; pick by similar functionality / best UX / what customers actually compare you against — they don't need to be direct rivals, diverse designs generate more ideas) · each participant does the **same tasks on 2–3 sites, order rotated** (learnability bias; >3 sites per participant = monotony) · **freeze everything else**: same tasks, metrics, scoring rules, recruitment profile — differences then reflect products, not setup · expert variant (competitive review) can run **without users, ~2 days**, broad or narrow scope · metrics can crown a winner (success/time/SUS) but the value is in **what worked where**: strengths, unique solutions, content/feature gaps, trends across the category · runs early — **competitors' sites are your second-best prototypes** (fully implemented, heavily polished solutions to almost the same problem); paper prototypes work for your own variants before build · end each session with an **open comparison** ("which was clearer and why") — people articulate better with multiple examples in front of them.
 
 ### Eye tracking (what it measures — and its hard limit)
 

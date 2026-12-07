@@ -88,6 +88,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.32 deepening (round 43):** Next 16 proxy gate (rename gotchas, matcher semantics, CVE-2025-29927 lesson) · deep-link AASA components + physical-device verification · pagination vs infinite vs load more (back-button 90% failure, task-shape rule) · survey wording hardening (construct-specific reliability, midpoint vs don't-know, contrast effects) · cursor/magnetic guardrails (capability queries, spring return, focus stability) · npm exports map (sideEffects allowlist, dual-package hazard, publint/attw gates) · speculative decoding (acceptance-rate break-even, prefill-share trap, batch behavior).
 
+**v3.33 deepening (round 44):** hydration mismatch discipline (one rule, seven causes, extension/CDN/iOS traps) · OEM battery killers (Autostart intents, PowerGenie, non-blocking nudge, kill telemetry) · swipe-action discoverability (never the only door, full-swipe rules, undo over alerts) · competitive benchmarking (2–4 rivals, rotated order, frozen protocol) · VT router integration (flushSync, fetch-first, domCommitted vs outcome) · type-surface contract (API Extractor reports, semver-for-types) · context rot (U-curve middle, distractor interference, RULER/NoLiMa gaps).
+
 ## Index
 
 | Skill | Audience | One-line scope |

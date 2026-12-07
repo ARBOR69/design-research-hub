@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.32"
+  version: "3.33"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -60,6 +60,7 @@ Context is assembled **per node**, never one global prompt. Six layers: (1) syst
 - **Memory:** compaction summarizes but *omits* detail — keep logs/files for anything required later; structured note-writing (agent writes durable facts, re-reads on demand); sub-agents give deep work a clean window and return distilled results while the coordinator holds the plan.
 - **Retrieval:** hybrid — deterministic/keyword where structure exists, semantic only where it doesn't; re-rankers enforce the budget by *choosing*, not appending. Ship prompt/retrieval changes behind an **eval gate** like any API change (missing-doc, conflicting-policy, prompt-injection, overlong-history cases).
 - **Logging per model call:** run id + node, instruction version, retrieval source IDs, token counts by section, validation failures, approval events — without leaking secrets.
+- **Context rot (why bigger windows get dumber):** quality degrades as input grows **well before the window fills** — Chroma 2025 (18 models, 194k calls): steady decline with length alone, plus **distractor interference** (semantically-close-but-wrong text hurts most; *shuffled* haystacks beat logically structured ones across all 18) · **lost-in-the-middle** (Liu et al., TACL 2024): U-shaped attention — 20-doc QA, answer at position 5–15 = **>30% drop** vs position 1/20 (middle accuracy ~45–55%, edges ~72%; GPT-3.5 middle 52.9% *below closed-book 56.1%*) · claimed vs effective length: RULER — all 17 models claim ≥32K, **only half perform at 32K**; NoLiMa (lexical-match-free needles): 11 of 13 models claiming 128K fall **below 50%** of short-context baseline at 32K → **never trust a needle-in-a-haystack score as proof for your length** · fix: measure full-vs-hand-trimmed input on *your* task (the gap = your rot), **instructions + key facts at start or end**, strip near-miss distractors *before* the call, split multi-part questions into per-part calls then combine in code, rerank so strongest evidence never lands center — **send less text, chosen better** (the durable fix both failure modes share).
 
 ### Agent evals (the loop that replaces prompt-tweaking)
 

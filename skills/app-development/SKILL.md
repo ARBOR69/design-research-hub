@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.32"
+  version: "3.33"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -170,6 +170,7 @@ Custom schemes (`myapp://`) are **dead for anything a user might click** (email/
 2. **Expedited = quota, not a fast lane:** `setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)` for "within minutes" work (broadcast/exact-alarm/high-priority FCM responses) — runs immediately *if* quota allows; quota derives from **standby bucket + process importance** in a rolling window; exhausted → falls back (RUN_AS_NON…) or drops (DROP…) · only mark expedited when UX genuinely degrades otherwise (overrides system efficiencies = battery cost).
 3. **Foreground service rules (target 34+/35):** every FGS needs `foregroundServiceType` · **dataSync total = 6 h/24 h across all your dataSync services** (timer resets on foreground; at limit → `onTimeout()` seconds to `stopSelf()` or fatal `RemoteServiceException`, further starts blocked) · `mediaProcessing` has its own 6 h budget · BOOT_COMPLETED can't launch dataSync/camera/mediaPlayback/mic/etc. · long uploads >10 min → worker `setForeground(ForegroundInfo(type=dataSync))` (counts against the 6 h budget; throws under restrictions) · `shortService` (<3 min) = escape hatch for "finish this one upload after backgrounding" · audit every `startForegroundService` call against a user action that justifies it — the fix is rarely try/catch-retry.
 4. **Design & verify:** everything must survive **cancel-and-retry** (system will cancel freely) · `adb shell dumpsys activity services <pkg>` during migration — `fgRequired`/`fgServiceType` mismatches = crashes · iOS equivalent: BGTaskScheduler (BGAppRefreshTask/BGProcessingTask — no exact timing guarantee) + background URLSession for transfers; same principle: system owns the schedule, your job is idempotent resumable work.
+5. **OEM battery killers (the layer stock Android doesn't document):** Xiaomi/MIUI, Huawei/EMUI+PowerGenie, Oppo, Vivo, OnePlus ship **non-standard power managers with their own whitelists and "Autostart" permissions** — `isIgnoringBatteryOptimizations()` can be `true` (exempt from Doze) while MIUI still kills you; **no unified API exists** · pattern: read `Build.MANUFACTURER` → open the known OEM settings intent (community catalog: dontkillmyapp.com) → fall back to generic battery settings → **every launch try/catch best-effort** (activity names change per ROM) · UX rule: **never hard-block on the exemption** — non-blocking nudge dialog ("allow background run"), user dismisses and continues; tracking starts either way · Huawei's PowerGenie kills non-whitelisted apps with no user config (ADB uninstall only) · **FGS is necessary, not sufficient** — add kill detection (heartbeat failures, restart-after-kill events, model/OS per event: "MIUI 14 = 60% of kills at 20% of fleet"), offline queue, START_STICKY restart tolerance · **emulators don't simulate battery optimizations — test on physical devices per OEM.**
 
 ### Crash & stability monitoring (release health is the gate)
 
