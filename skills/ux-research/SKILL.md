@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.65"
+  version: "3.66"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -37,7 +37,7 @@ Distilled from the Liquid Glass corpus (heuristics, behavioral laws, testing, me
 Two independent passes with the 10 heuristics → severity scores → merge/dedupe → attach evidence → hand off with the severity ladder; P0 reserved for control-loss/data-loss.
 
 ### Unmoderated / at-scale
-Task-based prototype tests (Maze/Lyssna-style) for click paths, misclicks, completion, time-on-task — AI summarizes, a human watches the sessions that matter. Never let AI stand in for behavioral observation on the critical flows.
+Task-based prototype tests (Maze/Lyssna-style) for click paths, misclicks, completion, time-on-task — AI summarizes, a human watches the sessions that matter. Never let AI stand in for behavioral observation on the critical flows. **Speeding is the platform's #1 data-quality threat — detect it before you read the metrics:** a participant who blazes through (completion far below the pilot's expected time, identical path with zero exploration, straight-lining matrices, "0:03" task times) isn't fast, they're **ineligible for your time-on-task and misclick data** — the click-path may still show a real signal, but any metric that depends on *attention* is contaminated · detection stack: **floor-time flags** (set per task from the pilot — not a global rule), **attention checks as data hygiene** (the method-side framing already in this skill: passing ≠ engaged if they're *everywhere* — one well-placed, discard-on-fail), pattern flags (identical grid rows, zero hesitation before complex targets, terminal-velocity scrolling), and the AI-moderation tool's own speed score (use it as a *flag*, not a verdict — verify by watching the session, per the standing rule) · the decision ladder: **flag → review the session → discard the participant *or* the individual task** (don't nuke a whole session because one task was clicked through; don't keep a task because the person was careful everywhere else) · the prevention side: realistic task framing ("you have two minutes to find…"), pacing cues in the flow (a forced-read step where comprehension matters), and incentive structures that don't pay per-completion (per-finish bonuses *manufacture* speeding) · report it: discard counts and reasons in the methods section (a12% discard is a finding about your screener and your tasks — hiding it inflates every downstream number).
 
 ### Experiment
 Hypothesis (falsifiable) → primary metric + guardrails → power analysis → randomize → run to plan (no peeking) → dot-and-whisker readout → ship / iterate / kill with a written decision either way.
