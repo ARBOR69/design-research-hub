@@ -108,6 +108,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.42 deepening (round 53):** WebRTC as the third transport (signaling, TURN fallback, SFU past 4, degradation ladder) · permission-free media pickers (Android Photo Picker, PHPicker, addOnly/limited tiers) · full-page error surfaces (404/500 four-parts, reference IDs, route preservation) · rapid evaluative methods (guerrilla validity limits, 5-second tests, 48-hour iteration discipline) · touch feedback & ripple (first-frame origin, state-before-ornament, channel stacking) · ICU messages as content tokens (CLDR plurals, no concatenation, pseudo-localization) · synthetic-content disclosure (AI Act Art. 50, C2PA/SynthID limits, state-machine labeling).
 
+**v3.43 deepening (round 54):** print as a rendering region (URL-after-links, break rules, grayscale test, preview-vs-emulation) · App Clip invocation (code specs, QR discipline, single-task flow, 8-hour notifications) · media player a11y (slider valuetext, 2.5.7 non-drag-only, WebVTT captions, autoplay rules) · one-page research brief (decision-first, behavioral screener, disconfirmable hypothesis) · preference media-query family (reduced-transparency/contrast/forced-colors composition) · WCAG 2.2 sweep in DoD (2.4.11, 3.3.7, 3.3.8 paste rules, 3.2.6) · model/recipe cards (disaggregated results, actionable limitations, single-run honesty).
+
 ## Index
 
 | Skill | Audience | One-line scope |
