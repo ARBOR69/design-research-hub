@@ -94,6 +94,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.35 deepening (round 46):** CHIPS vs Storage Access API for iframe state (Baseline Dec 2025, 30-day grants, SSO non-goal) · Play 12-tester×14-day gate (engagement rejection, timer rules, ~3-week plan) · surface ladder (inline→popover→dialog→sheet→drawer→page with dismissal policy) · WCAG-EM 2.0 (five steps, 10% random check, no whole-product claim) · device-tier lite motion (static signals + frame check, before-paint tier) · browserslist Baseline queries (pinned minimums, no auto-polyfill, db updates) · LoRA recipe (r=16/α=2r/all-linear/2e-4, rank saturation, completion-only).
 
+**v3.36 deepening (round 47):** list windowing (overscan, variable heights, aria-rowindex, overflow-anchor, when not to) · app localization (string catalogs, CLDR plurals, pseudolocales, RTL mirroring) · input masks (earned separators, caret mapping, raw value, no US masks internationally) · MaxDiff vs conjoint (best-worst scaling, part-worths, MaxDiff→conjoint sequencing) · animation-composition (replace/add/accumulate on shared properties) · npm trusted publishing (OIDC, stage-only, 48-h expiry, install-time gates) · PII redaction in logs/LLM paths (tiered detection, typed placeholders, vault, canary).
+
 ## Index
 
 | Skill | Audience | One-line scope |
