@@ -104,6 +104,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.40 deepening (round 51):** metadata contract (root-layout defaults, canonical/OG/Twitter from one source, JSON-LD escaping, post-deploy drift check) · foldable window logic (hinge keep-out, tabletop 56 dp targets, SavedStateHandle survival, letterbox discoverability) · command palette as combobox (fuzzy ranking, focus restore, one shortcut source of truth, ? overlay) · pre-build validation ladder (fake door thresholds → concierge → Wizard of Oz disclosure rules) · animation recording QA (frame snapshots + animations.json verdicts, contact sheets, thresholds) · Storybook interaction tests (play functions in real CSS, coverage-drop tell, behavior vs appearance stories) · catastrophic forgetting (LoRA + 10–30% self-replay, checkpoint-and-ship, >5% general-drop gate).
 
+**v3.41 deepening (round 52):** third-party tag triage (network-list inventory, scoring rubric → kill/defer/server-side, consent-mode perf profiles, sunset dates) · iPad window logic (size-class branching over idiom, 1/3-split compact trap, Stage Manager, split-view collapse) · date/time input layers (native-first, calendar-less known dates, timezone-string discipline, ARIA grid) · cross-market studies (TRAPD, response-style skew, measurement invariance before mean comparison) · visibility-aware animation (root-class pausing, contentvisibilityautostatechange, hidden ≠ gone) · component props API design (booleans for policy, enums for variants, compound patterns, rule of three) · GUI-agent grounding (tree vs pixel vs hybrid, observe-ground-act-verify, visual prompt injection).
+
 ## Index
 
 | Skill | Audience | One-line scope |
