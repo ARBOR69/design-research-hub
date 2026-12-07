@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.33"
+  version: "3.34"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -60,6 +60,7 @@ Flag → canary → watch crash-free sessions (≥99.5%) + the north-star event 
 - Screenshots show the flow, not the device; privacy labels accurate; Accessibility Nutrition Labels only claim what *all common tasks* support.
 - Physical-device pass with Larger Text 200% + Reduce Motion + Reduce Transparency ON; tablet/foldable emulator pass (Android 16 ignores orientation locks ≥600 dp).
 - Verify per beta — shipped docs have contradicted behavior.
+- **In-app updates (Play Core):** **flexible = ~95% of releases** (background download, snackbar restart prompt, `RESULT_CANCELED` = keep going) · **immediate only for security/data-integrity** (full-screen blocking, refusal may `finish()` — one-star-review territory if abused for features) · server picks per release via `inAppUpdatePriority` **0–5** (set at rollout, immutable after) · **escalation clock = `clientVersionStalenessDays`** (days behind → flexible at a few, immediate at more) · check **once per cold start** (`onResume` only for `DOWNLOADED` pickup — downloaded bytes otherwise sit in storage forever); never re-prompt same session · resume `DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS` after process death · testing needs the **internal testing track** (debug builds never see updates; upload v2, open from track *without* installing, launch installed v1) · **iOS has no Play equivalent**: iTunes Lookup version check + in-app `SKStoreProductViewController` sheet (lookup lags hours post-release; Apple never reports whether they updated) — force-update gates need `stalenessDays`-style grace logic of your own.
 
 ### Screen-reader accessibility pass (VoiceOver + TalkBack)
 

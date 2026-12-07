@@ -90,6 +90,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.33 deepening (round 44):** hydration mismatch discipline (one rule, seven causes, extension/CDN/iOS traps) · OEM battery killers (Autostart intents, PowerGenie, non-blocking nudge, kill telemetry) · swipe-action discoverability (never the only door, full-swipe rules, undo over alerts) · competitive benchmarking (2–4 rivals, rotated order, frozen protocol) · VT router integration (flushSync, fetch-first, domCommitted vs outcome) · type-surface contract (API Extractor reports, semver-for-types) · context rot (U-curve middle, distractor interference, RULER/NoLiMa gaps).
 
+**v3.34 deepening (round 45):** DOM clobbering (named access, DOMPurify options, jsdom test gap) · in-app updates (flexible vs immediate, staleness escalation, iOS lookup) · FAB vs sticky bar triage (one-action rule, M3 Expressive toolbars, mixed evidence) · open-text coding loop (kappa bands, self-coding check, reflexive-TA split) · motion perception floors (scale-with-distance, exits 70–85%, interruptible) · CSS Modules as fourth styling lane (Next rec, library case) · fine-tune data curation (dedup-then-filter, contamination taxonomy, golden set).
+
 ## Index
 
 | Skill | Audience | One-line scope |
