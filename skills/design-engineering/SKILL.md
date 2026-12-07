@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.30"
+  version: "3.31"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -381,6 +381,13 @@ A codemod transforms **structure, not text**: parse to AST → find matching nod
 
 1. **The fourteen types (8 scalar + 6 composite):** scalar — **color** (structured `{colorSpace, components[], hex?, alpha?}` — srgb/display-p3/oklch), **dimension** (`{value, unit}` — px/rem only), **duration** (ms/s), fontFamily, fontWeight (1–1000/keyword), cubicBezier ([4 numbers]), number, string · composite (sub-values may be aliases) — **shadow, gradient, typography** (all five fields required), **border, transition, strokeStyle** · aliases: `"{group.token}"` for whole tokens, JSON Pointer `{"$ref": "#/..."}` for sub-values · **CSS output reality**: `--color-blue-600`-style names from dotted groups; names can't contain `{ } .` or start with `$` (from the naming section).
 2. **Tool support (the honest table):** **Terrazzo 2.10 = only tool with "full support incl. resolvers"** (CSS plugin emits per-resolver-permutation vars; Tailwind plugin emits v4 `@theme`) · **Style Dictionary 5.7**: color/dimension/duration in, **gradient + resolver still open, no Tailwind format yet** · **Tokens Studio 2.13** writes `$value/$type` files but has its own unresolved 2025.10 gap list; themes live in proprietary `$themes.json` · Figma: **DTCG import per mode, not export** · Penpot claims native · practical rule: **test the types you rely on** (aliases + composites are where implementations diverge) — this is the "stable-but-evolving" caveat from the token-pipeline section, now with specifics.
+
+### @property (typed custom properties — the token layer's missing type system)
+
+Unregistered custom properties are **unparsed strings**: no validation, no defaults, and animations **swap discretely** (no numeric midpoint to tween). `@property` registers them stylesheet-side (same effect as `CSS.registerProperty()`), typically in the global token file with values assigned in `:root`.
+
+1. **The contract:** three descriptors — **`syntax`** (`"<color>"`, `"<length>"`, unions `<color>|<length>`, multipliers `+`/`#`, custom idents, or `"*"`), **`inherits`** (boolean, required), **`initial-value`** (required unless `syntax: "*"` — and must be **computationally independent**: `20px` ✓, `3em` ✗) · missing syntax/inherits/required initial-value → **whole rule invalid, silently ignored** · registration is global regardless of where the rule sits; **it does not affect the cascade** — parse succeeds normally, but a value violating the syntax becomes **invalid at computed-value time → resets to the registered initial** (the fallback you actually want) · **conflicts: last `@property` in stylesheet order wins silently; any JS `registerProperty()` beats any `@property` regardless of order** — a component library and host app can register the same name with incompatible syntaxes and load order decides.
+2. **What it buys design systems:** **typed interpolation** (registered `--hue: 0deg → 360deg` tweens; unregistered = discrete jump — GPU-friendly, parsed once, no per-frame string parsing) · component-count mismatch on multi-value syntaxes (`<color>#` 2 vs 3 stops) falls back to discrete mid-transition · **`syntax: "*"` gets fallbacks/validation but NOT the animation benefit** — the usual reason people register in the first place · pattern: `@property` declarations in the shared token stylesheet, values in `:root`/themes — pairs with the DTCG pipeline (types validated at build in tokens, at computed-value time in CSS).
 
 ## Checklists
 

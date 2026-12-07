@@ -84,6 +84,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.30 deepening (round 41):** React Compiler lint burn-down (v7 rule set, warn→error playbook) · FGS types (API 34 declaration matrix, Play declaration form, quota-exempt transfers) · anchor positioning (Baseline 2026, popover parity line, fallbacks) · GDPR consent specifics (DPA with transcribers, Art. 9 statements, EDPB 1/2026) · guardrail production numbers (catch/FP/latency table, LLM02 output channels) · store preview choreography (five-beat 30-second structure) · DTCG format ($value contract, fourteen types, tool reality).
 
+**v3.31 deepening (round 42):** Server Actions (security boundary, revalidation menu, action-ID rotation) · R8 release shrinking (full mode, optimize txt, mapping outputs, minified smoke test) · empty-state variants (ghost row, state machine, instrumentation) · van Westendorp PSM (PMC/OPP/IPP/PME, 21% WTP bias) · scroll-driven guardrails (fill-mode failure mode, Interop 2026) · reasoning-effort routing (dependency depth, budget sweeps, latency table) · @property typed tokens (syntax contract, interpolation, registration conflicts).
+
 ## Index
 
 | Skill | Audience | One-line scope |

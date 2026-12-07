@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.30"
+  version: "3.31"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -327,6 +327,7 @@ An **intelligence system**: every finding from every study tagged, cross-referen
 2. **Four-question chooser (quick reference):** question contains "why/how do people experience/what drives" → interview · "how many/what %/track over time/too dispersed to interview" → survey · "can they accomplish this task" → usability test · "what's actually happening" → analytics · discovery mode (don't know what to ask yet) → interviews · known pattern, need prevalence → survey · surprising survey results → follow-up interviews.
 3. **The stage × insight matrix:** rows = **pre-product / early / growth / mature** · columns = **generative (what problems exist?) / evaluative (does this work?) / descriptive (what's happening?) / causal (why?)** · pre-product: interviews+contextual+diary · concept/painted-door tests · market analysis · JTBD interviews · early: problem interviews+ethnography · prototype usability+sprint tests · analytics baseline+surveys · A/B+funnel · growth: continuous interviews+unmet-need mining · live usability+tree tests · behavioral analytics+NPS/CSAT · cohorts+regression · mature: expansion+churn interviews · preference tests+benchmarking · large surveys+segmentation · multivariate+causal inference · **pick the cell your question lives in — the matrix exists to stop stage-blind method habits.**
 4. **Dimensions table (for the buy/build argument):** sample 100–1,000+ vs 5–30/segment · generalizability yes/no · unexpected-theme discovery low/high · cost per insight low/higher · turnaround days–1 week vs 1–3 weeks · moderator skill low–medium vs medium–high · best for measuring/validating/comparing vs understanding/exploring/diagnosing.
+5. **Pricing questions get their own instrument — the van Westendorp PSM:** four open-ended items per respondent (*too cheap to trust quality / bargain / starting to expensive / too expensive to consider*) → four cumulative curves → **PMC–PME = acceptable range · OPP (too-cheap×too-expensive) = fewest rejections, NOT max revenue · IPP (cheap×expensive) = "normal category price," not a price to set** · validity gate: answers must order **too-cheap < bargain < expensive < too-expensive** — default analysis drops violators (report the count) · extensions (Newton/Miller/Smith) add two purchase-likelihood items at the respondent's own cheap/expensive prices → a revenue curve (van Westendorp never solved demand) · **honest limits: stated ≠ paid — a 77-study meta-analysis found hypothetical WTP overstates real by ~21% (worse for high-value/specialty)** · no cost/margin/competition in the four questions · boundary definitions vary by vendor (two conventions for PMC/PME) — state which you used · run it alongside willingness-to-pay ranges or conjoint when the price *sets* the business.
 
 ### Remote session facilitation (silence calibration, priming, the 3-submission gate)
 
