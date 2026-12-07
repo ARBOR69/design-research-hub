@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.49"
+  version: "3.50"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -33,7 +33,7 @@ Propose in the system repo with before/after visual diff → APCA matrix on affe
 Spec (states + behavior) → implement with `play()` tests → a11y gate (`test: 'error'`, keyboard path) → Chromatic diff attached → Storybook docs with real data → design reviews the *running story* in the PR.
 
 ### Figma → code
-Agree fidelity boundary → export tokens (variables/DTCG), never measure screenshots → build in Storybook with real shapes → design signs off on the diff, not a file.
+Agree fidelity boundary → export tokens (variables/DTCG), never measure screenshots → build in Storybook with real shapes → design signs off on the diff, not a file. **Icons are the asset class that most often crosses this boundary raw — give them a pipeline:** **author once, normalize at the source** (one grid/size/stroke — per the iconography skill; fix in Figma, not per-export) → **SVGO at build** (`--multipass`: strip width/height when `viewBox` governs, drop metadata/empty groups/unused defs, round path decimals — typically 50–70% off Figma exports; keep `viewBox`, drop per-icon `xmlns`) · **delivery choice by page shape:** few icons + first-paint critical → **inline** (CSS-reachable, zero requests); same icons repeating across many pages → **external subset sprite** (cut it to the icons you use — a full 30-icon sprite parsed as a document costs ~476 ms repeat-visit vs a cut one; sprites can't cross origins even with CORS — same-origin or proxy; `<use>` adds real DOM nodes, so inline wins on node count at scale); logos/never-recolored → `<img>`; **components (<50 icons) beat sprites, sprites beat components (>100)** · **recolor contract: `currentColor` on fill/stroke** so the icon follows text color in every state — page CSS *cannot* reach a single path inside a sprite, so second colors must ride CSS custom properties through `<use>` (`fill="var(--icon-fg, currentColor)"`); fixed-hex exports stay dead black until normalized; `<img>`-embedded SVGs can't be recolored at all (mask-image workaround) · normalize stroke vs fill conventions per set (outline icons: `fill:none; stroke:currentColor; round caps` — stroke-width lives in drawing units so it scales) · ship the sprite with compression + long cache, serve `image/svg+xml`, and make the optimizer part of CI so a hand-dropped Figma export can't bypass it.
 
 ### AI-assisted design workflow (Figma Make + MCP)
 
