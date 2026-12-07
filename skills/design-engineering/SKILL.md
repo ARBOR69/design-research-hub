@@ -3,7 +3,7 @@ name: design-engineering
 description: "Load for design-to-code work — design tokens and DTCG pipelines, Figma↔code sync, component systems and governance, Storybook/Chromatic testing gates, prototyping in code, or operating as a design engineer. Use when the task mentions tokens, design systems, Storybook, handoff, or visual regression."
 license: MIT
 metadata:
-  version: "3.31"
+  version: "3.32"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-487"
 ---
 
@@ -388,6 +388,14 @@ Unregistered custom properties are **unparsed strings**: no validation, no defau
 
 1. **The contract:** three descriptors — **`syntax`** (`"<color>"`, `"<length>"`, unions `<color>|<length>`, multipliers `+`/`#`, custom idents, or `"*"`), **`inherits`** (boolean, required), **`initial-value`** (required unless `syntax: "*"` — and must be **computationally independent**: `20px` ✓, `3em` ✗) · missing syntax/inherits/required initial-value → **whole rule invalid, silently ignored** · registration is global regardless of where the rule sits; **it does not affect the cascade** — parse succeeds normally, but a value violating the syntax becomes **invalid at computed-value time → resets to the registered initial** (the fallback you actually want) · **conflicts: last `@property` in stylesheet order wins silently; any JS `registerProperty()` beats any `@property` regardless of order** — a component library and host app can register the same name with incompatible syntaxes and load order decides.
 2. **What it buys design systems:** **typed interpolation** (registered `--hue: 0deg → 360deg` tweens; unregistered = discrete jump — GPU-friendly, parsed once, no per-frame string parsing) · component-count mismatch on multi-value syntaxes (`<color>#` 2 vs 3 stops) falls back to discrete mid-transition · **`syntax: "*"` gets fallbacks/validation but NOT the animation benefit** — the usual reason people register in the first place · pattern: `@property` declarations in the shared token stylesheet, values in `:root`/themes — pairs with the DTCG pipeline (types validated at build in tokens, at computed-value time in CSS).
+
+### npm packaging (the exports map IS your public API)
+
+The bundler's static pass reads `exports`/`sideEffects`/`type` **before any code runs** — tree-shaking never executes your `customElements.define()` (or any init), so it can only learn about side effects from declarations. A single mis-ordered condition or over-eager flag breaks types, shakes out registration, or splits state.
+
+1. **The fields that matter:** `"type": "module"` (ESM-only is the modern baseline) · **`exports` = the only sanctioned entry surface** (unlisted paths are unreachable — deep-import breakage ships as a **major**; export `"./package.json"` explicitly) · condition order is **semantics: `types` first, `default` last, first match wins** · `sideEffects` = **allowlist array, never blanket `false`** for libraries with registration/init modules (`["./dist/define-*.js"]` — a false here silently drops element definitions; verify `customElements.get(...)` at runtime) · keep top-level `main`/`module`/`types` only as legacy fallbacks for tools that ignore `exports`.
+2. **The dual-package hazard:** one process loading both CJS and ESM builds = **two class identities** (instanceof fails across the boundary, module-level state duplicated, custom-element `NotSupportedError` on double define) · strategy table: **ESM-only** = zero hazard (default for stateful/class-exporting libs; `require(esm)` now works on Node 22.12+ unflagged, stable 24.15+) · **stateless thin CJS wrapper** re-exporting the ESM build = cheap insurance for old consumers · **two full builds** only for pure functions with no module-scope state · dual packages also need `.d.mts`/`.d.cts` (one `.d.ts` can't describe both module kinds).
+3. **Ship gates:** `npm pack --dry-run` → **`publint`** (exports/conditions lint) → **`attw --pack`** (types resolve per module-resolution mode; catches "any under bundler" when `types` condition missing) → bundle-analyzer assert that importing one component pulls no siblings → `npm publish --provenance` · document your semver policy; verify `require()` named exports stay literal (`cjs-module-lexer` can't see loop-assigned exports).
 
 ## Checklists
 

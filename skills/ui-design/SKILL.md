@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.31"
+  version: "3.32"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -383,6 +383,14 @@ A typographic scale = one hierarchy instead of dozens of one-off sizes: **base �
 
 1. **The mechanics:** `anchor-name: --x` declares the anchor (dashed ident) · `position-anchor: --x` on the `position: absolute/fixed` element · **implicit anchor**: popover opened via `popovertarget`/`commandfor` is anchored to its invoker for free (reset default popover inset first; `position-anchor: auto` when using `anchor()`) · `position-area` = 3×3 grid around the anchor · **`position-try-fallbacks`** tries listed options on overflow (`flip-block`, `flip-inline`, or both; `position-try-order: most-height` picks the roomiest) · `anchor-size()` resolves the anchor's dimension (kills the ResizeObserver-dropdown-width hack) · `@container anchored()` + `position-visibility` for newer bits (not all Baseline yet — feature-detect) · **the implicit-anchor caveat**: only when trigger *is* the anchor; differing = declare `anchor-name` + bind `position-anchor`.
 2. **Popover pairing rules:** polyfill `@oddbird/popover-polyfill` **only when `popover` is missing on HTMLElement.prototype** (browsers lacking popover also lack anchor positioning — tooltip falls back to screen center) · `role="tooltip"` + `aria-describedby` still required (from the tooltip section — positioning is not accessibility) · arrows via `::before/::after` descendants of the anchored container (container queries style descendants only).
+
+### Pagination vs infinite scroll vs load more (pick by task shape)
+
+Baymard-style evidence (large-scale e-commerce studies): **pagination** = slow-feeling, too many links deter browsing, users explore the *least* of the list (but focus the first page most) · **infinite scroll** = 100+ items browsed vs virtually never on pagination — breadth fast, but scanning replaces focus, the **footer becomes unreachable** (load pushes it out), and position/return/sharing break · **load more** = more exploration than pagination *with* reading closer to infinite scroll's speed, one consolidated list aids comparison — only ~8% of top-50 US e-commerce used it despite winning the studies.
+
+1. **The decision rule:** discovery feeds of homogeneous items (social, news, gallery) → **infinite scroll** (NN/g: engagement over control) · goal-directed find/compare/return (search results, product lists, tables) → **load more** (or pagination for very large/dataset tables where position math matters: "page 32 of 45" = progress + jump-to-#543) · mobile: load more or scroll (pagination links are hard to tap and each = full page load).
+2. **The traps:** **back-button position is the #1 implementation failure — >90% of load-more sites get it wrong** (visit item → back → lost place; fix: restore scroll + list state, don't reload) · infinite scroll must **persist position on return** (resume button or scroll restore) · SEO: real `<a href>` links to pages (`?page=n`), unique URL per page, **don't canonicalize page 1 as the whole set**, never `#fragment` pagination · accessibility: infinite scroll announces nothing to screen readers (position context lost) — live-region count announcements + a keyboard-reachable "load more" control · DOM/memory: cap unbounded lists (windowing) or low-end devices crawl.
+3. **Hygiene for all three:** show total/remaining count when known · loading state per append (no layout shift) · don't auto-load past a user's reading position while they're scrolled up · filters/sort reset position deliberately (and say so).
 
 ## Checklists
 

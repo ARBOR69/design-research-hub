@@ -3,7 +3,7 @@ name: ai-workflow
 description: "Load when doing AI-assisted development — spec-driven development (Spec Kit, Kiro, EARS), the Agent Skills open standard, agent instruction hygiene, review loops, verification strategy, or authoring/loading skills for AI agents. Use when the task mentions agents, specs, SKILL.md, or AI coding workflow."
 license: MIT
 metadata:
-  version: "3.31"
+  version: "3.32"
   corpus: "liquid-glass-design-guide Parts 466-487"
 ---
 
@@ -119,6 +119,7 @@ Reference ladder (mid-2026 pricing): routing 40–70% · caching 15–40% · com
 3. **Compression & caching tiers:** rolling summarization of old turns · semantic chunking (relevant passages, not whole docs) · tool-output truncation ("20 most relevant of 10,000") · **target task-success within 2% of uncompressed** (compression ratio and success move together on the dashboard) · exact-match + **semantic response cache** (embed query, GPTCache-style; conservative threshold ~0.75–0.85 cosine — false positives are the risk; 68.8% call reduction reported on repetitive workloads) · **Batch APIs: 50% off** both directions, 24 h window (nightly classification, bulk summaries, eval runs) — and they stack with cache discounts.
 4. **Distill when narrow + high-volume:** accumulate reviewed (input, output) pairs → fine-tune small model → eval on held-out golden set → route with frontier as OOD fallback. Pays for intent/entity/structured-output/style tasks; doesn't for open-ended reasoning. You now own retraining cadence — justify only if savings cover ops overhead. (OpenAI winding down self-serve fine-tuning as of Sep 2026 — check current options.)
 5. **Instrument:** cost-per-call, cached-input-ratio, task-success **per system**; cost-per-outcome budgeting at team level. Compression invalidates prior model-choice measurements — re-run substitution on post-compression traces; compaction/clearing breaks cache prefixes (clear_at_least so each clear is worth the broken cache).
+6. **Speculative decoding (serving-level lever, output-distribution-preserving):** a ~1/10–1/30-size draft from the **same tokenizer/family** proposes K (4–8) tokens → target verifies all in **one** forward pass (accept with min(1, q/p), resample from the residual at rejection) — **lossless**: output distribution unchanged · economics hinge on **acceptance rate α**: break-even ~**0.43** (0.60 with an expensive 1B draft), real traffic 0.6–0.8; α≥0.6 & γ≥5 → 2–3×; `E[tokens]=(1−α^(γ+1))/(1−α)` · **prefill share kills agent gains** (decode-heavy wins 1.4–1.7× on JSON/code/tool-calls, but an agent step that's 50%+ prefill nets nothing — measured 0.94× *slower* at 77% prefill) · helps at **batch 1–4, hurts at 32+** (verification competes for compute; vLLM backs off under load by design) · measure α **on your traffic** (85% on English chat → 55% on JSON), temperature-robust · below α~0.45 or accepted-tokens/step ≈1 → turn it off · fine-tuned drafts (EAGLE-3: 70–80% α across positions) beat independent drafts; skip entirely for targets <13B and until ~10B tokens/month serve volume.
 
 ### RAG that survives contact with production (hybrid + rerank + eval)
 

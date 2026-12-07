@@ -86,6 +86,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.31 deepening (round 42):** Server Actions (security boundary, revalidation menu, action-ID rotation) · R8 release shrinking (full mode, optimize txt, mapping outputs, minified smoke test) · empty-state variants (ghost row, state machine, instrumentation) · van Westendorp PSM (PMC/OPP/IPP/PME, 21% WTP bias) · scroll-driven guardrails (fill-mode failure mode, Interop 2026) · reasoning-effort routing (dependency depth, budget sweeps, latency table) · @property typed tokens (syntax contract, interpolation, registration conflicts).
 
+**v3.32 deepening (round 43):** Next 16 proxy gate (rename gotchas, matcher semantics, CVE-2025-29927 lesson) · deep-link AASA components + physical-device verification · pagination vs infinite vs load more (back-button 90% failure, task-shape rule) · survey wording hardening (construct-specific reliability, midpoint vs don't-know, contrast effects) · cursor/magnetic guardrails (capability queries, spring return, focus stability) · npm exports map (sideEffects allowlist, dual-package hazard, publint/attw gates) · speculative decoding (acceptance-rate break-even, prefill-share trap, batch behavior).
+
 ## Index
 
 | Skill | Audience | One-line scope |
