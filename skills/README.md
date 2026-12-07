@@ -96,6 +96,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.36 deepening (round 47):** list windowing (overscan, variable heights, aria-rowindex, overflow-anchor, when not to) · app localization (string catalogs, CLDR plurals, pseudolocales, RTL mirroring) · input masks (earned separators, caret mapping, raw value, no US masks internationally) · MaxDiff vs conjoint (best-worst scaling, part-worths, MaxDiff→conjoint sequencing) · animation-composition (replace/add/accumulate on shared properties) · npm trusted publishing (OIDC, stage-only, 48-h expiry, install-time gates) · PII redaction in logs/LLM paths (tiered detection, typed placeholders, vault, canary).
 
+**v3.37 deepening (round 48):** preload/priority discipline (attribute identity, ≤2+2-3 budget, Priority column debug, lazy conflict) · iOS privacy manifest & required-reason API codes (ITMS email map, SDK-owns-manifest) · badge & inbox discipline (dot vs number, single source of truth, polite live region) · retention curve diagnosis (cliff/bleed/flatten, d30→d60 slope, channel segmentation) · interpolate-size/calc-size (animate to auto, layout cost, collapse correctness) · design-system support windows (Active/Maintenance/LTS, flag-shipped majors, adoption-gated retirement) · distillation vs quantization (response→logit ladder, teacher ceiling, prune→distill→quantize).
+
 ## Index
 
 | Skill | Audience | One-line scope |
