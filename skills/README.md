@@ -98,6 +98,8 @@ Each directory holds one `SKILL.md` designed to be loaded directly by an AI agen
 
 **v3.37 deepening (round 48):** preload/priority discipline (attribute identity, ≤2+2-3 budget, Priority column debug, lazy conflict) · iOS privacy manifest & required-reason API codes (ITMS email map, SDK-owns-manifest) · badge & inbox discipline (dot vs number, single source of truth, polite live region) · retention curve diagnosis (cliff/bleed/flatten, d30→d60 slope, channel segmentation) · interpolate-size/calc-size (animate to auto, layout cost, collapse correctness) · design-system support windows (Active/Maintenance/LTS, flag-shipped majors, adoption-gated retirement) · distillation vs quantization (response→logit ladder, teacher ceiling, prune→distill→quantize).
 
+**v3.38 deepening (round 49):** URL/search-param state (replace vs push litmus test, query-key composition, nuqs, Suspense edge) · Swift 6 strict concurrency migration (targeted→complete, fix order, Mutex over @unchecked, module-by-module) · file upload state machine (wrap native input, determinate progress, partial-batch recovery, milestone-only live regions) · participant counts (power analysis, within vs between, n=20–30 sweet spot, SUS critical differences) · interruptibility spectrum (spring retarget vs transition vs keyframe restart, presentation-value rule, spam-the-trigger test) · EAA live enforcement (microenterprise carve-out, OJ citation timing, national penalties, Carrefour €500/day) · preference stage (DPO β=0.1 for taste, GRPO+RLVR for verifiable rewards, safety-suite reruns).
+
 ## Index
 
 | Skill | Audience | One-line scope |

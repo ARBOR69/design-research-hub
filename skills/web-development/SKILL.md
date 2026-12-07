@@ -3,7 +3,7 @@ name: web-development
 description: "Load when building, reviewing, or optimizing websites and web apps — Core Web Vitals, CSS architecture and Baseline features, accessibility, APIs, PWAs, forms, or frontend quality gates. Use when the task mentions performance, LCP/INP/CLS, layout, CSS, or shipping frontend code."
 license: MIT
 metadata:
-  version: "3.37"
+  version: "3.38"
   corpus: "liquid-glass-design-guide Parts 1-487"
 ---
 
@@ -79,6 +79,7 @@ Budget check → a11y pass (keyboard, SR, zoom 200%) → state-in-URL check → 
 4. **Failure handling, three layers:** retry policy (`retry: (count, error) => error.status >= 500 && count < 3` — 404 will never succeed) · critical screen data → `throwOnError` + error boundary (one retry surface) · peripheral widgets → inline `isError` fallback · background refetch failures → global toast *only when cached data exists* (never blank a showing screen). **`queryFn` must throw on HTTP errors** (`fetch` doesn't reject on 404/500 — otherwise you cache the error body as data).
 5. **SSR:** fresh `QueryClient` **per request** (a module-global one leaks data across users) → prefetch → dehydrate into HTML → hydrate client. `isPending` (no data yet) ≠ `isFetching` (request running, incl. background).
 6. **Perf extras:** `select` for small derived slices · `placeholderData: keepPreviousData` for pagination · prefetch on intent (hover/route) with the *same key the destination uses* · `enabled: Boolean(id)` for dependent queries · measure with React DevTools Profiler before memoizing anything.
+7. **URL/search-param state (the state question with a litmus test):** *"Should this survive a refresh, a bookmark, or a shared link?"* — filters, active tab, search term, sort, page → **URL**; hover, dropdown-open, unsaved draft → `useState` · the URL is one source of truth (no `useState` copy drifting from the address bar; a param copied into state on mount decouples them — **derive from the URL every render, never snapshot**) · **`replace` vs `push` is the whole contract:** continuous input (typing a search) → `replace` + debounce (a `push` per keystroke fills history and makes back useless); discrete intent (change page, apply a filter) → `push` so back steps through *meaningful* states — and changing any filter **resets `page`** (filtering to 2 pages while sitting on page 3 is the classic bug; check `value === ''` not truthiness or `page=0` dies) · compose with server state: **put the params in the query key** → each filter combination caches separately, back = instant, refetch is automatic · Next.js edges: `useSearchParams` needs a **Suspense boundary** or the build fails; server components read the async `searchParams` prop (await before fetch); `router.replace`/`push` re-runs server components unless you shallow-route (`window.history.replaceState` / nuqs `shallow: true` for URL-tracks-typing without round trips) · typed helpers (**nuqs**: `parseAsInteger/Boolean/Array/Enum`, `withDefault`, `clearOnDefault`, batched `useQueryStates`, throttled writes) beat hand-rolled string parsing once you have >2 params · modals: *"would a user expect back to close it?"* — a gallery lightbox yes, a confirmation dialog no.
 
 ### Internationalization (i18n) pass
 
