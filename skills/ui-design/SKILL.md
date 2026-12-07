@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.63"
+  version: "3.64"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
@@ -302,7 +302,7 @@ Goal = **shortest credible path to the first "aha"**, not the most thorough tour
 
 ### Grid vs Flex (one axis or two — and subgrid for card decks)
 
-**Flex = a line of items** (direction, distribute along it, shrink/grow/wrap — each line still 1-D) · **Grid = a table of cells** (rows+columns defined up front, items snap in, alignment across **both** axes simultaneously — something Flex physically can't do without hacks) · **the test: draw a single line → Flex; draw rows-and-columns → Grid; nesting Flex three deep to fake 2-D → stop, use Grid.**
+**Flex = a line of items** (direction, distribute along it, shrink/grow/wrap — each line still 1-D) · **Grid = a table of cells** (rows+columns defined up front, items snap in, alignment across **both** axes simultaneously — something Flex physically can't do without hacks) · **the test: draw a single line → Flex; draw rows-and-columns → Grid; nesting Flex three deep to fake 2-D → stop, use Grid.** **The fashionable exception — masonry — is a trap unless you accept its terms:** CSS masonry (Firefox-only baseline in 2026) or JS column-balancing both produce *uneven row bottoms*, and every downstream decision inherits that: **DOM order ≠ visual order** (screen readers and keyboard users read source order — a masonry gallery's tab sequence zigzags; `grid-auto-flow: dense` silently *reorders placement* and is worse), so content where order matters (feeds, search results, anything ranked) must not masonry · acceptable where the content is a **set of equals** (photo wall, inspiration board — order-independent by nature) and the fallback can be honest (column-count CSS is the no-JS degrade; it reflows on load = CLS discipline applies) · the practical middle: **deliberately uneven cards in a regular grid** (span2 hero cards, mixed row spans you *control*) gets most of the masonry look with grid's guarantees — you choose which item is big, the grid keeps alignment and order · if you truly need true masonry: JS measurement cost per resize, image-load reflow, and the a11y contract (ordered list semantics + a note that visual order differs — or fix the order) are the price list to sign first.
 
 1. **Reach for Flex when:** single row/column (nav, toolbar, form row, button group, tag list) · **content size drives layout** · wrap with equal gap · item count dynamic/unknown at build · vertical centering one child · sticky footer (column + `flex:1` on main) · inside components (card footer: icon + link space-between).
 2. **Reach for Grid when:** rows/columns must align to each other · structural 2-D layout (holy grail, magazine, dashboard, admin scaffold, page scaffolds) · **named regions** (`grid-template-areas` ASCII art — reads like the layout itself; invaluable for team review + breakpoint edits; `.` = empty cell, shared names span) · **overlapping elements** (Flex needs `position:absolute`) · form rows where labels line up across every row · responsive **without media queries**: `repeat(auto-fit, minmax(280px, 1fr))` · card decks needing consistent row heights → **subgrid**.
