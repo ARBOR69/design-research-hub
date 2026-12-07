@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.54"
+  version: "3.55"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -34,7 +34,7 @@ Distilled from the Liquid Glass Design Guide (Parts 432–441 + verticals) + 202
 ## Workflows
 
 ### New screen
-1. One-sentence job + success metric; state machine first (empty/loading/populated/error/offline/permission-denied).
+1. One-sentence job + success metric; state machine first (empty/loading/populated/error/offline/permission-denied). **The capture screen is the archetype — and it ships with its own engine:** camera permission is a *state*, not a gate (permission-denied must land in a designed screen with settings deep-link, and "ask once" behavior differs per OS) · the real machine is `viewfinder → capturing → reviewing → (retake | saving → saved) | error(camera-busy/locked/disk-full)` with the preview itself as the loading state — **CameraX binds Preview/ImageCapture/VideoCapture use cases to the lifecycle** (bind to `LifecycleOwner`, never leak the camera; unbind on stop or the next screen gets a black frame) · **front/back = a first-class transition** (rebind the use case, mirror the preview for front, don't mirror captured output), and **rotation**: set target rotation from the display orientation or photos/videos save sideways (EXIF is written, but consumers of the bytes often ignore it) · review-before-save is the trust beat (discard vs retake beats accidental captures — and gives you the permission-denied-after-capture error path), output files go through MediaStore/Photo Library (scoped storage — no raw path writes), and every async capture must handle the process-death case (capture in flight, activity recreated) · a11y: the shutter needs a real label + double-tap target, viewfinder state changes announce ("ready to capture"), and never rely on the preview alone for status — TalkBack/VoiceOver users get the result read back.
 2. Grayscale wireframes; most-used actions in lower/middle reach; color last.
 3. Real data shapes; optimistic updates with rollback where safe.
 4. Deep link entry; back/restore behavior verified on device.
