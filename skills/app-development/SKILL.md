@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.59"
+  version: "3.60"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -56,7 +56,7 @@ Flag → canary → watch crash-free sessions (≥99.5%) + the north-star event 
 
 ### Store submission & release gate
 
-- Feature-flag rollout with tested kill-switch; canary first; never 0→100.
+- Feature-flag rollout with tested kill-switch; canary first; never 0→100. **Store-phased distribution is a *second, independent* ramp — learn the two-speed release:** Apple's **Phased Release** (default for updates: 1% → 7% → 25% → 50% → 100% over7 days, auto-paused at the review gate until you clear it) and Play **staged rollout** (% slider you control — pause and halt, but a halted ramp leaves users on *old* versions for days) · the mental model: **the store controls who *gets the binary*, your flag controls what the binary *does*** — run both, never conflate them (a flag at100% behind a10% store ramp means90% of users simply don't have the build) · **watch the vitals per-version during ramp**: crash-free sessions, ANR rate, IAP errors — the auto-restriction triggers (Play console warnings, Apple's crash thresholds) fire *during* the ramp, which is exactly why phased exists · kill-switch math: your flag flips behavior in seconds; a store halt stops *distribution* only (installed users keep running — for a broken binary you need the flag or an emergency release, and Apple's phased versions can't be un-phased mid-flight) · communication: a week at1% means a week of split-version support (API compat matters — expand-contract discipline applies to *releases*, not just schemas) · plan it at submission (phased vs immediate is a per-version decision — security fixes often skip the ramp; note it in release docs) and keep TestFlight/internal tracks out of the math (they see builds regardless).
 - Screenshots show the flow, not the device; privacy labels accurate; Accessibility Nutrition Labels only claim what *all common tasks* support.
 - Physical-device pass with Larger Text 200% + Reduce Motion + Reduce Transparency ON; tablet/foldable emulator pass (Android 16 ignores orientation locks ≥600 dp).
 - Verify per beta — shipped docs have contradicted behavior.
