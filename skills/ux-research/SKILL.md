@@ -3,7 +3,7 @@ name: ux-research
 description: "Load when planning or interpreting UX research — usability testing, heuristic reviews, behavioral design, surveys, research operations and tooling, AI-assisted research, or defining product metrics. Use when the task mentions users, testing, interviews, A/B, SUS, or research methods."
 license: MIT
 metadata:
-  version: "3.81"
+  version: "3.82"
   corpus: "liquid-glass-design-guide Parts 1-293, 432-487"
 ---
 
@@ -27,7 +27,7 @@ Distilled from the Liquid Glass corpus (heuristics, behavioral laws, testing, me
 ## Workflows
 
 ### Usability test (moderated, remote)
-1. 3–5 top tasks as scenarios with *observable* success criteria ("finds and changes notification settings", not "likes it").
+1. 3–5 top tasks as scenarios with *observable* success criteria ("finds and changes notification settings", not "likes it"). **And choose those tasks with *task analysis* — the step-decomposition pass before the script** (a scenario tests a task you actually decomposed; picking "top tasks" by stakeholder gut is how the critical path ends up untested) · the method in one line: **break the job into steps, sub-steps, decisions, and failure branches, then mark which steps the product must support vs which the user does off-product** (the output is a step inventory with expected outcomes per step — the observable-success-criteria line above is written *from* it, not before it) · what it catches that top-tasks lists miss: **the invisible middle steps** (the task users describe as "book a flight" contains compare-sources → check-calendar → confirm-visa-requirements → find-the-confirmation-email — test the middle and you find the drop-off no funnel shows), **decision points where errors are costly** (each *if-then* branch is a test scenario candidate — branches are where severity lives), and **steps your product doesn't own** (handoffs to email/phone/other-people — mark them as *context*, don't fail the test for them, but do map them: the workaround users build there is your next feature) · the lightweight version for tight timelines: **20 minutes with the PM writing the step list on a whiteboard** before the scenario draft — the cost of skipping it is writing scenarios that test the happy path twice · the checkable line: **every scenario maps to ≥1 step and ≥1 branch**; a scenario you can't trace back to a decomposed step is a guess about what users do, and usability testing's job is to confirm the task, not invent it.
 2. Script warm-up; forbid coaching; probe "what were you expecting?"
 3. 5–8 per segment; severity 0–4 per issue with evidence (screenshot + quote).
 4. Synthesize: problems ranked severity × frequency; fixes with *expected direction*, not certainty.
