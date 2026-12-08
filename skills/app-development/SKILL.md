@@ -3,7 +3,7 @@ name: app-development
 description: "Load when building or reviewing native or cross-platform mobile apps — iOS 26/27 and Android 16 conventions, navigation, offline-first sync, push, gestures, foldables, or store submission. Use when the task mentions mobile, tab bars, predictive back, outbox sync, or app UX."
 license: MIT
 metadata:
-  version: "3.69"
+  version: "3.70"
   corpus: "liquid-glass-design-guide Parts 294-441"
 ---
 
@@ -44,7 +44,7 @@ Distilled from the Liquid Glass Design Guide (Parts 432–441 + verticals) + 202
 One high-value feature reads local → add outbox + push → add pull with cursor + tombstones → decide per-field conflict rules *with tests* → surface sync status in UI → expand to the next feature.
 
 ### Release
-Flag → canary → watch crash-free sessions (≥99.5%) + the north-star event → full exposure. Never 0→100.
+Flag → canary → watch crash-free sessions (≥99.5%) + the north-star event → full exposure. Never 0→100. **TestFlight is where that ramp *starts* on iOS — the mechanics worth knowing:** **internal testers** (team members, up to100) get builds *immediately with no review* — the daily-driver loop; **external testers** need a lightweight **Beta App Review** first (so your real users enter only after the build passes a human gate) · the constraints that shape the plan: builds **expire after90 days** (re-upload on the same cadence or your beta channel silently dies — calendar it like a release), external caps at10k testers, and **feedback = the killer feature** (in-app screenshot + comment flow routed to you — watch the Beta Feedback tab like a bug inbox; crash-free metrics per build arrive there too, which is exactly the canary signal the ramp above wants *before* phased release even begins) · the sequencing insight: **TestFlight precedes Phased Release** — you get external users + feedback + crash data while the store rollout is still queued (phased release protects the *update*; TestFlight proves the *build*), and the personal-account closed-test rule (12 testers ×14 days on Play) is the same philosophy on the other store · hygiene: version/build numbers monotonic (a lower build can't be promoted), groups map to cohorts (internal QA vs public beta vs a specific customer), and **the Beta App Review questions are the App Review preview** — a rejection here is free information · the discipline: never ship to external testers what you haven't run on an internal device pass (the Larger Text/Reduce Motion pass above — a beta build that breaks at200% burns your first100 real users).
 
 ### Choosing a stack (Flutter vs React Native vs native)
 
