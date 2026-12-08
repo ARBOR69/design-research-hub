@@ -3,7 +3,7 @@ name: ui-design
 description: "Load when designing or reviewing interfaces — components, layout, typography, color, visual hierarchy, states, content, or design-system and token work. Use when the task mentions UI, design systems, dark mode, contrast, or component anatomy."
 license: MIT
 metadata:
-  version: "3.80"
+  version: "3.81"
   corpus: "liquid-glass-design-guide Parts 1-431"
 ---
 
