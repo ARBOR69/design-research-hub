@@ -3,7 +3,7 @@ name: motion-graphics
 description: "Load when designing or implementing motion — timing, easing curves, After Effects graph-editor workflow, web animation choice (CSS vs GSAP vs WAAPI), scroll-driven animation, or reduced-motion handling. Use when the task mentions easing, keyframes, animation, parallax, or motion specs."
 license: MIT
 metadata:
-  version: "3.79"
+  version: "3.80"
   corpus: "liquid-glass-design-guide Parts 1-140, 372-441"
 ---
 
@@ -42,7 +42,7 @@ Distilled from the Liquid Glass corpus + dedicated easing/motion research (2026)
 2. Keyframe Position/Scale → F9 → speed-graph pass (70–75% incoming influence on settles; mirror for exits).
 3. Check frame count × duration against the band; kill off-budget moves.
 4. Reveal all keyframes (U/UU) for a sanity sweep; check expressions for errors (UU).
-5. Handoff: .mogrt (locked essentials) or Lottie/webm-alpha; motion spec = trigger, curve, duration, reduced variant.
+5. Handoff: .mogrt (locked essentials) or Lottie/webm-alpha; motion spec = trigger, curve, duration, reduced variant. **And when the delivery is *video* — the codec/bandwidth decision belongs to the same "check against the band" habit:** the container/codec pair is a product decision before it's an export preset: **H.264/MP4** = the compatibility floor (plays everywhere — every phone, every CMS, every social platform's transcoder; the default for hero loops and store previews), **HEVC/H.265** = ~30–50% smaller at the same quality *where supported* (Apple's stack, recent Android — but the web playback story is fragmented: Safari yes, Chromium-with-hardware yes, the rest a dice roll), **VP9/AV1** = the open modern pair (YouTube-grade efficiency, AV1 decode spreading — the "it's free and it's better" pitch that still needs the device check), and **webm-alpha** (the line above) = the *transparency* channel — VP9/AV1 in WebM with alpha for overlays H.264 simply can't do · the bitrate rules that actually matter: **two-pass VBR for the final render** (a fixed bitrate wastes bytes on easy frames and starves the complex ones — the motion-budget instinct applied to encoding), **the quality ladder beats the bitrate knob** (encode at a quality target, look at the *file*, then decide — cranking bitrate to fix a bad master just ships your compression artifacts at a higher price), and **loop-specific gotchas** (a loop that's re-encoded each cycle visibly degrades on platforms that re-transcode — master clean, avoid generation loss, and test the *platform's* transcode not your file) · the platform truth nobody says out loud: **your codec choice is overridden by whatever the destination re-encodes to** (social platforms crush everything to their ladder — master for *them* at their recommended specs, not for your player) · the test: **play the delivered file on the worst device in the audience, at the bandwidth of their worst network** — if it stutters, the encode was a spec-sheet decision; and if it's a loop, watch three cycles for the quality settle, because that's when re-encode artifacts show themselves.
 
 ### Web motion decision
 Scroll-linked decorative? → CSS `view()/scroll()` first (progressive enhancement — Safari 26+ / Chrome 115+ / Firefox 159+; guard older). Needs pin/callback/scrub/sequence? → GSAP, lazy-loaded. Morph between routes? → View Transitions. Then verify on a mid-tier phone with LoAF clean.
